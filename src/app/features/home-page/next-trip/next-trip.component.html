@@ -1,47 +1,65 @@
 <!-- From lg up the card is in the normal flow and the map lies behind it, so the card
-     decides the height. Below lg the map is a strip above the card. -->
-<section class="relative overflow-hidden rounded-hero bg-surface-container-lowest shadow-ambient lg:flex lg:min-h-[28rem] lg:p-4">
-  <div class="h-52 lg:absolute lg:inset-0 lg:h-auto">
+     decides the height. Below lg the map is a strip above the card.
+     overflow-hidden keeps the shadow of the card on the map. -->
+<div class="relative overflow-hidden lg:flex lg:min-h-[28rem] lg:p-4">
+  <!-- The scroll margin is the height of the navbar plus some space -->
+  <div #mapArea class="relative h-52 scroll-mt-20 lg:absolute lg:inset-0 lg:h-auto">
     <!-- Leaflet and MapLibre are large, so they load after the page itself. -->
     @defer {
       <app-trip-overview-map
         class="block h-full"
         [days]="days()"
+        [focusDate]="selectedDay()?.date ?? null"
         [centerLat]="trip().latitude"
         [centerLng]="trip().longitude"
         [leftInset]="mapLeftInset()" />
     } @placeholder {
       <div class="h-full bg-surface-container-low"></div>
     }
+    <app-trip-status-chip class="lg:hidden absolute top-3 left-3" [trip]="trip()" />
+
+    <!-- lg:left is the width that the card covers -->
+    <div role="status" class="absolute inset-0 flex items-center justify-center p-4 pointer-events-none lg:left-[26rem] lg:items-end lg:pb-10">
+      @if (emptyDayNote(); as note) {
+        <p class="px-4 py-2 rounded-2xl bg-surface-container-lowest shadow-floating text-sm font-label text-on-surface-variant text-center">
+          {{ note | translate }}
+        </p>
+      }
+    </div>
   </div>
 
   <div class="relative lg:w-[25rem] lg:shrink-0">
     <div class="hidden lg:block absolute inset-0 rounded-card glass-panel"></div>
 
     <div class="relative flex flex-col h-full p-5 lg:p-6">
-      <div
-        class="relative h-32 lg:h-40 shrink-0 rounded-xl overflow-hidden"
-        [ngClass]="trip().imageUrl ? '' : 'ph-image ph-image-' + tone()">
-        @if (trip().imageUrl; as image) {
-          <img [src]="image" alt="" class="absolute inset-0 w-full h-full object-cover" />
-        } @else {
-          <span aria-hidden="true" class="font-headline font-bold text-[2.25rem] leading-none tracking-wider text-white/90">
-            {{ coverLabel() }}
-          </span>
-        }
-        <app-trip-status-chip class="absolute top-3 left-3" [trip]="trip()" />
-      </div>
+      <!-- Below lg the image is a thumbnail, so that the map and the days fit on one screen -->
+      <div class="flex items-center gap-4 lg:block">
+        <div
+          class="relative size-16 lg:w-auto lg:h-40 shrink-0 rounded-xl overflow-hidden"
+          [ngClass]="trip().imageUrl ? '' : 'ph-image ph-image-' + tone()">
+          @if (trip().imageUrl; as image) {
+            <img [src]="image" alt="" class="absolute inset-0 w-full h-full object-cover" />
+          } @else {
+            <span aria-hidden="true" class="font-headline font-bold text-base lg:text-[2.25rem] leading-none tracking-wider text-white/90">
+              {{ coverLabel() }}
+            </span>
+          }
+          <app-trip-status-chip class="hidden lg:block absolute top-3 left-3" [trip]="trip()" />
+        </div>
 
-      <h2 class="mt-5 font-headline font-bold text-2xl lg:text-3xl leading-tight tracking-tight text-on-surface line-clamp-2 break-words">
-        {{ trip().name }}
-      </h2>
-      <p class="flex items-center gap-1.5 mt-2 text-sm font-body text-on-surface-variant">
-        <span aria-hidden="true" class="material-symbols-outlined text-[16px] shrink-0">location_on</span>
-        <span class="truncate">{{ trip().destination }}</span>
-      </p>
-      <p class="mt-2 font-mono text-xs text-on-surface-variant">
-        {{ trip().startDate | localizedDate:'mediumDate' }} – {{ trip().endDate | localizedDate:'mediumDate' }}
-      </p>
+        <div class="min-w-0">
+          <h2 class="lg:mt-5 font-headline font-bold text-2xl lg:text-3xl leading-tight tracking-tight text-on-surface line-clamp-2 break-words">
+            {{ trip().name }}
+          </h2>
+          <p class="flex items-center gap-1.5 mt-1 lg:mt-2 text-sm font-body text-on-surface-variant">
+            <span aria-hidden="true" class="material-symbols-outlined text-[16px] shrink-0">location_on</span>
+            <span class="truncate">{{ trip().destination }}</span>
+          </p>
+          <p class="mt-1 lg:mt-2 font-mono text-xs text-on-surface-variant">
+            {{ trip().startDate | localizedDate:'mediumDate' }} – {{ trip().endDate | localizedDate:'mediumDate' }}
+          </p>
+        </div>
+      </div>
 
       <!-- A trip with a budget keeps this space free until the costs arrive -->
       <div class="mt-5" [ngClass]="trip().budget > 0 ? 'min-h-9' : ''">
@@ -53,11 +71,12 @@
       <div class="mt-auto pt-5">
         <a
           [routerLink]="['/trips', trip().id]"
+          [queryParams]="selectedDay()?.dayId ? { day: selectedDay()!.dayId } : null"
           class="inline-flex items-center gap-2 px-6 py-3 bg-primary text-on-primary rounded-lg font-label font-semibold hover:bg-primary-dim transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-          {{ 'HOME.OPEN_PLAN' | translate }}
+          {{ (selectedDay()?.dayId ? 'HOME.OPEN_DAY' : 'HOME.OPEN_PLAN') | translate }}
           <span aria-hidden="true" class="material-symbols-outlined text-[20px]">arrow_forward</span>
         </a>
       </div>
     </div>
   </div>
-</section>
+</div>

@@ -21,13 +21,17 @@
 
   <!-- Loading: the shape of the next trip and its days -->
   @if (tripsLoading()) {
-    <div class="animate-pulse">
-      <div class="h-[34rem] lg:h-[28rem] rounded-hero bg-surface-container-low"></div>
-      <div class="mt-12 h-8 w-56 rounded-lg bg-surface-container-low"></div>
-      <div class="flex gap-3 mt-5 overflow-hidden">
-        @for (_ of [1, 2, 3, 4, 5]; track $index) {
-          <div class="grow shrink-0 basis-44 max-w-72 h-40 rounded-card bg-surface-container-low"></div>
-        }
+    <div class="overflow-hidden rounded-hero bg-surface-container-lowest shadow-ambient">
+      <div class="animate-pulse">
+        <div class="h-[28rem] bg-surface-container-low"></div>
+        <div class="p-5 lg:p-6">
+          <div class="h-7 w-40 rounded-lg bg-surface-container-low"></div>
+          <div class="flex gap-3 mt-4 overflow-hidden">
+            @for (_ of [1, 2, 3, 4, 5]; track $index) {
+              <div class="grow shrink-0 basis-44 lg:basis-[calc((100%-3rem)/5)] max-w-72 h-40 rounded-card bg-surface-container-low"></div>
+            }
+          </div>
+        </div>
       </div>
     </div>
   }
@@ -74,14 +78,23 @@
   @else {
     <div class="space-y-12">
       @if (nextTrip(); as trip) {
-        <app-next-trip class="block" [trip]="trip" [detail]="nextTripDetail()" />
+        <!-- One frame, so that the days clearly belong to the trip above them -->
+        <section class="overflow-hidden rounded-hero bg-surface-container-lowest shadow-ambient">
+          <app-next-trip
+            class="block"
+            [trip]="trip"
+            [detail]="nextTripDetail()"
+            [selectedDay]="selectedDay()" />
 
-        <app-day-plan
-          class="block"
-          [trip]="trip"
-          [detail]="nextTripDetail()"
-          [failed]="nextTripDetailFailed()"
-          (retry)="retryLoadDetail()" />
+          <app-day-plan
+            class="block p-5 lg:p-6"
+            [trip]="trip"
+            [detail]="nextTripDetail()"
+            [failed]="nextTripDetailFailed()"
+            [selectedDate]="selectedDay()?.date ?? null"
+            (selectDay)="onSelectDay($event)"
+            (retry)="retryLoadDetail()" />
+        </section>
       } @else {
         <!-- Every trip is completed -->
         <section class="flex flex-col items-center justify-center min-h-80 px-6 py-12 text-center rounded-hero bg-surface-container-lowest shadow-ambient">

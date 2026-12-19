@@ -100,12 +100,15 @@ Koristi je `NextTripComponent` (vidi `dashboard.md`), unutar `@defer` bloka.
 days      = input<TripDayResponse[]>([])
 centerLat = input<number | null>(null)   // destinacija, dok nema pinova
 centerLng = input<number | null>(null)
+focusDate = input<string | null>(null)   // yyyy-MM-dd odabranog dana; null = cijelo putovanje
 leftInset = input(0)                     // širina (px) koju lijevo pokriva kartica
 ```
 
 - **Pinovi:** sve aktivnosti s koordinatama, iz svih dana, kao točke (`L.circleMarker`). Nema brojeva,
   popupa ni rute.
-- **Kadar:** iste funkcije kao na ekranu putovanja (`frameDay`, `frameDestination`), bez animacije.
+- **Odabrani dan:** karta se približi na njegove pinove, a ostali pinovi posive. Dan bez pinova ne
+  mijenja kadar. Pomak je animiran, osim uz `prefers-reduced-motion`.
+- **Kadar:** iste funkcije kao na ekranu putovanja (`frameDay`, `frameDestination`), inače bez animacije.
   Bez pinova pokaže odredište, a bez odredišta svijet.
 - **Bez interakcije:** povlačenje, zoom, dodir i tipkovnica su isključeni. Stranica se zato normalno
   lista preko karte, a karta nije na putu tipke Tab. Poveznice u atribuciji ostaju dostupne.

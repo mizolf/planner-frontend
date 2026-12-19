@@ -12,6 +12,7 @@ const MAJORSTUEN: Coordinates = [59.929, 10.715];
 const day = (id: number, ...places: Coordinates[]) =>
   ({
     id,
+    date: `2027-02-0${id}`,
     activities: places.map((place, i) => ({
       id: id * 10 + i,
       startTime: null,
@@ -84,6 +85,33 @@ describe("TripOverviewMapComponent", () => {
 
     render({ days: [day(1, BYGDOY)] });
     expect(map().getZoom()).toBe(14);
+  });
+
+  it("zooms in on one day, mutes the others, and goes back", () => {
+    const fills = () => dots().map((dot) => dot.getAttribute("fill"));
+    // Animations would make the zoom level arrive later
+    spyOnProperty(
+      fixture.componentInstance["reducedMotion"],
+      "matches",
+    ).and.returnValue(true);
+    render({ days: [day(1, BYGDOY, MAJORSTUEN), day(2, OSLO), day(3, null)] });
+    const wholeTrip = map().getZoom();
+    expect(new Set(fills()).size).toBe(1);
+
+    render({ focusDate: "2027-02-02" });
+    expect(map().getZoom()).toBe(14);
+    expect(map().getCenter().distanceTo(OSLO)).toBeLessThan(50);
+    // The day in focus is drawn last, above the muted ones
+    expect(fills()).toEqual(["#68788f", "#68788f", "#00628c"]);
+
+    // Nothing to zoom in on: the whole trip stays in view
+    render({ focusDate: "2027-02-03" });
+    expect(map().getZoom()).toBe(wholeTrip);
+    expect(fills()).toEqual(["#68788f", "#68788f", "#68788f"]);
+
+    render({ focusDate: null });
+    expect(map().getZoom()).toBe(wholeTrip);
+    expect(new Set(fills())).toEqual(new Set(["#00628c"]));
   });
 
   it("frames the pins again when its size changes", async () => {

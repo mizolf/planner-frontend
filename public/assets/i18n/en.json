@@ -92,6 +92,7 @@
     "GREETING_AFTERNOON": "Good afternoon, {{name}}!",
     "GREETING_EVENING": "Good evening, {{name}}!",
     "OPEN_PLAN": "Open plan",
+    "OPEN_DAY": "Open day",
     "OTHER_TRIPS": "Other trips",
     "DAY_PLAN": {
       "TITLE": "Day by day",
@@ -99,6 +100,7 @@
       "TODAY": "Today",
       "NOTHING_PLANNED": "Nothing planned yet",
       "WHOLE_PLAN": "Whole plan",
+      "WHOLE_TRIP": "Whole trip",
       "ERROR": "Couldn't load the plan."
     },
     "ALL_COMPLETED": {

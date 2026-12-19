@@ -92,6 +92,7 @@
     "GREETING_AFTERNOON": "Dobar dan, {{name}}!",
     "GREETING_EVENING": "Dobra večer, {{name}}!",
     "OPEN_PLAN": "Otvori plan",
+    "OPEN_DAY": "Otvori dan",
     "OTHER_TRIPS": "Ostala putovanja",
     "DAY_PLAN": {
       "TITLE": "Plan po danima",
@@ -99,6 +100,7 @@
       "TODAY": "Danas",
       "NOTHING_PLANNED": "Još bez plana",
       "WHOLE_PLAN": "Cijeli plan",
+      "WHOLE_TRIP": "Cijelo putovanje",
       "ERROR": "Učitavanje plana nije uspjelo."
     },
     "ALL_COMPLETED": {

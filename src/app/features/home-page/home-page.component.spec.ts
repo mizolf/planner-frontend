@@ -69,6 +69,10 @@ describe('HomePageComponent', () => {
   const query = (selector: string) => host.querySelector<HTMLElement>(selector);
   const heroTitle = () => query('app-next-trip h2')?.textContent?.trim();
   const planText = () => query('app-day-plan')?.textContent ?? '';
+  const dayCards = () =>
+    Array.from(host.querySelectorAll<HTMLButtonElement>('app-day-plan li button'));
+  const pressed = () => dayCards().map((card) => card.getAttribute('aria-pressed') === 'true');
+  const openLink = () => query('app-next-trip a')!.getAttribute('href');
   const otherTripIds = () => fixture.componentInstance.otherTrips().map((t) => t.id);
 
   it('invites to the first trip when there are none', () => {
@@ -132,8 +136,53 @@ describe('HomePageComponent', () => {
     update();
 
     expect(planText()).toContain('Museum');
-    const links = Array.from(host.querySelectorAll('app-day-plan a')).map((a) => a.getAttribute('href'));
-    expect(links).toEqual(['/trips/1?day=10', '/trips/1']);
+    expect(dayCards().length).toBe(2);
+  });
+
+  it('chooses a day, opens it from the button, and goes back to the whole trip', () => {
+    const next = trip(1, 'UPCOMING', '2027-02-11', '2027-02-12');
+    loadTrips(next);
+    detailRequest(1).flush(detail(next, 'Museum'));
+    update();
+    expect(openLink()).toBe('/trips/1');
+    expect(pressed()).toEqual([false, false]);
+
+    dayCards()[0].click();
+    update();
+    expect(pressed()).toEqual([true, false]);
+    expect(openLink()).toBe('/trips/1?day=10');
+    // The activity of that day has no coordinates
+    expect(query('app-next-trip [role="status"]')!.textContent).toContain('NO_LOCATIONS');
+
+    // Nobody has added the second day yet, so there is no day to open
+    dayCards()[1].click();
+    update();
+    expect(pressed()).toEqual([false, true]);
+    expect(openLink()).toBe('/trips/1');
+    expect(query('app-next-trip [role="status"]')!.textContent).toContain('NOTHING_PLANNED');
+
+    dayCards()[1].click();
+    update();
+    expect(pressed()).toEqual([false, false]);
+    expect(query('app-next-trip [role="status"]')!.textContent!.trim()).toBe('');
+  });
+
+  it('forgets the chosen day when the next trip changes', () => {
+    const first = trip(1, 'UPCOMING', '2027-02-11');
+    const sooner = trip(2, 'UPCOMING', '2027-01-05');
+    loadTrips(first);
+    detailRequest(1).flush(detail(first, 'Museum'));
+    update();
+    dayCards()[0].click();
+    update();
+
+    TestBed.inject(TripService).addTrip(sooner);
+    update();
+    detailRequest(2).flush(detail(sooner, 'Harbour'));
+    update();
+
+    expect(pressed()).toEqual([false]);
+    expect(openLink()).toBe('/trips/2');
   });
 
   it('keeps the next trip when its details fail, and can try again', () => {

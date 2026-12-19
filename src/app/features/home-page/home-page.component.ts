@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, ViewChild } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, ViewChild } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { NgClass } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -14,6 +14,7 @@ import { TripStatusChipComponent } from '../trips/trip-status-chip/trip-status-c
 import { ActivityFeedComponent } from '../activity-feed/activity-feed.component';
 import { ExploreSectionComponent } from '../explore/explore-section/explore-section.component';
 import { RecommendedTripsComponent } from '../explore/recommended-trips/recommended-trips.component';
+import { PlanDay } from './day-plan/day-plan';
 import { DayPlanComponent } from './day-plan/day-plan.component';
 import { NextTripComponent } from './next-trip/next-trip.component';
 
@@ -46,6 +47,7 @@ interface DetailState {
 })
 export class HomePageComponent implements OnInit {
   @ViewChild(CreateTripDialogComponent) dialog!: CreateTripDialogComponent;
+  @ViewChild(NextTripComponent) private nextTripView?: NextTripComponent;
 
   private userService = inject(UserService);
   private tripService = inject(TripService);
@@ -112,6 +114,13 @@ export class HomePageComponent implements OnInit {
   readonly nextTripDetail = computed(() => this.currentDetailState()?.detail ?? null);
   readonly nextTripDetailFailed = computed(() => this.currentDetailState()?.failed ?? false);
 
+  private readonly chosenDay = signal<{ tripId: number; day: PlanDay } | null>(null);
+  /** The day shown on the map; a choice made for another trip does not count. */
+  readonly selectedDay = computed(() => {
+    const chosen = this.chosenDay();
+    return chosen && chosen.tripId === this.nextTrip()?.id ? chosen.day : null;
+  });
+
   readonly coverTone = coverTone;
 
   readonly greetingKey = this.getGreetingKey();
@@ -130,6 +139,12 @@ export class HomePageComponent implements OnInit {
 
   retryLoadDetail(): void {
     this.retryDetail$.next();
+  }
+
+  onSelectDay(day: PlanDay | null): void {
+    const trip = this.nextTrip();
+    this.chosenDay.set(day && trip ? { tripId: trip.id, day } : null);
+    if (day) this.nextTripView?.revealMap();
   }
 
   getFirstName(): string {
