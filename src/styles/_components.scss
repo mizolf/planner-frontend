@@ -109,6 +109,12 @@ app-trip-map .leaflet-top.leaflet-right {
   }
 }
 
+// Keeps the attribution clear of the rounded corner of the home page map (its licence
+// requires that it is fully visible).
+app-trip-overview-map .leaflet-control-attribution {
+  padding-right: 1rem;
+}
+
 // Trip map background layer. Replaces MapLibre's own stylesheet, which is
 // mostly controls we do not use.
 .leaflet-gl-layer {

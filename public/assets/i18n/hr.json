@@ -91,13 +91,20 @@
     "GREETING_MORNING": "Dobro jutro, {{name}}!",
     "GREETING_AFTERNOON": "Dobar dan, {{name}}!",
     "GREETING_EVENING": "Dobra večer, {{name}}!",
-    "SUBTITLE": "Evo što se događa s vašim putovanjima.",
-    "STATS": {
-      "TOTAL": "Ukupno putovanja",
-      "UPCOMING": "Nadolazeća",
-      "IN_PROGRESS": "U tijeku"
+    "OPEN_PLAN": "Otvori plan",
+    "OTHER_TRIPS": "Ostala putovanja",
+    "DAY_PLAN": {
+      "TITLE": "Plan po danima",
+      "PLANNED_DAYS": "Isplanirano dana: {{planned}} / {{total}}",
+      "TODAY": "Danas",
+      "NOTHING_PLANNED": "Još bez plana",
+      "WHOLE_PLAN": "Cijeli plan",
+      "ERROR": "Učitavanje plana nije uspjelo."
     },
-    "UPCOMING_TRIPS": "Nadolazeća putovanja",
+    "ALL_COMPLETED": {
+      "TITLE": "Kamo dalje?",
+      "DESCRIPTION": "Sva su putovanja završena. Vrijeme je za novo."
+    },
     "VIEW_ALL": "Prikaži sve",
     "SHOW_LESS": "Prikaži manje",
     "CREATE_NEW_TRIP": "Novo putovanje",

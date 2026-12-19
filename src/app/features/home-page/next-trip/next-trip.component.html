@@ -1,0 +1,63 @@
+<!-- From lg up the card is in the normal flow and the map lies behind it, so the card
+     decides the height. Below lg the map is a strip above the card. -->
+<section class="relative overflow-hidden rounded-hero bg-surface-container-lowest shadow-ambient lg:flex lg:min-h-[28rem] lg:p-4">
+  <div class="h-52 lg:absolute lg:inset-0 lg:h-auto">
+    <!-- Leaflet and MapLibre are large, so they load after the page itself. -->
+    @defer {
+      <app-trip-overview-map
+        class="block h-full"
+        [days]="days()"
+        [centerLat]="trip().latitude"
+        [centerLng]="trip().longitude"
+        [leftInset]="mapLeftInset()" />
+    } @placeholder {
+      <div class="h-full bg-surface-container-low"></div>
+    }
+  </div>
+
+  <div class="relative lg:w-[25rem] lg:shrink-0">
+    <div class="hidden lg:block absolute inset-0 rounded-card glass-panel"></div>
+
+    <div class="relative flex flex-col h-full p-5 lg:p-6">
+      <div
+        class="relative h-32 lg:h-40 shrink-0 rounded-xl overflow-hidden"
+        [ngClass]="trip().imageUrl ? '' : 'ph-image ph-image-' + tone()">
+        @if (trip().imageUrl; as image) {
+          <img [src]="image" alt="" class="absolute inset-0 w-full h-full object-cover" />
+        } @else {
+          <span aria-hidden="true" class="font-headline font-bold text-[2.25rem] leading-none tracking-wider text-white/90">
+            {{ coverLabel() }}
+          </span>
+        }
+        <app-trip-status-chip class="absolute top-3 left-3" [trip]="trip()" />
+      </div>
+
+      <h2 class="mt-5 font-headline font-bold text-2xl lg:text-3xl leading-tight tracking-tight text-on-surface line-clamp-2 break-words">
+        {{ trip().name }}
+      </h2>
+      <p class="flex items-center gap-1.5 mt-2 text-sm font-body text-on-surface-variant">
+        <span aria-hidden="true" class="material-symbols-outlined text-[16px] shrink-0">location_on</span>
+        <span class="truncate">{{ trip().destination }}</span>
+      </p>
+      <p class="mt-2 font-mono text-xs text-on-surface-variant">
+        {{ trip().startDate | localizedDate:'mediumDate' }} – {{ trip().endDate | localizedDate:'mediumDate' }}
+      </p>
+
+      <!-- A trip with a budget keeps this space free until the costs arrive -->
+      <div class="mt-5" [ngClass]="trip().budget > 0 ? 'min-h-9' : ''">
+        @if (detail(); as d) {
+          <app-trip-budget class="block" [trip]="d" />
+        }
+      </div>
+
+      <div class="mt-auto pt-5">
+        <a
+          [routerLink]="['/trips', trip().id]"
+          class="inline-flex items-center gap-2 px-6 py-3 bg-primary text-on-primary rounded-lg font-label font-semibold hover:bg-primary-dim transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          {{ 'HOME.OPEN_PLAN' | translate }}
+          <span aria-hidden="true" class="material-symbols-outlined text-[20px]">arrow_forward</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

@@ -31,7 +31,7 @@ Cilj: napraviti pravu stranicu za pregled svih tripova po fazi, čime se rješav
 ```
 DashboardLayoutComponent (dohvaća user, renderira navbar + router-outlet)
 ├── NavbarComponent              (My Trips link → /my-trips)
-├── HomePageComponent (/home)    (stanjen: stats + preview 3 + "Prikaži sve" link)
+├── HomePageComponent (/home)    (sljedeće putovanje + do 4 ostala, vidi dashboard.md)
 └── MyTripsPageComponent (/my-trips)   ← NOVA
         ├── Header (naslov + Create gumb)
         ├── Tab traka (Sve / Nadolazeći / U tijeku / Završeni, s brojačima)
@@ -121,6 +121,8 @@ export class MyTripsPageComponent implements OnInit {
 - **Dijalog:** `<app-create-trip-dialog />` na dnu.
 
 ## 6. Izmjena home stranice
+
+> Zastarjelo: početna je u međuvremenu nanovo napravljena. Trenutno stanje je u `dashboard.md`.
 
 **Datoteke:** `src/app/home-page/home-page.component.ts` + `.html`
 

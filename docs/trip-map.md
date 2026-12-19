@@ -94,6 +94,7 @@ selectActivity = output<number>()   // emitira id aktivnosti kad se klikne pin
 ## Pregledna karta: `TripOverviewMapComponent`
 Lokacija: `src/app/features/trips/trip-detail/trip-overview-map.component.ts`. Mirna slika cijelog
 putovanja za početnu stranicu. `TripMapComponent` je za jedan dan i za rad s kartom, zato su odvojene.
+Koristi je `NextTripComponent` (vidi `dashboard.md`), unutar `@defer` bloka.
 
 ```
 days      = input<TripDayResponse[]>([])
