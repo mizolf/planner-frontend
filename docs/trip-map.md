@@ -91,6 +91,31 @@ selectActivity = output<number>()   // emitira id aktivnosti kad se klikne pin
 > Napomena: `.instant()` je snapshot — popup se neće prevesti na promjenu jezika dok je otvoren.
 > Prihvatljivo jer su popupi prolazni.
 
+## Pregledna karta: `TripOverviewMapComponent`
+Lokacija: `src/app/features/trips/trip-detail/trip-overview-map.component.ts`. Mirna slika cijelog
+putovanja za početnu stranicu. `TripMapComponent` je za jedan dan i za rad s kartom, zato su odvojene.
+
+```
+days      = input<TripDayResponse[]>([])
+centerLat = input<number | null>(null)   // destinacija, dok nema pinova
+centerLng = input<number | null>(null)
+leftInset = input(0)                     // širina (px) koju lijevo pokriva kartica
+```
+
+- **Pinovi:** sve aktivnosti s koordinatama, iz svih dana, kao točke (`L.circleMarker`). Nema brojeva,
+  popupa ni rute.
+- **Kadar:** iste funkcije kao na ekranu putovanja (`frameDay`, `frameDestination`), bez animacije.
+  Bez pinova pokaže odredište, a bez odredišta svijet.
+- **Bez interakcije:** povlačenje, zoom, dodir i tipkovnica su isključeni. Stranica se zato normalno
+  lista preko karte, a karta nije na putu tipke Tab. Poveznice u atribuciji ostaju dostupne.
+- **Veličina:** određuje je roditelj (npr. `class="block absolute inset-0"`). `ResizeObserver` javi
+  svaku promjenu i karta ponovno namjesti kadar. Dok nema veličinu, pokazuje svijet, jer Leaflet ne
+  može izračunati kadar za prazan prostor.
+- **Z-index:** `relative z-0` na elementu karte, kao i kod `TripMapComponent`.
+- Pravila za `app-trip-map` u `_components.scss` ovdje ne trebaju: nema panela odozdo ni zoom gumba.
+- Testovi: `trip-overview-map.component.spec.ts`. Pločice su u njima zamijenjene praznim slikama, pa
+  ne trebaju mrežu.
+
 ## Podloga karte — `trip-map-base-layer.ts`
 Podloga je mirna, siva karta, da pinovi i ruta budu u prvom planu.
 

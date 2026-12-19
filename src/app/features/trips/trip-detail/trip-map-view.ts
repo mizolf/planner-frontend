@@ -6,20 +6,28 @@ const EDGE = 48;
 const MAX_EDGE_SHARE = 0.2;
 const MAX_ZOOM_DAY = 16;
 
+/** World view, for a trip without pins and without a destination on the map. */
+export const WORLD_CENTER: L.LatLngTuple = [20, 0];
+export const WORLD_ZOOM = 2;
+
 /** Pixels of the map that are hidden behind the plan: a side panel or a bottom sheet. */
 export interface MapInsets {
   left: number;
   bottom: number;
 }
 
-/** Frames `points` in the part of the map that the plan does not cover. */
+/**
+ * Frames `points` in the part of the map that the plan does not cover. Leaflet decides
+ * whether to animate the move, unless `animate` says so.
+ */
 export function frameDay(
   map: L.Map,
   points: L.LatLngTuple[],
   insets: MapInsets,
+  animate?: boolean,
 ): void {
   // One pin has no extent, so cap the zoom lower to keep some surroundings.
-  frame(map, points, insets, points.length === 1 ? 14 : MAX_ZOOM_DAY);
+  frame(map, points, insets, points.length === 1 ? 14 : MAX_ZOOM_DAY, animate);
 }
 
 /** Frames the trip's destination, for a day that has no pins. */
@@ -27,8 +35,9 @@ export function frameDestination(
   map: L.Map,
   center: L.LatLngTuple,
   insets: MapInsets,
+  animate?: boolean,
 ): void {
-  frame(map, [center], insets, 11);
+  frame(map, [center], insets, 11, animate);
 }
 
 /** Keeps an opened popup clear of the plan and the map edges. */
@@ -52,6 +61,7 @@ function frame(
   points: L.LatLngTuple[],
   insets: MapInsets,
   maxZoom: number,
+  animate?: boolean,
 ): void {
   const freeHeight = map.getSize().y - insets.bottom;
   const edgeY = Math.min(EDGE, Math.max(0, freeHeight * MAX_EDGE_SHARE));
@@ -59,5 +69,6 @@ function frame(
     paddingTopLeft: [insets.left + EDGE, edgeY],
     paddingBottomRight: [EDGE, insets.bottom + edgeY],
     maxZoom,
+    animate,
   });
 }
