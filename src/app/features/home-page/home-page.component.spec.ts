@@ -94,7 +94,7 @@ describe('HomePageComponent', () => {
     expect(host.textContent).toContain('HOME.ALL_COMPLETED.TITLE');
     expect(query('app-next-trip')).toBeNull();
     expect(query('app-day-plan')).toBeNull();
-    expect(query('app-activity-feed')).not.toBeNull();
+    expect(query('app-activity-feed')).toBeNull();
     expect(otherTripIds()).toEqual([2, 1]);
   });
 
@@ -119,6 +119,18 @@ describe('HomePageComponent', () => {
 
     expect(otherTripIds()).toEqual([2, 3, 4, 5]);
     expect(query('a[href="/my-trips"]')).not.toBeNull();
+  });
+
+  it('puts the other trips in two columns, but a single one in the whole row', () => {
+    const columns = () =>
+      query('a[href="/trips/2"]')!.closest('ul')!.classList.contains('lg:grid-cols-2');
+    const [first, second, third] = [1, 2, 3].map((id) => trip(id, 'UPCOMING', `2027-02-0${id}`));
+    loadTrips(first, second);
+    expect(columns()).toBeFalse();
+
+    TestBed.inject(TripService).addTrip(third);
+    update();
+    expect(columns()).toBeTrue();
   });
 
   it('hides the other trips when there is only one trip', () => {

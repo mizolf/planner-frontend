@@ -114,54 +114,47 @@
         </section>
       }
 
-      <div class="grid gap-6" [ngClass]="otherTrips().length > 0 ? 'lg:grid-cols-2' : ''">
-        @if (otherTrips().length > 0) {
-          <section class="min-w-0 p-5 rounded-card bg-surface-container-lowest shadow-ambient">
-            <div class="flex items-center justify-between gap-4 min-h-9 mb-3">
-              <h2 class="text-lg font-bold font-headline tracking-tight text-on-surface">
-                {{ 'HOME.OTHER_TRIPS' | translate }}
-              </h2>
-              @if (hasMoreTrips()) {
+      @if (otherTrips().length > 0) {
+        <section class="p-5 rounded-card bg-surface-container-lowest shadow-ambient">
+          <div class="flex items-center justify-between gap-4 min-h-9 mb-3">
+            <h2 class="text-lg font-bold font-headline tracking-tight text-on-surface">
+              {{ 'HOME.OTHER_TRIPS' | translate }}
+            </h2>
+            @if (hasMoreTrips()) {
+              <a
+                routerLink="/my-trips"
+                class="inline-flex items-center gap-1 shrink-0 text-sm font-label font-semibold text-primary hover:text-primary-dim transition-colors">
+                {{ 'HOME.VIEW_ALL' | translate }}
+                <span aria-hidden="true" class="material-symbols-outlined text-[18px]">arrow_forward</span>
+              </a>
+            }
+          </div>
+          <ul class="grid gap-x-10 gap-y-1" [ngClass]="otherTrips().length > 1 ? 'lg:grid-cols-2' : ''">
+            @for (trip of otherTrips(); track trip.id) {
+              <li class="min-w-0">
                 <a
-                  routerLink="/my-trips"
-                  class="inline-flex items-center gap-1 shrink-0 text-sm font-label font-semibold text-primary hover:text-primary-dim transition-colors">
-                  {{ 'HOME.VIEW_ALL' | translate }}
-                  <span aria-hidden="true" class="material-symbols-outlined text-[18px]">arrow_forward</span>
-                </a>
-              }
-            </div>
-            <ul class="space-y-1">
-              @for (trip of otherTrips(); track trip.id) {
-                <li>
-                  <a
-                    [routerLink]="['/trips', trip.id]"
-                    class="flex items-center gap-4 p-2 -mx-2 rounded-xl hover:bg-surface-container-low transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                    @if (trip.imageUrl; as image) {
-                      <img [src]="image" alt="" class="shrink-0 size-14 rounded-xl object-cover" />
-                    } @else {
-                      <span class="shrink-0 size-14 rounded-xl ph-image" [ngClass]="'ph-image-' + coverTone(trip.id)"></span>
-                    }
-                    <span class="flex-1 min-w-0 sm:flex sm:items-center sm:gap-4">
-                      <span class="block flex-1 min-w-0">
-                        <span class="block truncate font-headline font-bold text-on-surface">{{ trip.name }}</span>
-                        <span class="block mt-1 font-mono text-xs text-on-surface-variant">
-                          {{ trip.startDate | localizedDate:'mediumDate' }} – {{ trip.endDate | localizedDate:'mediumDate' }}
-                        </span>
+                  [routerLink]="['/trips', trip.id]"
+                  class="flex items-center gap-4 p-2 -mx-2 rounded-xl hover:bg-surface-container-low transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  @if (trip.imageUrl; as image) {
+                    <img [src]="image" alt="" class="shrink-0 size-14 rounded-xl object-cover" />
+                  } @else {
+                    <span class="shrink-0 size-14 rounded-xl ph-image" [ngClass]="'ph-image-' + coverTone(trip.id)"></span>
+                  }
+                  <span class="flex-1 min-w-0 sm:flex sm:items-center sm:gap-4">
+                    <span class="block flex-1 min-w-0">
+                      <span class="block truncate font-headline font-bold text-on-surface">{{ trip.name }}</span>
+                      <span class="block mt-1 font-mono text-xs text-on-surface-variant">
+                        {{ trip.startDate | localizedDate:'mediumDate' }} – {{ trip.endDate | localizedDate:'mediumDate' }}
                       </span>
-                      <app-trip-status-chip class="block shrink-0 mt-2 sm:mt-0" [trip]="trip" />
                     </span>
-                  </a>
-                </li>
-              }
-            </ul>
-          </section>
-        }
-
-        <!-- Fixed height: the feed scrolls inside its card -->
-        <div class="min-w-0 h-[26rem] p-5 rounded-card bg-surface-container-lowest shadow-ambient">
-          <app-activity-feed class="flex flex-col h-full" />
-        </div>
-      </div>
+                    <app-trip-status-chip class="block shrink-0 mt-2 sm:mt-0" [trip]="trip" />
+                  </span>
+                </a>
+              </li>
+            }
+          </ul>
+        </section>
+      }
 
       <app-recommended-trips class="block" />
     </div>
