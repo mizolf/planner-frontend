@@ -4,7 +4,9 @@ import { HttpErrorResponse } from "@angular/common/http";
 import { Router } from "@angular/router";
 import { TranslateModule } from "@ngx-translate/core";
 
+import { ActivityFeedService } from "../../core/services/activity-feed.service";
 import { InviteService } from "../../core/services/invite.service";
+import { TripService } from "../../core/services/trip.service";
 import {
   InviteErrorCode,
   MyInviteResponse,
@@ -25,11 +27,14 @@ export class MyInvitesComponent {
   readonly compact = input(false);
 
   private readonly inviteService = inject(InviteService);
+  private readonly tripService = inject(TripService);
+  private readonly activityFeedService = inject(ActivityFeedService);
   private readonly toastService = inject(ToastService);
   private readonly router = inject(Router);
 
   readonly invites = this.inviteService.myPendingInvites;
   readonly loading = this.inviteService.loading;
+  readonly error = this.inviteService.error;
   readonly accepting = new Set<number>();
 
   @ViewChild(DeclineInviteDialogComponent)
@@ -44,6 +49,9 @@ export class MyInvitesComponent {
     this.inviteService.acceptInvite(invite.id).subscribe({
       next: () => {
         this.accepting.delete(invite.id);
+        // The page behind may show trips or activities, and now there is a trip more
+        this.tripService.refreshTrips();
+        this.activityFeedService.loadRecentActivities();
         this.toastService.show({
           message: "INVITES.SUCCESS.ACCEPTED",
           type: "success",
@@ -58,6 +66,10 @@ export class MyInvitesComponent {
         this.handleError(err);
       },
     });
+  }
+
+  retry(): void {
+    this.inviteService.loadMyInvites();
   }
 
   decline(invite: MyInviteResponse): void {

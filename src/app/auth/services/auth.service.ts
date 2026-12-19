@@ -5,6 +5,7 @@ import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ActivityFeedService } from '../../core/services/activity-feed.service';
 import { InviteService } from '../../core/services/invite.service';
+import { TripService } from '../../core/services/trip.service';
 import { UserService } from '../../core/services/user.service';
 import {
   LoginRequest,
@@ -27,6 +28,7 @@ export class AuthService {
   private userService = inject(UserService);
   private inviteService = inject(InviteService);
   private activityFeedService = inject(ActivityFeedService);
+  private tripService = inject(TripService);
   private readonly apiUrl = `${environment.apiUrl}/auth`;
 
   // Private signals — only this service can write to these
@@ -118,6 +120,7 @@ export class AuthService {
     this.userService.clearCurrentUser();
     this.inviteService.clear();
     this.activityFeedService.clear();
+    this.tripService.clear();
   }
 
   /** Saves token + expiry to signals and localStorage. */

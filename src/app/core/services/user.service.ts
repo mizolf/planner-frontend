@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { Observable, Subscription, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { User, ChangePasswordRequest, UpdatePreferencesRequest } from '../models/user.model';
 
@@ -26,11 +26,14 @@ export class UserService {
     this._loading.set(false);
   }
 
+  private loadRequest?: Subscription;
+
   loadCurrentUser(): void {
+    this.loadRequest?.unsubscribe();
     this._loading.set(true);
     this._error.set(null);
 
-    this.getCurrentUser().subscribe({
+    this.loadRequest = this.getCurrentUser().subscribe({
       next: (user) => {
         this._currentUser.set(user);
         this._loading.set(false);
@@ -52,6 +55,7 @@ export class UserService {
 
   /** Reset the cached user so a later login with another account starts clean. */
   clearCurrentUser(): void {
+    this.loadRequest?.unsubscribe();
     this._currentUser.set(null);
     this._loading.set(true);
   }

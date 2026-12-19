@@ -134,7 +134,7 @@ Functional interceptor registered in `app.config.ts`.
 
 Catches `401` responses from the backend, calls `authService.forceLogout()` (clears token + redirects to login), then rethrows the error so components can handle their own error UI.
 
-`clearToken()` also clears the cached user, invites and activities. Logout does not reload the app, so without this the next user in the same tab would see the previous user's data. It runs on every logout, on a `401` and when the token expires.
+`clearToken()` also clears the cached user, trips, invites and activities, and cancels their requests that are still running. Logout does not reload the app, so without this the next user in the same tab would see the previous user's data. It runs on every logout, on a `401` and when the token expires.
 
 ## DTOs
 

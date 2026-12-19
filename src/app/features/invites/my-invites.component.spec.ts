@@ -9,6 +9,7 @@ import { TranslateModule } from "@ngx-translate/core";
 import { environment } from "../../../environments/environment";
 import { MyInviteResponse } from "../../core/models/invite.model";
 import { InviteService } from "../../core/services/invite.service";
+import { TripService } from "../../core/services/trip.service";
 import { ToastService } from "../../shared/services/toast.service";
 import { MyInvitesComponent } from "./my-invites.component";
 
@@ -99,6 +100,37 @@ describe("MyInvitesComponent", () => {
     http.expectOne(url).flush([]);
     fixture.detectChanges();
     expect(rows()).toBe(0);
+  });
+
+  it("shows that loading failed instead of an empty list, and can try again", () => {
+    TestBed.inject(InviteService).loadMyInvites();
+    http.expectOne(url).flush(null, { status: 500, statusText: "Server Error" });
+    fixture.detectChanges();
+    expect(host.textContent).toContain("INVITES.MINE.ERROR");
+    expect(host.textContent).not.toContain("EMPTY");
+
+    click(buttons("HOME.RETRY")[0]);
+    http.expectOne(url).flush([invite(1)]);
+    fixture.detectChanges();
+    expect(host.textContent).not.toContain("INVITES.MINE.ERROR");
+    expect(rows()).toBe(1);
+  });
+
+  it("keeps the invites on screen while they load again", () => {
+    load(invite(1));
+    TestBed.inject(InviteService).loadMyInvites();
+    fixture.detectChanges();
+    expect(rows()).toBe(1);
+  });
+
+  it("refreshes the trips and the activities after accepting", () => {
+    load(invite(1));
+    click(buttons("INVITES.MINE.ACCEPT")[0]);
+    http.expectOne(`${url}/1/accept`).flush(null);
+
+    http.expectOne(`${environment.apiUrl}/trips`).flush([{ id: 10 }]);
+    http.expectOne((req) => req.url === `${environment.apiUrl}/activity-feed`);
+    expect(TestBed.inject(TripService).trips().length).toBe(1);
   });
 
   it("asks before declining and holds the page still meanwhile", () => {

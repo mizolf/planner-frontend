@@ -61,6 +61,39 @@ describe("TripService trip detail", () => {
     expect(service.detailLoading()).toBeFalse();
   });
 
+  it("refreshTrips updates the list without a loading state, and ignores an error", () => {
+    const trips = () => http.expectOne({ method: "GET", url: `${environment.apiUrl}/trips` });
+    service.loadTrips();
+    trips().flush([detail(1)]);
+
+    service.refreshTrips();
+    expect(service.loading()).toBeFalse();
+    trips().flush([detail(1), detail(2)]);
+    expect(service.trips().length).toBe(2);
+
+    service.refreshTrips();
+    trips().flush(null, { status: 500, statusText: "Server Error" });
+    expect(service.trips().length).toBe(2);
+    expect(service.error()).toBeNull();
+  });
+
+  it("clear forgets all trips and drops answers on their way", () => {
+    service.loadTrips();
+    service.loadTripDetail(1);
+    request(1).flush(detail(1));
+    service.loadTripDetail(2);
+
+    service.clear();
+
+    const pending = http.match(() => true);
+    expect(pending.length).toBe(2);
+    expect(pending.every((req) => req.cancelled)).toBeTrue();
+    expect(service.trips()).toEqual([]);
+    expect(service.tripDetail()).toBeNull();
+    expect(service.loading()).toBeFalse();
+    expect(service.detailLoading()).toBeFalse();
+  });
+
   it("loadTripDetail clears the old trip and maps an error", () => {
     service.loadTripDetail(1);
     request(1).flush(detail(1));

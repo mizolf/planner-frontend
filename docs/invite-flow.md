@@ -22,7 +22,7 @@ Backend je već implementirao 6 endpoint-a pod JWT auth-om. Cijeli ugovor je dok
 | Smještaj owner UI-ja | Prozor s članovima iznad karte (`TripPeopleComponent`, vidi „Members window” u `trip-detail.md`): invite button, članovi i "Pending invites" sekcija ispod njih (samo OWNER, samo ako ima ≥1 pending) |
 | Notification UX | MVP — bell u navbaru s badge count; klik vodi direktno na `/invites` (bez dropdown-a) |
 | Post-accept ponašanje | Stay on `/invites`, prikaži toast s action linkom "View trip" → `/trips/{tripId}` (user može accept-ati više poziva u nizu) |
-| Refresh strategija | On-demand only — `loadMyInvites()` jednom u `DashboardLayoutComponent.ngOnInit`; nakon accept/decline lokalna mutacija preko `tap()` (bez dodatnih HTTP poziva) |
+| Refresh strategija | On-demand only — `loadMyInvites()` jednom u `DashboardLayoutComponent.ngOnInit`; nakon accept/decline lokalna mutacija preko `tap()`; nakon accept-a osvježe se i putovanja i aktivnosti (vidi „Popis mojih poziva”) |
 | 409 Concurrent modification | Silent auto-retry jednom kod `accept` (decline nema retry); ako i drugi pokušaj faila → toast |
 | Identifier | Email (case-insensitive na backendu); frontend trim-a whitespace prije slanja |
 | Default role u modalu | EDITOR |
@@ -33,6 +33,11 @@ Backend je već implementirao 6 endpoint-a pod JWT auth-om. Cijeli ugovor je dok
 ## Popis mojih poziva
 
 `MyInvitesComponent` (`features/invites/my-invites.component.*`) je popis s gumbima Prihvati i Odbij, obradom grešaka i dijalogom za odbijanje. Čita `InviteService`, ali popis ne učitava sam; to radi onaj tko ga prikazuje. `InvitesPageComponent` mu daje samo naslov. Ulaz `compact` je gušći prikaz za uska mjesta.
+
+- **Greška:** ako popis ne stigne, piše poruka i „Pokušaj ponovo”, a ne prazno stanje.
+- **Ponovno učitavanje:** pozivi koji su već na ekranu ostaju vidljivi. Kostur se vidi samo kad popisa još nema.
+- **Nakon prihvaćanja** osvježe se putovanja (`TripService.refreshTrips()`, u pozadini i bez kostura) i aktivnosti. Stranica iza popisa tako odmah dobije novo putovanje.
+- Odgovor na poziv prekida učitavanje popisa koje je krenulo prije njega. Inače bi stari popis vratio već riješen poziv.
 
 Dijalog za odbijanje zaključava skrol preko `BodyScrollLockService`, pa radi i iznad drugog prozora koji ga je već zaključao.
 
@@ -313,7 +318,7 @@ this.inviteService.acceptInvite(invite.id).subscribe({
 
 5. **Network tab provjera:**
    - `loadMyInvites` se zove jednom na dashboard layout init
-   - Accept/decline rade lokalni `tap()` update (nema dodatnog GET-a)
+   - Accept/decline rade lokalni `tap()` update; accept zatim osvježi `GET /trips` i `GET /activity-feed`
    - Svi pozivi imaju `Authorization: Bearer ...`
 
 ## Reuse postojećih obrazaca

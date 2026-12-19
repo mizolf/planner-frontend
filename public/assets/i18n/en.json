@@ -726,6 +726,7 @@
       "TITLE": "Your invites",
       "SUBTITLE": "Trips you've been invited to.",
       "LOADING": "Loading invites...",
+      "ERROR": "Couldn't load your invites.",
       "DESTINATION_FALLBACK": "Destination not specified",
       "INVITER": "Invited by {{name}}",
       "EXPIRES_TODAY": "Expires today",

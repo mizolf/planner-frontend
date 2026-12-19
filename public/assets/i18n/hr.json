@@ -726,6 +726,7 @@
       "TITLE": "Tvoji pozivi",
       "SUBTITLE": "Putovanja na koja si pozvan.",
       "LOADING": "Učitavanje poziva...",
+      "ERROR": "Učitavanje poziva nije uspjelo.",
       "DESTINATION_FALLBACK": "Odredište nije navedeno",
       "INVITER": "Pozvao te {{name}}",
       "EXPIRES_TODAY": "Ističe danas",

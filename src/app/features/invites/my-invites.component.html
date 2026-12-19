@@ -1,4 +1,5 @@
-@if (loading()) {
+<!-- Invites that are already on screen stay there while they load again -->
+@if (loading() && invites().length === 0) {
   <div class="space-y-3 animate-pulse" [attr.aria-label]="'INVITES.MINE.LOADING' | translate" role="status">
     @for (n of compact() ? [1] : [1, 2, 3]; track n) {
       <div class="flex items-start gap-4 bg-surface-container-lowest rounded-xl p-4 border border-outline-variant/10">
@@ -9,6 +10,19 @@
         </div>
       </div>
     }
+  </div>
+} @else if (error() && invites().length === 0) {
+  <div class="text-center" [ngClass]="compact() ? 'py-4' : 'py-16 px-6 bg-surface-container-low rounded-2xl'">
+    <span aria-hidden="true" class="material-symbols-outlined text-3xl text-error/60 mb-2">cloud_off</span>
+    <p class="text-sm text-on-surface-variant font-body mb-3">
+      {{ 'INVITES.MINE.ERROR' | translate }}
+    </p>
+    <button
+      type="button"
+      (click)="retry()"
+      class="text-sm font-label text-primary font-semibold hover:text-primary-dim transition-colors">
+      {{ 'HOME.RETRY' | translate }}
+    </button>
   </div>
 } @else if (invites().length === 0) {
   @if (compact()) {

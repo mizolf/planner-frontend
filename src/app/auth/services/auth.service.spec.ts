@@ -6,6 +6,7 @@ import { environment } from '../../../environments/environment';
 import { User } from '../../core/models/user.model';
 import { ActivityFeedService } from '../../core/services/activity-feed.service';
 import { InviteService } from '../../core/services/invite.service';
+import { TripService } from '../../core/services/trip.service';
 import { UserService } from '../../core/services/user.service';
 import { AuthService } from './auth.service';
 
@@ -14,6 +15,7 @@ describe('AuthService', () => {
   let users: UserService;
   let invites: InviteService;
   let feed: ActivityFeedService;
+  let trips: TripService;
   let http: HttpTestingController;
 
   beforeEach(() => {
@@ -24,6 +26,7 @@ describe('AuthService', () => {
     users = TestBed.inject(UserService);
     invites = TestBed.inject(InviteService);
     feed = TestBed.inject(ActivityFeedService);
+    trips = TestBed.inject(TripService);
     http = TestBed.inject(HttpTestingController);
   });
 
@@ -49,9 +52,13 @@ describe('AuthService', () => {
   it('drops answers that were still on their way for the previous user', () => {
     invites.loadMyInvites();
     feed.loadRecentActivities();
+    users.loadCurrentUser();
+    trips.loadTrips();
 
     auth.clearToken();
 
+    expect(http.expectOne(`${environment.apiUrl}/users/me`).cancelled).toBeTrue();
+    expect(http.expectOne(`${environment.apiUrl}/trips`).cancelled).toBeTrue();
     expect(invitesRequest().cancelled).toBeTrue();
     expect(feedRequest().cancelled).toBeTrue();
     expect(invites.loading()).toBeFalse();

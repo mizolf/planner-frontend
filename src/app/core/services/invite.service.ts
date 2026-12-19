@@ -132,6 +132,9 @@ export class InviteService {
   }
 
   private removeFromLocal(inviteId: number): void {
+    // A list requested before the answer would bring the invite back
+    this.loadRequest?.unsubscribe();
+    this._loading.set(false);
     this._myPendingInvites.update((arr) =>
       arr.filter((i) => i.id !== inviteId),
     );
