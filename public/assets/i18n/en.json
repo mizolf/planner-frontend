@@ -103,6 +103,7 @@
     "CREATE_NEW_TRIP": "Create New Trip",
     "NO_IMAGE": "No image",
     "DAYS_TO_GO": "{{count}} days to go",
+    "DAYS_TO_GO_ONE": "{{count}} day to go",
     "STATUS": {
       "UPCOMING": "Upcoming",
       "IN_PROGRESS": "In Progress",

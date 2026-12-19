@@ -1,5 +1,6 @@
 import { inject, Pipe, PipeTransform } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
+import { parseLocalDate } from '../utils/parse-local-date';
 
 type LocalizedDateFormat = 'mediumDate' | 'fullDate' | 'shortTime' | 'weekdayShort' | 'dayOfMonth';
 
@@ -10,8 +11,6 @@ const FORMATS: Record<LocalizedDateFormat, Intl.DateTimeFormatOptions> = {
   weekdayShort: { weekday: 'short' },
   dayOfMonth: { day: 'numeric' },
 };
-
-const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
 const formatterCache = new Map<string, Intl.DateTimeFormat>();
 
@@ -38,14 +37,7 @@ export class LocalizedDatePipe implements PipeTransform {
       return '';
     }
 
-    let date: Date;
-    if (typeof value === 'string' && DATE_ONLY.test(value)) {
-      // Parse date-only strings in local time; new Date('yyyy-MM-dd') would use UTC
-      const [year, month, day] = value.split('-').map(Number);
-      date = new Date(year, month - 1, day);
-    } else {
-      date = value instanceof Date ? value : new Date(value);
-    }
+    const date = value instanceof Date ? value : parseLocalDate(value);
 
     if (isNaN(date.getTime())) {
       return '';

@@ -174,7 +174,7 @@ Novi `MY_TRIPS` namespace (umetnut nakon `HOME` bloka):
 | `MY_TRIPS.EMPTY_IN_PROGRESS` | No trips in progress. | Nema putovanja u tijeku. |
 | `MY_TRIPS.EMPTY_COMPLETED` | No completed trips yet. | Još nema završenih putovanja. |
 
-**Reuse postojećih** (ne dupliciramo): `HOME.STATUS.*`, `HOME.DAYS_TO_GO`, `HOME.NO_IMAGE` (koristi `TripCardComponent`), `HOME.CREATE_NEW_TRIP`, `HOME.RETRY`, `HOME.VIEW_ALL`, `HOME.EMPTY.*`, `HOME.ERROR_LOADING_TRIPS`.
+**Reuse postojećih** (ne dupliciramo): `HOME.STATUS.*`, `HOME.DAYS_TO_GO`, `HOME.DAYS_TO_GO_ONE`, `HOME.NO_IMAGE` (koristi `TripCardComponent`), `HOME.CREATE_NEW_TRIP`, `HOME.RETRY`, `HOME.VIEW_ALL`, `HOME.EMPTY.*`, `HOME.ERROR_LOADING_TRIPS`.
 
 ## 10. Reuse vs novo
 

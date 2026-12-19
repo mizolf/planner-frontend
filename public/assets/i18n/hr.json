@@ -103,6 +103,7 @@
     "CREATE_NEW_TRIP": "Novo putovanje",
     "NO_IMAGE": "Nema slike",
     "DAYS_TO_GO": "još {{count}} dana",
+    "DAYS_TO_GO_ONE": "još {{count}} dan",
     "STATUS": {
       "UPCOMING": "Nadolazeće",
       "IN_PROGRESS": "U tijeku",
