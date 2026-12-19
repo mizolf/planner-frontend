@@ -89,6 +89,17 @@ describe("MyInvitesComponent", () => {
     expect(toast()).toBe("INVITES.SUCCESS.ACCEPTED");
   });
 
+  it("remembers an answer on its way when the list is opened again", () => {
+    load(invite(1));
+    click(buttons("INVITES.MINE.ACCEPT")[0]);
+    fixture.destroy();
+
+    fixture = TestBed.createComponent(MyInvitesComponent);
+    host = fixture.nativeElement;
+    fixture.detectChanges();
+    expect(buttons("INVITES.MINE.DECLINE")[0].disabled).toBeTrue();
+  });
+
   it("loads the list again when the invite is no longer pending", () => {
     load(invite(1));
     click(buttons("INVITES.MINE.ACCEPT")[0]);

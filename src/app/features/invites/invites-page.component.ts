@@ -1,6 +1,7 @@
-import { Component } from "@angular/core";
+import { Component, inject } from "@angular/core";
 import { TranslateModule } from "@ngx-translate/core";
 
+import { InviteService } from "../../core/services/invite.service";
 import { MyInvitesComponent } from "./my-invites.component";
 
 @Component({
@@ -9,4 +10,8 @@ import { MyInvitesComponent } from "./my-invites.component";
   imports: [TranslateModule, MyInvitesComponent],
   templateUrl: "./invites-page.component.html",
 })
-export class InvitesPageComponent {}
+export class InvitesPageComponent {
+  constructor() {
+    inject(InviteService).loadMyInvites();
+  }
+}

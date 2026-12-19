@@ -33,21 +33,30 @@
       <!-- Right: Bell + Avatar + Hamburger -->
       <div class="flex items-center gap-2">
         <!-- Notification bell -->
-        <a
-          routerLink="/invites"
-          [attr.aria-label]="'NAVBAR.NOTIFICATIONS_ARIA' | translate:{ count: pendingCount() }"
+        <button
+          #bell
+          type="button"
+          (click)="toggleNotifications()"
+          aria-haspopup="dialog"
+          [attr.aria-expanded]="notificationsOpen()"
+          [attr.aria-label]="(hasNewActivity() ? 'NAVBAR.NOTIFICATIONS_ARIA_NEW' : 'NAVBAR.NOTIFICATIONS_ARIA') | translate:{ count: pendingCount() }"
           class="relative inline-flex items-center justify-center p-2 rounded-lg text-on-surface hover:text-primary hover:bg-primary/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
-          <span class="material-symbols-outlined text-[22px] leading-none">mail</span>
+          <span class="material-symbols-outlined text-[22px] leading-none">notifications</span>
           @if (pendingCount() > 0) {
             <span
               role="status"
               aria-live="polite"
-              class="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-error text-on-error text-[10px] font-label font-bold flex items-center justify-center leading-none">
+              class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-error text-on-error text-[10px] font-label font-bold flex items-center justify-center leading-none">
               {{ pendingCount() }}
             </span>
           }
-        </a>
+          @if (hasNewActivity()) {
+            <span
+              data-new-activity
+              class="absolute bottom-1 right-1 size-2 rounded-full bg-primary ring-2 ring-surface-container-lowest"></span>
+          }
+        </button>
 
         <!-- Profile avatar + dropdown -->
         <div class="relative">
@@ -126,6 +135,12 @@
     </div>
   </div>
 </nav>
+
+<!-- Outside <nav> on purpose: a filter or backdrop-filter on the bar would trap the
+     window and its dialogs, because they are position: fixed. -->
+@if (notificationsOpen()) {
+  <app-notifications-window (closed)="closeNotifications()" />
+}
 
 <!-- Mobile full-screen menu -->
 @if (mobileOpen()) {

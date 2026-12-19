@@ -77,6 +77,22 @@ describe("TripService trip detail", () => {
     expect(service.error()).toBeNull();
   });
 
+  it("uses only the newest of two loads, also when the second is a refresh", () => {
+    const trips = () => http.expectOne({ method: "GET", url: `${environment.apiUrl}/trips` });
+    service.loadTrips();
+    const first = trips();
+    service.loadTrips();
+    expect(first.cancelled).toBeTrue();
+
+    const second = trips();
+    service.refreshTrips();
+    expect(second.cancelled).toBeTrue();
+    expect(service.loading()).toBeTrue();
+    trips().flush([detail(1)]);
+    expect(service.loading()).toBeFalse();
+    expect(service.trips().length).toBe(1);
+  });
+
   it("clear forgets all trips and drops answers on their way", () => {
     service.loadTrips();
     service.loadTripDetail(1);

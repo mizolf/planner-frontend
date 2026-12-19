@@ -58,6 +58,7 @@ export class UserService {
     this.loadRequest?.unsubscribe();
     this._currentUser.set(null);
     this._loading.set(true);
+    this._error.set(null);
   }
 
   updatePreferences(req: UpdatePreferencesRequest): Observable<User> {

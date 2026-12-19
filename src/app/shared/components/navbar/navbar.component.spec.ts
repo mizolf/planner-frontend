@@ -1,0 +1,68 @@
+import { signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
+import { environment } from '../../../../environments/environment';
+import { InviteService } from '../../../core/services/invite.service';
+import { NotificationsService } from '../../../core/services/notifications.service';
+import { NavbarComponent } from './navbar.component';
+
+describe('NavbarComponent notifications', () => {
+  const hasNewActivity = signal(false);
+  let fixture: ComponentFixture<NavbarComponent>;
+  let host: HTMLElement;
+
+  beforeEach(() => {
+    hasNewActivity.set(false);
+    TestBed.configureTestingModule({
+      imports: [NavbarComponent, TranslateModule.forRoot()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: NotificationsService, useValue: { hasNewActivity, markSeen: () => {} } },
+      ],
+    });
+    fixture = TestBed.createComponent(NavbarComponent);
+    host = fixture.nativeElement;
+    fixture.detectChanges();
+  });
+
+  const bell = () => host.querySelector<HTMLButtonElement>('[aria-haspopup=dialog]')!;
+  const openWindow = () => host.querySelector('app-notifications-window');
+
+  it('shows the number of invites and a dot for new activity', () => {
+    expect(bell().querySelector('[role=status]')).toBeNull();
+    expect(bell().querySelector('[data-new-activity]')).toBeNull();
+    expect(bell().getAttribute('aria-label')).toBe('NAVBAR.NOTIFICATIONS_ARIA');
+
+    TestBed.inject(InviteService).loadMyInvites();
+    TestBed.inject(HttpTestingController)
+      .expectOne(`${environment.apiUrl}/me/invites`)
+      .flush([{ id: 1 }, { id: 2 }]);
+    hasNewActivity.set(true);
+    fixture.detectChanges();
+
+    expect(bell().querySelector('[role=status]')!.textContent!.trim()).toBe('2');
+    expect(bell().querySelector('[data-new-activity]')).not.toBeNull();
+    expect(bell().getAttribute('aria-label')).toBe('NAVBAR.NOTIFICATIONS_ARIA_NEW');
+  });
+
+  it('opens the window outside the bar and gives the focus back', () => {
+    bell().click();
+    fixture.detectChanges();
+    TestBed.flushEffects();
+
+    expect(openWindow()).not.toBeNull();
+    expect(openWindow()!.closest('nav')).toBeNull();
+    expect(bell().getAttribute('aria-expanded')).toBe('true');
+    expect(openWindow()!.contains(document.activeElement)).toBeTrue();
+
+    openWindow()!.querySelector<HTMLButtonElement>('header button')!.click();
+    fixture.detectChanges();
+    expect(openWindow()).toBeNull();
+    expect(document.activeElement).toBe(bell());
+  });
+});

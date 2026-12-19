@@ -49,6 +49,17 @@ describe('AuthService', () => {
     expect(feed.activities()).toEqual([]);
   });
 
+  it('forgets that loading the previous user failed', () => {
+    users.loadCurrentUser();
+    http
+      .expectOne(`${environment.apiUrl}/users/me`)
+      .flush(null, { status: 500, statusText: 'Server Error' });
+    expect(users.error()).not.toBeNull();
+
+    auth.clearToken();
+    expect(users.error()).toBeNull();
+  });
+
   it('drops answers that were still on their way for the previous user', () => {
     invites.loadMyInvites();
     feed.loadRecentActivities();

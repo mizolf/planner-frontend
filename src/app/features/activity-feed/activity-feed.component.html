@@ -8,8 +8,8 @@
   </h3>
 </div>
 
-<!-- Loading skeleton -->
-@if (loading()) {
+<!-- Loading skeleton. Activities that are already on screen stay there while they load again. -->
+@if (loading() && activities().length === 0) {
   <div class="space-y-4 animate-pulse">
     @for (_ of [1, 2, 3, 4]; track $index) {
       <div class="flex gap-3">
@@ -25,7 +25,7 @@
 }
 
 <!-- Error state -->
-@else if (error()) {
+@else if (error() && activities().length === 0) {
   <div class="text-center py-6">
     <span class="material-symbols-outlined text-3xl text-error/60 mb-2">cloud_off</span>
     <p class="text-sm text-on-surface-variant font-body mb-3">
@@ -50,7 +50,9 @@
 
 <!-- Activity list -->
 @else {
-  <div class="space-y-1 max-h-[38rem] xl:max-h-none flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
+  <div
+    class="space-y-1"
+    [ngClass]="scrolls() ? 'max-h-[38rem] xl:max-h-none flex-1 min-h-0 overflow-y-auto overflow-x-hidden' : ''">
     @for (item of visibleActivities(); track item.id) {
       <div class="flex gap-3 p-2 -mx-2 rounded-lg hover:bg-surface-container-low transition-colors animate-fade-in-up"
            [style.animation-delay]="$index * 80 + 'ms'">

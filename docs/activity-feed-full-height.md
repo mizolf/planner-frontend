@@ -1,6 +1,6 @@
 # Activity feed — full-height sticky sidebar
 
-> Vrijedi još samo za profil. Na početnoj je feed sada u kartici fiksne visine, vidi `dashboard.md`.
+> Vrijedi još samo za profil. Na početnoj je feed u kartici fiksne visine, vidi `dashboard.md`. U prozoru s obavijestima feed ima `[scrolls]="false"`, pa skrola prozor, a ne lista (vidi `notifications.md`).
 
 ## Cilj
 

@@ -23,6 +23,8 @@ export class InviteService {
   readonly myPendingInvites = this._myPendingInvites.asReadonly();
   readonly loading = this._loading.asReadonly();
   readonly error = this._error.asReadonly();
+  /** Invites whose acceptance is on its way; shared, because the list can be closed meanwhile. */
+  readonly accepting = new Set<number>();
   readonly pendingCount = computed(() => this._myPendingInvites().length);
 
   private loadRequest?: Subscription;
@@ -132,11 +134,10 @@ export class InviteService {
   }
 
   private removeFromLocal(inviteId: number): void {
-    // A list requested before the answer would bring the invite back
-    this.loadRequest?.unsubscribe();
-    this._loading.set(false);
     this._myPendingInvites.update((arr) =>
       arr.filter((i) => i.id !== inviteId),
     );
+    // A list requested before the answer would bring the invite back, so ask again
+    if (this._loading()) this.loadMyInvites();
   }
 }

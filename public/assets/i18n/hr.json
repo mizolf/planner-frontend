@@ -81,7 +81,12 @@
     "LANGUAGE": "Jezik"
   },
   "NAVBAR": {
-    "NOTIFICATIONS_ARIA": "Obavijesti, {{count}} na čekanju"
+    "NOTIFICATIONS_ARIA": "Obavijesti, poziva na čekanju: {{count}}",
+    "NOTIFICATIONS_ARIA_NEW": "Obavijesti, poziva na čekanju: {{count}}, ima novih aktivnosti"
+  },
+  "NOTIFICATIONS": {
+    "TITLE": "Obavijesti",
+    "CLOSE": "Zatvori obavijesti"
   },
   "HOME": {
     "LOADING": "Učitavanje podataka...",
@@ -693,7 +698,7 @@
     "DIALOG": {
       "CTA": "Pozovi člana",
       "TITLE": "Pozovi člana",
-      "SUBTITLE": "Pošalji poziv emailom — primatelj ga prihvaća iz svoje nadzorne ploče.",
+      "SUBTITLE": "Pošalji poziv emailom — primatelj ga prihvaća u svojim obavijestima.",
       "CLOSE": "Zatvori",
       "EMAIL_LABEL": "Email",
       "EMAIL_PLACEHOLDER": "ime@primjer.com",

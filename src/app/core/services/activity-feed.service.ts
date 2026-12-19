@@ -32,7 +32,6 @@ export class ActivityFeedService {
         this._loading.set(false);
       },
       error: () => {
-        this._activities.set([]);
         this._loading.set(false);
         this._error.set('ACTIVITY_FEED.ERROR_LOADING');
       },

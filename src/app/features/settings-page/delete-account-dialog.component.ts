@@ -69,7 +69,6 @@ export class DeleteAccountDialogComponent implements OnDestroy {
         // no POST /auth/logout.
         this.isOpen.set(false);
         this.bodyScrollLock.unlock();
-        this.userService.clearCurrentUser();
         this.authService.forceLogout();
       },
       error: (err: HttpErrorResponse) => {

@@ -45,8 +45,11 @@ describe("InviteService", () => {
       http.expectOne(`${url}/1/${answer}`).flush(null);
 
       expect(before.cancelled).toBeTrue();
-      expect(service.loading()).toBeFalse();
       expect(ids()).toEqual([2]);
+
+      // Asked again, because the cancelled list could have had something new
+      http.expectOne(url).flush([{ id: 2 }, { id: 3 }]);
+      expect(ids()).toEqual([2, 3]);
     });
   }
 });

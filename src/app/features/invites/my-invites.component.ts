@@ -35,7 +35,7 @@ export class MyInvitesComponent {
   readonly invites = this.inviteService.myPendingInvites;
   readonly loading = this.inviteService.loading;
   readonly error = this.inviteService.error;
-  readonly accepting = new Set<number>();
+  readonly accepting = this.inviteService.accepting;
 
   @ViewChild(DeclineInviteDialogComponent)
   declineDialog?: DeclineInviteDialogComponent;
