@@ -2,47 +2,54 @@ import * as L from "leaflet";
 
 /** Free space kept between the pins and the edges of the visible map. */
 const EDGE = 48;
+/** On a short map (a phone on its side) the edges may take at most this share. */
+const MAX_EDGE_SHARE = 0.2;
 const MAX_ZOOM_DAY = 16;
 
-/**
- * Frames `points` in the part of the map that is not covered by the plan panel.
- * `leftInset` is the width, in pixels, hidden behind that panel.
- */
+/** Pixels of the map that are hidden behind the plan: a side panel or a bottom sheet. */
+export interface MapInsets {
+  left: number;
+  bottom: number;
+}
+
+/** Frames `points` in the part of the map that the plan does not cover. */
 export function frameDay(
   map: L.Map,
   points: L.LatLngTuple[],
-  leftInset: number,
+  insets: MapInsets,
 ): void {
   // One pin has no extent, so cap the zoom lower to keep some surroundings.
-  frame(map, points, leftInset, points.length === 1 ? 14 : MAX_ZOOM_DAY);
+  frame(map, points, insets, points.length === 1 ? 14 : MAX_ZOOM_DAY);
 }
 
 /** Frames the trip's destination, for a day that has no pins. */
 export function frameDestination(
   map: L.Map,
   center: L.LatLngTuple,
-  leftInset: number,
+  insets: MapInsets,
 ): void {
-  frame(map, [center], leftInset, 11);
+  frame(map, [center], insets, 11);
 }
 
-/** Keeps an opened popup clear of the plan panel and the map edges. */
-export function popupPadding(leftInset: number): L.PopupOptions {
+/** Keeps an opened popup clear of the plan and the map edges. */
+export function popupPadding(insets: MapInsets): L.PopupOptions {
   return {
-    autoPanPaddingTopLeft: [leftInset + 16, 16],
-    autoPanPaddingBottomRight: [EDGE, EDGE],
+    autoPanPaddingTopLeft: [insets.left + 16, 16],
+    autoPanPaddingBottomRight: [EDGE, insets.bottom + EDGE],
   };
 }
 
 function frame(
   map: L.Map,
   points: L.LatLngTuple[],
-  leftInset: number,
+  insets: MapInsets,
   maxZoom: number,
 ): void {
+  const freeHeight = map.getSize().y - insets.bottom;
+  const edgeY = Math.min(EDGE, Math.max(0, freeHeight * MAX_EDGE_SHARE));
   map.fitBounds(L.latLngBounds(points), {
-    paddingTopLeft: [leftInset + EDGE, EDGE],
-    paddingBottomRight: [EDGE, EDGE],
+    paddingTopLeft: [insets.left + EDGE, edgeY],
+    paddingBottomRight: [EDGE, insets.bottom + edgeY],
     maxZoom,
   });
 }

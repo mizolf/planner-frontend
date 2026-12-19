@@ -90,8 +90,21 @@
   }
 }
 
-// Trip map background layer. The plugin adds this class at runtime, so it stays outside
-// @layer, where Tailwind would purge it. Replaces MapLibre's own stylesheet, which is
+// The rules below style classes that Leaflet adds at runtime. They stay outside @layer,
+// where Tailwind would purge them, because the names appear nowhere in our source.
+
+// Keeps the map's attribution visible above the sheet (its licence requires that) and
+// the zoom buttons below the chat button, which sits in the same corner.
+app-trip-map .leaflet-bottom {
+  bottom: var(--map-covered, 0);
+}
+@media (max-width: 1023px) {
+  app-trip-map .leaflet-top.leaflet-right {
+    top: 3.25rem;
+  }
+}
+
+// Trip map background layer. Replaces MapLibre's own stylesheet, which is
 // mostly controls we do not use.
 .leaflet-gl-layer {
   position: absolute;

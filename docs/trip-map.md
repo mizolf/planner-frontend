@@ -39,6 +39,7 @@ centerLat        = input<number | null>(null)   // destinacija putovanja, fallba
 centerLng        = input<number | null>(null)
 selectedActivityId = input<number | null>(null)
 leftInset          = input(0)                   // širina (px) koju lijevo pokriva panel s planom
+bottomInset        = input(0)                   // visina (px) koju dolje pokriva panel na mobitelu
 
 // Output
 selectActivity = output<number>()   // emitira id aktivnosti kad se klikne pin
@@ -47,12 +48,14 @@ selectActivity = output<number>()   // emitira id aktivnosti kad se klikne pin
 ### Template
 - `<div class="relative z-0">` wrapper → vlastiti stacking context drži Leaflet z-index
   (paneovi/kontrole) ispod stranica/dijaloga (`z-50`).
-- `#mapEl`: ispod `lg` fiksna visina (`h-72 sm:h-96`), od `lg` puni cijeli ekran ispod navigacije.
-  Ima vlastiti `z-0`, inače Leafletovi paneovi (z-index 200+) prekriju napomene.
-- `MAP.NO_LOCATIONS`: kad odabrani dan nema **nijednu** aktivnost s koordinatama. Ispod `lg` prekriva
-  kartu, od `lg` je mala oznaka pri dnu. Putovanje bez dana nema ovu napomenu.
-- `MAP.HIDDEN_COUNT` (broj aktivnosti bez lokacije), samo kad ih ima. Ispod `lg` je tekst ispod karte,
-  od `lg` oznaka pri dnu.
+- `#mapEl` uvijek puni cijeli ekran ispod navigacije. Ima vlastiti `z-0`, inače Leafletovi paneovi
+  (z-index 200+) prekriju napomene.
+- Napomene su male oznake: od `lg` pri dnu, ispod `lg` gore lijevo, da ne prekriju pinove.
+  - `MAP.NO_LOCATIONS`: odabrani dan nema **nijednu** aktivnost s koordinatama. Putovanje bez dana
+    nema ovu napomenu.
+  - `MAP.HIDDEN_COUNT`: broj aktivnosti bez lokacije, samo kad ih ima.
+- Oznaka autora karte mora uvijek biti vidljiva. Stranica zato postavlja `--map-covered` (visinu
+  panela), a pravilo u `_components.scss` podigne oznaku iznad njega.
 - Zoom gumbi su gore desno, jer lijevu stranu pokriva panel.
 
 ### Lifecycle
@@ -66,6 +69,8 @@ selectActivity = output<number>()   // emitira id aktivnosti kad se klikne pin
   aktivnost bez koordinata zatvori popup.
 - `renderDay()` čita `selectedActivityId` kroz `untracked()`, inače bi svaki odabir ponovno
   nacrtao dan i vratio kartu na početni kadar.
+- `effect()`: čita `bottomInset()`. Kad se panel na mobitelu pomakne, karta ponovno namjesti kadar,
+  ali **samo ako je korisnik još nije dirao** (`viewTaken`). Odabir drugog dana to poništi.
 - `ngOnDestroy`: `destroyed.abort()` (podloga više ne dira kartu), pa `map.remove()`.
 
 ### `renderDay()`
@@ -78,7 +83,7 @@ selectActivity = output<number>()   // emitira id aktivnosti kad se klikne pin
    `TranslateService.instant('TRIPS.CATEGORIES.' + (cat ?? 'NONE'))`, lokacija.
    `marker.on('click')` → `selectActivity.emit(activity.id)`.
 5. Ako ≥2 aktivnosti: `L.polyline` (neutralna boja `#68788f`, `weight: 3`, dashed, opacity ~0.6).
-6. Kadar (`trip-map-view.ts`): `frameDay` smjesti sve pinove u dio karte koji panel ne pokriva
+6. Kadar (`trip-map-view.ts`): `frameDay` smjesti sve pinove u dio karte koji plan ne pokriva
    (zoom najviše 16, za 1 pin najviše 14). Bez pinova `frameDestination` pokaže odredište (zoom 11),
    a bez odredišta ostaje svjetski prikaz.
 
@@ -112,8 +117,8 @@ Podloga je mirna, siva karta, da pinovi i ruta budu u prvom planu.
 ### `TripDetailPageComponent` (`.ts` + `.html`)
 - `selectedActivityId` je jedino stanje odabira. Briše se pri promjeni dana i putovanja.
 - `onToggleActivity(id)` (klik u listi): otvori aktivnost ili je zatvori ako je već otvorena.
-- `onSelectPin(id)` (klik na pin): otvori aktivnost. Od `lg` lista se i pomakne do nje
-  (`TripDayCardComponent.reveal`). Ispod `lg` ne, jer je lista iznad karte pa bi karta pobjegla.
+- `onSelectPin(id)` (klik na pin): otvori aktivnost i pomakne listu do nje
+  (`TripDayCardComponent.reveal`).
 - `<app-trip-map>` je prvi element rasporeda, prije panela s planom (vidi „Layout” u `trip-detail.md`).
 
 ### `TripDayCardComponent` (`.ts` + `.html`)

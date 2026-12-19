@@ -6,6 +6,7 @@ import {
   ViewChild,
   inject,
   signal,
+  viewChild,
 } from "@angular/core";
 import { ActivatedRoute, RouterLink } from "@angular/router";
 import { TranslateModule } from "@ngx-translate/core";
@@ -31,12 +32,14 @@ import { EditActivityDialogComponent } from "./edit-activity-dialog.component";
 import { InviteMemberDialogComponent } from "./invite-member-dialog.component";
 import { PendingInvitesSectionComponent } from "./pending-invites-section.component";
 import { TripInviteResponse } from "../../../core/models/invite.model";
+import { TripCoverComponent } from "./trip-cover.component";
 import { TripDayCardComponent } from "./trip-day-card.component";
 import { TripMapComponent } from "./trip-map.component";
 import { TripDayPickerComponent } from "./trip-day-picker.component";
 import { TripDetailHeaderComponent } from "./trip-detail-header.component";
 import { TripMembersSectionComponent } from "./trip-members-section.component";
 import { TripChatSectionComponent } from "./trip-chat-section.component";
+import { BottomSheetDirective } from "../../../shared/directives/bottom-sheet.directive";
 import { LocalizedDatePipe } from "../../../shared/pipes/localized-date.pipe";
 
 /** Panel width (27rem) plus its left margin (1rem), as set in the template. */
@@ -50,6 +53,8 @@ const PANEL_SPACE = 448;
     TranslateModule,
     LocalizedDatePipe,
     NgClass,
+    BottomSheetDirective,
+    TripCoverComponent,
     AddDayDialogComponent,
     EditDayDialogComponent,
     AddActivityDialogComponent,
@@ -80,8 +85,15 @@ export class TripDetailPageComponent implements OnInit, OnDestroy {
   readonly error = this.tripService.detailError;
   readonly generating = this.tripService.generating;
 
-  private readonly wideScreen = mediaQuery(LG_SCREEN);
+  readonly wideScreen = mediaQuery(LG_SCREEN);
   readonly mapLeftInset = computed(() => (this.wideScreen() ? PANEL_SPACE : 0));
+
+  private readonly sheet = viewChild(BottomSheetDirective);
+  /** A fully open sheet leaves no room for pins, so frame them for the half-open one. */
+  readonly mapBottomInset = computed(() => {
+    const sheet = this.sheet();
+    return sheet ? Math.min(sheet.coveredHeight(), sheet.halfHeight()) : 0;
+  });
 
   /** Presentational only: tonal status-chip classes (shared with the header/cards). */
   readonly statusColor = getTripStatusColor;
@@ -185,9 +197,7 @@ export class TripDetailPageComponent implements OnInit, OnDestroy {
 
   onSelectPin(id: number): void {
     this.selectedActivityId.set(id);
-    // On narrow screens the list is above the map; scrolling there would take the
-    // map away from under the user's finger.
-    if (this.wideScreen()) this.dayCard?.reveal(id);
+    this.dayCard?.reveal(id);
   }
 
   openEditTrip(): void {

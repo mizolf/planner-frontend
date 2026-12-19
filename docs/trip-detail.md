@@ -41,17 +41,28 @@ A `TripPermissionsService` (planned for Phase 2) exposes computed signals: `canE
 
 ## Layout
 
-Same components on every screen size; only their placement changes (Tailwind `lg`, 1024 px).
+The map fills everything below the navbar on every screen size, and the plan floats over it. The page itself never scrolls and has no footer (route `data: { fullScreen: true }`, read by `DashboardLayoutComponent`). Only the place of the plan changes, at Tailwind's `lg` (1024 px):
 
-| Screen | Layout |
-|--------|--------|
-| Below `lg` | One column: header + itinerary, map, overview + members. The page scrolls and has a footer. |
-| `lg` and up | The map fills everything below the navbar. Header, itinerary, interests and members sit in one floating panel (27rem, left) that scrolls on its own. No footer (route `data: { fullScreen: true }`, read by `DashboardLayoutComponent`). |
+| Screen | Plan |
+|--------|------|
+| Below `lg` | A sheet that is dragged up from the bottom. Three positions: full, half (default), peek. |
+| `lg` and up | A panel on the left (27rem) that scrolls on its own. |
 
-- The wrappers with class `contents` only exist visually from `lg` up; below it their children join the one-column grid.
-- **Do not put `z-index`, `filter`, `backdrop-filter` or `transform` on the panel.** Dialogs opened inside it (remove member, cancel invite) are `position: fixed` and would get trapped in the panel. The glass effect is a separate layer (`.glass-panel`) behind the content.
-- The panel covers part of the map, so the page passes the covered width to it as `leftInset`. `PANEL_SPACE` in `trip-detail-page.component.ts` must match the panel's width and margin in the template.
-- From `lg` up the overview rows (dates, length, destination, status) and the avatar stack are hidden, because the panel already shows that information once.
+- **Do not put `z-index`, `filter`, `backdrop-filter` or a lasting `transform` on the panel.** Dialogs opened inside it (remove member, cancel invite) are `position: fixed` and would get trapped in it. The glass effect is a separate layer (`.glass-panel`) behind the content.
+- The page tells the map which part is covered: `leftInset` (panel) and `bottomInset` (sheet). `PANEL_SPACE` in `trip-detail-page.component.ts` must match the panel's width and margin in the template.
+- The sheet has room only for a small header, so below `lg` the cover, description, destination and status are in the overview card under the plan.
+- Below `lg` the chat button is an icon at the top right of the map, because the sheet is where it used to be.
+
+### Bottom sheet
+
+`appBottomSheet` (`shared/directives/bottom-sheet.directive.ts`) makes any element draggable. The motion rules are in `bottom-sheet-physics.ts`, without the DOM, so they have their own tests.
+
+- **Who gets the drag:** dragging up opens the sheet first; only a fully open sheet lets its list scroll. Dragging down closes the sheet only when the list is at its top. Sideways moves belong to the day strip.
+- **Flicks:** the sheet goes to the position nearest to where the flick would have stopped, and keeps the finger's speed. It can be grabbed again in the middle of the movement.
+- **Mouse:** drags only by the handle, so text stays selectable. The handle is also a button, for the keyboard and for people who cannot drag.
+- **At rest** the sheet is placed with `top` and has no `transform` (see the warning above). While moving it uses only `transform`.
+- With `prefers-reduced-motion` it changes position without animation.
+- The effect in the directive must not track the current position. If it does, it cancels every animation as soon as it starts.
 
 ## Activity list
 

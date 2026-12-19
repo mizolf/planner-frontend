@@ -272,7 +272,6 @@
       "DESTINATION_KICKER": "Odredište",
       "OVERVIEW_TITLE": "Pregled puta",
       "DATE_SEPARATOR": "–",
-      "BUDGET_LABEL": "Budžet",
       "SPENT_LABEL": "Potrošeno",
       "OVER_BUDGET": "Prekoračen budžet",
       "DESCRIPTION_FALLBACK": "Nema opisa.",
@@ -320,7 +319,6 @@
         "TITLE": "Suputnici",
         "SUBTITLE": "Tko ide na ovo putovanje",
         "JOINED_AT": "Pridružio/la se {{date}}",
-        "OVERFLOW": "+{{count}}",
         "EMPTY": "Još nema suputnika.",
         "MANAGE": {
           "ROLE_LABEL": "Promijeni ulogu za {{name}}",
@@ -476,6 +474,10 @@
           "SUCCESS": "Aktivnost obrisana.",
           "ERROR_GENERIC": "Brisanje aktivnosti nije uspjelo. Pokušaj ponovno."
         }
+      },
+      "SHEET": {
+        "EXPAND": "Proširi plan",
+        "HALF": "Prikaži plan do pola ekrana"
       },
       "MAP": {
         "NO_LOCATIONS": "Nijedna aktivnost ovog dana još nema lokaciju.",

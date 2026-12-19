@@ -11,7 +11,7 @@ import { DashboardLayoutComponent } from './dashboard-layout.component';
 class EmptyPageComponent {}
 
 describe('DashboardLayoutComponent', () => {
-  it('drops the footer on wide screens only for full-screen pages', async () => {
+  it('has no footer on full-screen pages', async () => {
     TestBed.configureTestingModule({
       imports: [TranslateModule.forRoot()],
       providers: [
@@ -34,7 +34,9 @@ describe('DashboardLayoutComponent', () => {
     expect(layout.fullScreenPage()).toBeFalse();
 
     await harness.navigateByUrl('/trips/1');
+    harness.detectChanges();
     expect(layout.fullScreenPage()).toBeTrue();
+    expect(harness.routeNativeElement!.querySelector('app-footer')).toBeNull();
 
     await harness.navigateByUrl('/home');
     expect(layout.fullScreenPage()).toBeFalse();

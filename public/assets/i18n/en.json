@@ -272,7 +272,6 @@
       "DESTINATION_KICKER": "Destination",
       "OVERVIEW_TITLE": "Trip overview",
       "DATE_SEPARATOR": "–",
-      "BUDGET_LABEL": "Budget",
       "SPENT_LABEL": "Spent",
       "OVER_BUDGET": "Over budget",
       "DESCRIPTION_FALLBACK": "No description.",
@@ -320,7 +319,6 @@
         "TITLE": "Travelers",
         "SUBTITLE": "Who's coming on this trip",
         "JOINED_AT": "Joined {{date}}",
-        "OVERFLOW": "+{{count}}",
         "EMPTY": "No travelers yet.",
         "MANAGE": {
           "ROLE_LABEL": "Change role for {{name}}",
@@ -476,6 +474,10 @@
           "SUCCESS": "Activity deleted.",
           "ERROR_GENERIC": "Couldn't delete the activity. Please try again."
         }
+      },
+      "SHEET": {
+        "EXPAND": "Expand the plan",
+        "HALF": "Show the plan at half height"
       },
       "MAP": {
         "NO_LOCATIONS": "No activities with a location for this day yet.",

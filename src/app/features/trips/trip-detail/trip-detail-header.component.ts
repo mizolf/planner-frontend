@@ -3,12 +3,9 @@ import { DecimalPipe, NgClass } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { TripDetailResponse } from '../../../core/models/trip.model';
-import { initialsOf } from '../../../shared/utils/initials';
 import { getTripStatusColor } from '../../../shared/utils/trip-status-color';
 import { TripCoverComponent } from './trip-cover.component';
 import { LocalizedDatePipe } from '../../../shared/pipes/localized-date.pipe';
-
-const MAX_AVATARS = 4;
 
 @Component({
   selector: 'app-trip-detail-header',
@@ -29,9 +26,6 @@ export class TripDetailHeaderComponent {
   readonly toggleVisibility = output<void>();
 
   readonly menuOpen = signal(false);
-
-  readonly visibleMembers = computed(() => this.trip().members.slice(0, MAX_AVATARS));
-  readonly overflowCount = computed(() => Math.max(0, this.trip().members.length - MAX_AVATARS));
 
   readonly totalSpent = computed(() =>
     this.trip().days.reduce(
@@ -57,7 +51,6 @@ export class TripDetailHeaderComponent {
   /** Bar fill width, capped at 100% even when over budget. */
   readonly barWidth = computed(() => Math.min(100, this.spentPercent()));
 
-  initialsOf = initialsOf;
   getStatusColor = (): string => getTripStatusColor(this.trip().status);
 
   toggleMenu(): void {

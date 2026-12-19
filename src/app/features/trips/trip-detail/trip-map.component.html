@@ -1,33 +1,24 @@
 <!-- relative + z-0 traps Leaflet's high internal z-indexes inside this stacking
      context, so they stay below page dialogs/modals (z-50). -->
-<div class="relative z-0 lg:h-full">
+<div class="relative z-0 h-full">
   <!-- Its own z-0 keeps Leaflet's panes below the notes that follow. -->
+  <div #mapEl class="z-0 h-full w-full bg-surface-container-low"></div>
+
+  <!-- Notes sit at the bottom of the part that the plan does not cover. Over the sheet
+       that part is too low for that, so there they go to the free top-left corner. -->
   <div
-    #mapEl
-    class="z-0 h-72 sm:h-96 lg:h-full w-full rounded-card lg:rounded-none overflow-hidden bg-surface-container-low shadow-ambient lg:shadow-none"></div>
-
-  @if (day() && !hasLocations()) {
-    <!-- Small map: covers it. Full-screen map: a pill in the uncovered part. -->
-    <div
-      class="absolute inset-0 pointer-events-none lg:flex lg:items-end lg:justify-center lg:pb-10"
-      [style.left.px]="leftInset()">
-      <div
-        class="h-full lg:h-auto flex flex-col lg:flex-row items-center justify-center gap-2 px-6 lg:px-4 lg:py-2.5 text-center rounded-card lg:rounded-full bg-surface-container-low/85 lg:bg-surface-container-lowest lg:shadow-floating">
-        <span class="material-symbols-outlined text-4xl lg:text-[20px] text-on-surface-variant/40 lg:text-on-surface-variant">location_off</span>
-        <p class="text-sm font-label text-on-surface-variant">
-          {{ 'TRIPS.DETAIL.MAP.NO_LOCATIONS' | translate }}
-        </p>
-      </div>
-    </div>
-  }
-
-  @if (hasLocations() && hiddenCount() > 0) {
-    <div
-      class="mt-2 lg:mt-0 lg:absolute lg:inset-0 lg:pointer-events-none flex items-end justify-center lg:pb-10"
-      [style.left.px]="leftInset()">
-      <p class="text-center text-xs font-label text-on-surface-variant/70 lg:text-on-surface-variant lg:px-4 lg:py-2.5 lg:rounded-full lg:bg-surface-container-lowest lg:shadow-floating">
+    class="absolute inset-0 flex items-start justify-start p-3 pr-16 lg:items-end lg:justify-center lg:px-4 lg:pb-10 pointer-events-none"
+    [style.left.px]="leftInset()"
+    [style.bottom.px]="bottomInset()">
+    @if (day() && !hasLocations()) {
+      <p class="flex items-center gap-2 px-4 py-2.5 rounded-full bg-surface-container-lowest shadow-floating text-sm font-label text-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]">location_off</span>
+        {{ 'TRIPS.DETAIL.MAP.NO_LOCATIONS' | translate }}
+      </p>
+    } @else if (hiddenCount() > 0) {
+      <p class="px-4 py-2.5 rounded-full bg-surface-container-lowest shadow-floating text-xs font-label text-on-surface-variant">
         {{ 'TRIPS.DETAIL.MAP.HIDDEN_COUNT' | translate:{ count: hiddenCount() } }}
       </p>
-    </div>
-  }
+    }
+  </div>
 </div>

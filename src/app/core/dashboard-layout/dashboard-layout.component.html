@@ -1,7 +1,7 @@
 <app-toast />
 <app-navbar />
 
-<main class="min-h-[calc(100vh-4rem)] bg-surface">
+<main class="min-h-[calc(100dvh-4rem)] bg-surface">
   @if (userService.loading()) {
     <div class="flex items-center justify-center h-[calc(100vh-4rem)]">
       <p class="text-on-surface-variant font-label">{{ 'HOME.LOADING' | translate }}</p>
@@ -15,5 +15,7 @@
   }
 </main>
 
-<!-- A full-screen page has no "below" on wide screens, so it has no footer there -->
-<app-footer [class.lg:hidden]="fullScreenPage()" />
+<!-- A full-screen page has no "below", so it has no footer -->
+@if (!fullScreenPage()) {
+  <app-footer />
+}

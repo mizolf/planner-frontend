@@ -19,7 +19,12 @@ import {
 } from "../../../core/models/trip.model";
 import { formatTime } from "../../../shared/utils/format-time";
 import { addBaseLayer } from "./trip-map-base-layer";
-import { frameDay, frameDestination, popupPadding } from "./trip-map-view";
+import {
+  MapInsets,
+  frameDay,
+  frameDestination,
+  popupPadding,
+} from "./trip-map-view";
 import { locatedActivities } from "./trip-pins";
 
 /** Muted route line so it reads as a connector, not a competing colour. */
@@ -43,6 +48,8 @@ export class TripMapComponent implements OnDestroy {
   readonly selectedActivityId = input<number | null>(null);
   /** Width in pixels that the plan panel covers on the left side of the map. */
   readonly leftInset = input(0);
+  /** Height in pixels that the plan sheet covers at the bottom of the map. */
+  readonly bottomInset = input(0);
 
   readonly selectActivity = output<number>();
 
@@ -52,6 +59,8 @@ export class TripMapComponent implements OnDestroy {
   private map?: L.Map;
   private readonly markers = new Map<number, L.Marker>();
   private routeLine?: L.Polyline;
+  /** True once the user moved the map or chose a pin; then we stop reframing it. */
+  private viewTaken = false;
   /** Stops the base layer from touching the map after the component is gone. */
   private readonly destroyed = new AbortController();
 
@@ -76,6 +85,13 @@ export class TripMapComponent implements OnDestroy {
       });
       // Right side, because the plan panel covers the left one on wide screens.
       L.control.zoom({ position: "topright" }).addTo(this.map);
+      for (const type of ["pointerdown", "wheel"]) {
+        this.mapEl().nativeElement.addEventListener(
+          type,
+          () => (this.viewTaken = true),
+          { passive: true },
+        );
+      }
       // Sets the first view, which the base layer needs before it can be added.
       this.renderDay();
       void addBaseLayer(this.map, this.destroyed.signal);
@@ -94,6 +110,14 @@ export class TripMapComponent implements OnDestroy {
       this.renderDay();
     });
 
+    // The sheet moved: use the new free space, unless the user already chose a view.
+    effect(() => {
+      this.bottomInset();
+      if (!this.map) return;
+      this.updatePopupPadding();
+      if (!this.viewTaken) this.frameView();
+    });
+
     // Follow the activity that is open in the list.
     effect(() => {
       const id = this.selectedActivityId();
@@ -102,8 +126,12 @@ export class TripMapComponent implements OnDestroy {
       const marker = id == null ? undefined : this.markers.get(id);
       // Opening the popup also pans the map, but only if the pin is out of view
       // or behind the plan panel (see popupPadding).
-      if (marker) marker.openPopup();
-      else this.map.closePopup();
+      if (marker) {
+        this.viewTaken = true;
+        marker.openPopup();
+      } else {
+        this.map.closePopup();
+      }
     });
   }
 
@@ -111,6 +139,38 @@ export class TripMapComponent implements OnDestroy {
     this.destroyed.abort();
     this.map?.remove();
     this.map = undefined;
+  }
+
+  /** Parts of the map hidden behind the plan, without subscribing to them. */
+  private insets(): MapInsets {
+    return untracked(() => ({
+      left: this.leftInset(),
+      bottom: this.bottomInset(),
+    }));
+  }
+
+  /** Shows the whole day, or the trip's destination if the day has no pins. */
+  private frameView(): void {
+    const map = this.map;
+    if (!map) return;
+    const pins = untracked(this.located).map(
+      (a): L.LatLngTuple => [a.latitude!, a.longitude!],
+    );
+    const lat = untracked(this.centerLat);
+    const lng = untracked(this.centerLng);
+
+    if (pins.length > 0) frameDay(map, pins, this.insets());
+    else if (lat != null && lng != null) {
+      frameDestination(map, [lat, lng], this.insets());
+    } else map.setView(DEFAULT_CENTER, DEFAULT_ZOOM);
+  }
+
+  /** Popups pan the map to become visible, so they must know what the plan covers. */
+  private updatePopupPadding(): void {
+    const padding = popupPadding(this.insets());
+    this.markers.forEach((marker) =>
+      Object.assign(marker.getPopup()!.options, padding),
+    );
   }
 
   private highlightPin(activityId: number | null): void {
@@ -131,23 +191,12 @@ export class TripMapComponent implements OnDestroy {
     this.routeLine = undefined;
 
     const located = this.located();
-    if (located.length === 0) {
-      const lat = this.centerLat();
-      const lng = this.centerLng();
-      if (lat != null && lng != null) {
-        frameDestination(map, [lat, lng], this.leftInset());
-      } else {
-        map.setView(DEFAULT_CENTER, DEFAULT_ZOOM);
-      }
-      return;
-    }
-
     const latlngs: L.LatLngTuple[] = [];
     located.forEach((activity, index) => {
       const latlng: L.LatLngTuple = [activity.latitude!, activity.longitude!];
       latlngs.push(latlng);
       const marker = L.marker(latlng, { icon: buildPinIcon(index) })
-        .bindPopup(this.buildPopup(activity), popupPadding(this.leftInset()))
+        .bindPopup(this.buildPopup(activity))
         .addTo(map);
       marker.on("click", () => this.selectActivity.emit(activity.id));
       this.markers.set(activity.id, marker);
@@ -162,7 +211,9 @@ export class TripMapComponent implements OnDestroy {
       }).addTo(map);
     }
 
-    frameDay(map, latlngs, this.leftInset());
+    this.updatePopupPadding();
+    this.viewTaken = false;
+    this.frameView();
     // Untracked: choosing an activity must not redraw the day and move the map back.
     this.highlightPin(untracked(this.selectedActivityId));
   }
