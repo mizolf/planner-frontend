@@ -3,11 +3,12 @@ import { TranslateModule } from '@ngx-translate/core';
 import { ExploreService } from '../../../core/services/explore.service';
 import { TripTemplateDetailResponse } from '../../../core/models/explore.model';
 import { BodyScrollLockService } from '../../../shared/services/body-scroll-lock.service';
+import { DialogDirective } from '../../../shared/directives/dialog.directive';
 
 @Component({
   selector: 'app-template-preview-dialog',
   standalone: true,
-  imports: [TranslateModule],
+  imports: [DialogDirective, TranslateModule],
   templateUrl: './template-preview-dialog.component.html',
 })
 export class TemplatePreviewDialogComponent {

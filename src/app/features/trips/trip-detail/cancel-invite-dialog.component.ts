@@ -1,8 +1,6 @@
 import {
   Component,
-  ElementRef,
   HostListener,
-  ViewChild,
   computed,
   inject,
   output,
@@ -17,11 +15,12 @@ import {
   TripInviteResponse,
 } from "../../../core/models/invite.model";
 import { ToastService } from "../../../shared/services/toast.service";
+import { DialogDirective } from "../../../shared/directives/dialog.directive";
 
 @Component({
   selector: "app-cancel-invite-dialog",
   standalone: true,
-  imports: [TranslateModule],
+  imports: [DialogDirective, TranslateModule],
   templateUrl: "./cancel-invite-dialog.component.html",
 })
 export class CancelInviteDialogComponent {
@@ -37,20 +36,15 @@ export class CancelInviteDialogComponent {
 
   readonly cancelled = output<number>();
 
-  @ViewChild("cancelBtn") cancelBtn?: ElementRef<HTMLButtonElement>;
-  private previouslyFocused: HTMLElement | null = null;
-
   @HostListener("document:keydown.escape")
   onEscapeKey(): void {
     if (this.isOpen()) this.close();
   }
 
   open(tripId: number, invite: TripInviteResponse): void {
-    this.previouslyFocused = document.activeElement as HTMLElement | null;
     this._tripId.set(tripId);
     this._invite.set(invite);
     document.body.style.overflow = "hidden";
-    queueMicrotask(() => this.cancelBtn?.nativeElement.focus());
   }
 
   close(): void {
@@ -58,8 +52,6 @@ export class CancelInviteDialogComponent {
     this._invite.set(null);
     this._tripId.set(null);
     document.body.style.overflow = "";
-    this.previouslyFocused?.focus();
-    this.previouslyFocused = null;
   }
 
   confirm(): void {

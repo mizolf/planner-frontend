@@ -1,9 +1,7 @@
 import {
   Component,
-  ElementRef,
   HostListener,
   OnDestroy,
-  ViewChild,
   computed,
   inject,
   signal,
@@ -15,11 +13,12 @@ import { InviteService } from "../../core/services/invite.service";
 import { MyInviteResponse } from "../../core/models/invite.model";
 import { BodyScrollLockService } from "../../shared/services/body-scroll-lock.service";
 import { ToastService } from "../../shared/services/toast.service";
+import { DialogDirective } from "../../shared/directives/dialog.directive";
 
 @Component({
   selector: "app-decline-invite-dialog",
   standalone: true,
-  imports: [TranslateModule],
+  imports: [DialogDirective, TranslateModule],
   templateUrl: "./decline-invite-dialog.component.html",
 })
 export class DeclineInviteDialogComponent implements OnDestroy {
@@ -32,9 +31,6 @@ export class DeclineInviteDialogComponent implements OnDestroy {
   readonly invite = this._invite.asReadonly();
   readonly isOpen = computed(() => this._invite() !== null);
   readonly loading = signal(false);
-
-  @ViewChild("cancelBtn") cancelBtn?: ElementRef<HTMLButtonElement>;
-  private previouslyFocused: HTMLElement | null = null;
 
   @HostListener("document:keydown.escape")
   onEscapeKey(): void {
@@ -49,18 +45,14 @@ export class DeclineInviteDialogComponent implements OnDestroy {
   }
 
   open(invite: MyInviteResponse): void {
-    this.previouslyFocused = document.activeElement as HTMLElement | null;
     this._invite.set(invite);
     this.bodyScrollLock.lock();
-    queueMicrotask(() => this.cancelBtn?.nativeElement.focus());
   }
 
   close(): void {
     if (this.loading() || !this.isOpen()) return;
     this._invite.set(null);
     this.bodyScrollLock.unlock();
-    this.previouslyFocused?.focus();
-    this.previouslyFocused = null;
   }
 
   confirm(): void {

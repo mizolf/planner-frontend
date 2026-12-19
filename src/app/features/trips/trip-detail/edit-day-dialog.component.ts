@@ -6,11 +6,12 @@ import { TripDayResponse, UpdateTripDayRequest } from '../../../core/models/trip
 import { TripService } from '../../../core/services/trip.service';
 import { ToastService } from '../../../shared/services/toast.service';
 import { FormFieldComponent } from '../../../shared/components/form-field/form-field.component';
+import { DialogDirective } from '../../../shared/directives/dialog.directive';
 
 @Component({
   selector: 'app-edit-day-dialog',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslateModule, FormFieldComponent],
+  imports: [DialogDirective, ReactiveFormsModule, TranslateModule, FormFieldComponent],
   templateUrl: './edit-day-dialog.component.html',
 })
 export class EditDayDialogComponent {

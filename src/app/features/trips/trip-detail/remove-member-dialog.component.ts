@@ -4,11 +4,12 @@ import { TranslateModule } from '@ngx-translate/core';
 import { TripMemberResponse } from '../../../core/models/trip.model';
 import { TripService } from '../../../core/services/trip.service';
 import { ToastService } from '../../../shared/services/toast.service';
+import { DialogDirective } from '../../../shared/directives/dialog.directive';
 
 @Component({
   selector: 'app-remove-member-dialog',
   standalone: true,
-  imports: [TranslateModule],
+  imports: [DialogDirective, TranslateModule],
   templateUrl: './remove-member-dialog.component.html',
 })
 export class RemoveMemberDialogComponent {

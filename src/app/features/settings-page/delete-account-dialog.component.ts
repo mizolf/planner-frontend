@@ -6,11 +6,12 @@ import { UserService } from '../../core/services/user.service';
 import { AuthService } from '../../auth/services/auth.service';
 import { PasswordFieldComponent } from '../../shared/components/password-field/password-field.component';
 import { BodyScrollLockService } from '../../shared/services/body-scroll-lock.service';
+import { DialogDirective } from '../../shared/directives/dialog.directive';
 
 @Component({
   selector: 'app-delete-account-dialog',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslateModule, PasswordFieldComponent],
+  imports: [DialogDirective, ReactiveFormsModule, TranslateModule, PasswordFieldComponent],
   templateUrl: './delete-account-dialog.component.html',
 })
 export class DeleteAccountDialogComponent implements OnDestroy {

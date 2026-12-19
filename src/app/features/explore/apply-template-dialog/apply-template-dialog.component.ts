@@ -13,11 +13,12 @@ import { FormFieldComponent } from '../../../shared/components/form-field/form-f
 import { BodyScrollLockService } from '../../../shared/services/body-scroll-lock.service';
 import { budgetMaxDigits, dateNotInPast } from '../../../shared/validators/trip.validators';
 import { LocalizedDatePipe } from '../../../shared/pipes/localized-date.pipe';
+import { DialogDirective } from '../../../shared/directives/dialog.directive';
 
 @Component({
   selector: 'app-apply-template-dialog',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslateModule, LocalizedDatePipe, FormFieldComponent],
+  imports: [DialogDirective, ReactiveFormsModule, TranslateModule, LocalizedDatePipe, FormFieldComponent],
   templateUrl: './apply-template-dialog.component.html',
 })
 export class ApplyTemplateDialogComponent {

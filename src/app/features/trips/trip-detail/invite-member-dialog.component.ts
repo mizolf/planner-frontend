@@ -21,11 +21,12 @@ import {
   TripInviteResponse,
 } from "../../../core/models/invite.model";
 import { ToastService } from "../../../shared/services/toast.service";
+import { DialogDirective } from "../../../shared/directives/dialog.directive";
 
 @Component({
   selector: "app-invite-member-dialog",
   standalone: true,
-  imports: [ReactiveFormsModule, TranslateModule, FormFieldComponent],
+  imports: [DialogDirective, ReactiveFormsModule, TranslateModule, FormFieldComponent],
   templateUrl: "./invite-member-dialog.component.html",
 })
 export class InviteMemberDialogComponent {
@@ -40,8 +41,6 @@ export class InviteMemberDialogComponent {
   readonly errorMessage = signal<string | null>(null);
 
   readonly invited = output<TripInviteResponse>();
-
-  private previouslyFocused: HTMLElement | null = null;
 
   readonly form = this.fb.nonNullable.group({
     email: [
@@ -59,16 +58,11 @@ export class InviteMemberDialogComponent {
   }
 
   open(tripId: number): void {
-    this.previouslyFocused = document.activeElement as HTMLElement | null;
     this._tripId.set(tripId);
     this.form.reset({ email: "", role: "EDITOR" });
     this.errorMessage.set(null);
     this.isOpen.set(true);
     document.body.style.overflow = "hidden";
-    queueMicrotask(() => {
-      const input = document.getElementById("email") as HTMLInputElement | null;
-      input?.focus();
-    });
   }
 
   close(): void {
@@ -77,8 +71,6 @@ export class InviteMemberDialogComponent {
     this.isOpen.set(false);
     this.errorMessage.set(null);
     document.body.style.overflow = "";
-    this.previouslyFocused?.focus();
-    this.previouslyFocused = null;
   }
 
   onSubmit(): void {

@@ -22,12 +22,13 @@ import { toBackendTime } from "../../../shared/utils/format-time";
 
 import { TripService } from "../../../core/services/trip.service";
 import { ToastService } from "../../../shared/services/toast.service";
+import { DialogDirective } from "../../../shared/directives/dialog.directive";
 
 @Component({
   selector: "app-add-activity-dialog",
   standalone: true,
   imports: [
-    ReactiveFormsModule,
+    DialogDirective, ReactiveFormsModule,
     TranslateModule,
     FormFieldComponent,
     DestinationAutocompleteComponent,

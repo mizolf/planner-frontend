@@ -80,6 +80,128 @@
     }
   }
 
+  // Dialogs. The markup is the same in all of them:
+  //   .dialog-scrim > .dialog-panel[appDialog] > .dialog-header, .dialog-body, .dialog-footer
+  // A question ([role=alertdialog]) has .dialog-message in place of the header and body.
+  // `--dialog-closed` is where the panel comes from and goes to, see DialogDirective.
+  .dialog-scrim {
+    @apply fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4;
+    background: rgba(0, 15, 33, 0.45); // inverse-surface
+    backdrop-filter: blur(8px);
+
+    @media (prefers-reduced-transparency: reduce) {
+      background: rgba(0, 15, 33, 0.7);
+      backdrop-filter: none;
+    }
+  }
+
+  // On a phone a sheet at the bottom, close to the thumb. From sm up a window.
+  .dialog-panel {
+    --dialog-closed: translateY(100%);
+    @apply flex w-full flex-col overflow-hidden rounded-t-card bg-surface-container-lowest outline-none sm:rounded-card;
+    max-height: calc(100dvh - 2.5rem);
+    box-shadow: 0 24px 64px rgba(0, 15, 33, 0.28);
+
+    @media (min-width: 640px) {
+      --dialog-closed: scale(0.94);
+      max-height: 90dvh;
+    }
+    @media (prefers-contrast: more) {
+      box-shadow: 0 0 0 1.5px #203044; // on-surface
+    }
+  }
+  // A question stays in the middle on a phone too, where it cannot be overlooked.
+  .dialog-panel[role="alertdialog"] {
+    --dialog-closed: scale(0.94);
+    @apply m-4 self-center overflow-y-auto rounded-card sm:m-0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dialog-panel,
+    .dialog-panel[role="alertdialog"] {
+      --dialog-closed: none;
+    }
+  }
+
+  .dialog-header {
+    @apply flex shrink-0 items-start justify-between gap-4 px-6 pb-2 pt-5;
+  }
+  .dialog-title {
+    @apply font-headline text-xl font-bold leading-tight text-on-surface;
+    letter-spacing: -0.015em;
+    overflow-wrap: anywhere;
+  }
+  .dialog-subtitle {
+    @apply mt-1 font-body text-sm text-on-surface-variant;
+  }
+  .dialog-close {
+    @apply -mr-2 flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-container-low text-on-surface-variant transition hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary active:scale-95 disabled:opacity-50 motion-reduce:active:scale-100;
+  }
+
+  // The content fades out under the header and the footer, so they need no lines.
+  .dialog-body {
+    @apply flex-1 overflow-y-auto overscroll-contain px-6 py-4;
+    mask-image: linear-gradient(
+      transparent,
+      #000 1rem,
+      #000 calc(100% - 1rem),
+      transparent
+    );
+  }
+
+  .dialog-message {
+    @apply px-6 pb-2 pt-6 font-body text-sm leading-relaxed text-on-surface-variant;
+
+    .dialog-title {
+      @apply mb-2 mt-4;
+    }
+  }
+  .dialog-icon {
+    @apply flex size-11 items-center justify-center rounded-full bg-error/10 text-error;
+  }
+
+  .dialog-error {
+    @apply mx-6 mt-3 flex items-center gap-2 rounded-xl bg-error/10 p-3 font-label text-sm font-semibold text-error;
+  }
+
+  // Buttons that do not fit side by side go below each other, the main one on top.
+  .dialog-footer {
+    @apply flex shrink-0 flex-wrap-reverse justify-end gap-3 px-6 pb-6 pt-3;
+  }
+  .dialog-button {
+    @apply inline-flex min-h-11 min-w-max flex-1 items-center justify-center gap-2 rounded-xl px-5 py-2 font-label text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none;
+    transition:
+      transform 0.1s ease-out,
+      background-color 0.2s;
+
+    // At the press, not at the release
+    &:active:not(:disabled) {
+      transform: scale(0.97);
+
+      @media (prefers-reduced-motion: reduce) {
+        transform: none;
+      }
+    }
+  }
+  .dialog-panel[role="alertdialog"] .dialog-button {
+    @apply flex-1;
+  }
+  .dialog-button-primary {
+    @apply bg-primary text-on-primary hover:bg-primary-dim;
+  }
+  .dialog-button-danger {
+    @apply bg-error text-on-error hover:bg-error-dim;
+  }
+  .dialog-button-quiet {
+    @apply bg-surface-container-low text-on-surface hover:bg-surface-container-high;
+  }
+
+  // The shared form fields are white, made for a tinted page. On the white panel they
+  // would have no visible edge.
+  .dialog-panel :is(input:not([type="checkbox"]), select, textarea) {
+    --tw-shadow: 0 0 #0000;
+    @apply rounded-xl bg-surface-container-low placeholder:text-on-surface-variant/70;
+  }
+
   .thin-scrollbar {
     scrollbar-width: thin;
     scrollbar-color: rgba(32, 48, 68, 0.25) transparent;
