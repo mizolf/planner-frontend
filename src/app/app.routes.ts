@@ -16,6 +16,7 @@ export const routes: Routes = [
       { path: 'settings', loadComponent: () => import('./features/settings-page/settings-page.component').then(m => m.SettingsPageComponent) },
       {
         path: 'trips/:id',
+        data: { fullScreen: true },
         loadComponent: () =>
           import('./features/trips/trip-detail/trip-detail-page.component')
             .then(m => m.TripDetailPageComponent),

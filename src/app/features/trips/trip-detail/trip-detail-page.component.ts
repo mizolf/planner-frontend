@@ -6,11 +6,13 @@ import {
   ViewChild,
   inject,
   signal,
+  viewChild,
 } from "@angular/core";
 import { ActivatedRoute, RouterLink } from "@angular/router";
 import { TranslateModule } from "@ngx-translate/core";
 import { NgClass } from "@angular/common";
 import { Subscription } from "rxjs";
+import { LG_SCREEN, mediaQuery } from "../../../shared/utils/media-query";
 import { getTripStatusColor } from "../../../shared/utils/trip-status-color";
 import {
   TripActivityResponse,
@@ -28,15 +30,19 @@ import { LeaveTripDialogComponent } from "./leave-trip-dialog.component";
 import { AddActivityDialogComponent } from "./add-activity-dialog.component";
 import { EditActivityDialogComponent } from "./edit-activity-dialog.component";
 import { InviteMemberDialogComponent } from "./invite-member-dialog.component";
-import { PendingInvitesSectionComponent } from "./pending-invites-section.component";
 import { TripInviteResponse } from "../../../core/models/invite.model";
+import { TripCoverComponent } from "./trip-cover.component";
 import { TripDayCardComponent } from "./trip-day-card.component";
 import { TripMapComponent } from "./trip-map.component";
 import { TripDayPickerComponent } from "./trip-day-picker.component";
 import { TripDetailHeaderComponent } from "./trip-detail-header.component";
-import { TripMembersSectionComponent } from "./trip-members-section.component";
+import { TripPeopleComponent } from "./trip-people.component";
 import { TripChatSectionComponent } from "./trip-chat-section.component";
+import { BottomSheetDirective } from "../../../shared/directives/bottom-sheet.directive";
 import { LocalizedDatePipe } from "../../../shared/pipes/localized-date.pipe";
+
+/** Panel width (27rem) plus its left margin (1rem), as set in the template. */
+const PANEL_SPACE = 448;
 
 @Component({
   selector: "app-trip-detail-page",
@@ -46,6 +52,8 @@ import { LocalizedDatePipe } from "../../../shared/pipes/localized-date.pipe";
     TranslateModule,
     LocalizedDatePipe,
     NgClass,
+    BottomSheetDirective,
+    TripCoverComponent,
     AddDayDialogComponent,
     EditDayDialogComponent,
     AddActivityDialogComponent,
@@ -55,12 +63,11 @@ import { LocalizedDatePipe } from "../../../shared/pipes/localized-date.pipe";
     DeleteTripDialogComponent,
     LeaveTripDialogComponent,
     InviteMemberDialogComponent,
-    PendingInvitesSectionComponent,
     TripDayCardComponent,
     TripMapComponent,
     TripDayPickerComponent,
     TripDetailHeaderComponent,
-    TripMembersSectionComponent,
+    TripPeopleComponent,
     TripChatSectionComponent,
   ],
   templateUrl: "./trip-detail-page.component.html",
@@ -75,6 +82,16 @@ export class TripDetailPageComponent implements OnInit, OnDestroy {
   readonly loading = this.tripService.detailLoading;
   readonly error = this.tripService.detailError;
   readonly generating = this.tripService.generating;
+
+  readonly wideScreen = mediaQuery(LG_SCREEN);
+  readonly mapLeftInset = computed(() => (this.wideScreen() ? PANEL_SPACE : 0));
+
+  private readonly sheet = viewChild(BottomSheetDirective);
+  /** A fully open sheet leaves no room for pins, so frame them for the half-open one. */
+  readonly mapBottomInset = computed(() => {
+    const sheet = this.sheet();
+    return sheet ? Math.min(sheet.coveredHeight(), sheet.halfHeight()) : 0;
+  });
 
   /** Presentational only: tonal status-chip classes (shared with the header/cards). */
   readonly statusColor = getTripStatusColor;
@@ -103,7 +120,10 @@ export class TripDetailPageComponent implements OnInit, OnDestroy {
   );
 
   private readonly userSelectedDayId = signal<number | null>(null);
-  readonly focusedActivityId = signal<number | null>(null);
+  /** Activity that is open in the list and highlighted on the map. */
+  readonly selectedActivityId = signal<number | null>(null);
+
+  @ViewChild(TripDayCardComponent) private dayCard?: TripDayCardComponent;
 
   @ViewChild(AddDayDialogComponent) addDayDialog?: AddDayDialogComponent;
   @ViewChild(EditDayDialogComponent) editDayDialog?: EditDayDialogComponent;
@@ -127,11 +147,11 @@ export class TripDetailPageComponent implements OnInit, OnDestroy {
   @ViewChild(InviteMemberDialogComponent)
   inviteMemberDialog?: InviteMemberDialogComponent;
 
-  @ViewChild(PendingInvitesSectionComponent)
-  pendingInvitesSection?: PendingInvitesSectionComponent;
+  @ViewChild(TripPeopleComponent) private people?: TripPeopleComponent;
+
+  @ViewChild(TripChatSectionComponent) private chat?: TripChatSectionComponent;
 
   private paramSub?: Subscription;
-  private focusTimer?: ReturnType<typeof setTimeout>;
 
   readonly selectedDay = computed(() => {
     const t = this.trip();
@@ -155,26 +175,31 @@ export class TripDetailPageComponent implements OnInit, OnDestroy {
         return;
       }
       this.userSelectedDayId.set(null);
-      this.focusedActivityId.set(null);
+      this.selectedActivityId.set(null);
       this.tripService.loadTripDetail(id);
     });
   }
 
   ngOnDestroy(): void {
     this.paramSub?.unsubscribe();
-    clearTimeout(this.focusTimer);
     this.tripService.clearTripDetail();
   }
 
   selectDay(id: number): void {
     this.userSelectedDayId.set(id);
-    this.focusedActivityId.set(null);
+    this.selectedActivityId.set(null);
   }
 
-  onFocusActivity(id: number): void {
-    clearTimeout(this.focusTimer);
-    this.focusedActivityId.set(id);
-    this.focusTimer = setTimeout(() => this.focusedActivityId.set(null), 3000);
+  onToggleActivity(id: number): void {
+    this.selectedActivityId.update((current) => (current === id ? null : id));
+  }
+
+  async onSelectPin(id: number): Promise<void> {
+    this.selectedActivityId.set(id);
+    // Without popups the list is the only place with details, so bring it into view.
+    const sheet = this.sheet();
+    if (sheet?.enabled() && sheet.detent() === "peek") await sheet.moveTo("half");
+    this.dayCard?.reveal(id);
   }
 
   openEditTrip(): void {
@@ -258,7 +283,16 @@ export class TripDetailPageComponent implements OnInit, OnDestroy {
     this.inviteMemberDialog?.open(t.id);
   }
 
+  // The two windows share the same corner of the map, so only one is open at a time.
+  closeChat(): void {
+    this.chat?.close();
+  }
+
+  closePeople(): void {
+    this.people?.close();
+  }
+
   onInvited(created: TripInviteResponse): void {
-    this.pendingInvitesSection?.addInvite(created);
+    this.people?.addInvite(created);
   }
 }

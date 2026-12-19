@@ -17,7 +17,7 @@ Sadržaj je usklađen s onim što Plannr stvarno radi:
 | Sadržaj putovanja | nazivi/opisi, destinacije + koordinate, datumi, budžet, status, dnevni planovi, bilješke, aktivnosti (lokacija + koordinate, vrijeme, kategorija, trošak) |
 | Suradnja | emailovi pozvanih suputnika, imena/emailovi/uloge članova, activity feed izmjena |
 | Tehnički | JWT token u `localStorage`, server logovi (IP, vrijeme) |
-| Vanjski servisi | Photon/komoot (geocoding), OpenStreetMap (karte), vlastiti Spring Boot backend |
+| Vanjski servisi | Photon/komoot (geocoding), OpenFreeMap (karte; rezerva OpenStreetMap), vlastiti Spring Boot backend |
 | Čega **nema** | analitika, tracking, reklame, cookie-banneri |
 
 ---
@@ -38,7 +38,7 @@ Naslov + "Zadnje ažurirano: `<datum>`". Sekcije:
 5. **Vanjski servisi i dijeljenje podataka**
    - *Suradnici na putovanju:* uneseni sadržaj vidljiv je članovima koje pozoveš (kontroliraš ti).
    - *Geocoding (Photon by komoot, Njemačka/EU):* tekst pretrage (+ opcionalni bias po poziciji) šalje se Photonu radi prijedloga lokacija.
-   - *Karte (OpenStreetMap):* tile-ovi se učitavaju s OSM poslužitelja; tvoj IP vidljiv je pružatelju tile-ova.
+   - *Karte (OpenFreeMap, rezerva OpenStreetMap):* karta se učitava s njihovih poslužitelja; tvoj IP vidljiv je pružatelju tile-ova.
    - *Dostava emaila:* [placeholder — pružatelj transakcijskog emaila, ako postoji].
    - Ne prodajemo podatke, ne koristimo oglasne mreže ni analitiku trećih strana.
 6. **Kolačići i local storage** — bez tracking kolačića; samo jedan autentikacijski token u local storageu; brisanjem se odjavljuješ.
@@ -62,7 +62,7 @@ Naslov + "Zadnje ažurirano: `<datum>`". Sekcije:
 4. **Prihvatljivo korištenje** — zabranjeno: kršenje zakona; nezakonit/uvredljiv/protupravni sadržaj; uznemiravanje članova; neovlašteni pristup; scraping, reverse-engineering ili preopterećivanje usluge; zlouporaba poziva/spam; lažno predstavljanje.
 5. **Tvoj sadržaj i vlasništvo** — zadržavaš vlasništvo nad sadržajem putovanja; daješ Plannru ograničenu licencu za pohranu/obradu/prikaz **isključivo radi pružanja usluge** (uključujući prikaz pozvanim članovima); odgovoran si za uneseni sadržaj i pravo dijeljenja emailova pozvanih osoba.
 6. **Suradnja i dijeljena putovanja** — uloge owner/editor/viewer; vlasnik upravlja članstvom; radnje se bilježe u activity feedu vidljivom članovima; uklanjanje člana ukida budući pristup.
-7. **Vanjski servisi** — autocomplete koristi Photon/komoot, karte OpenStreetMap; pružaju ih treće strane; ne jamčimo točnost geocoding/map podataka i ne odgovaramo za odluke o putovanju; podliježu uvjetima tih strana.
+7. **Vanjski servisi** — autocomplete koristi Photon/komoot, karte OpenFreeMap (rezerva OpenStreetMap); pružaju ih treće strane; ne jamčimo točnost geocoding/map podataka i ne odgovaramo za odluke o putovanju; podliježu uvjetima tih strana.
 8. **Dostupnost usluge i izmjene** — usluga "kakva jest"/"prema dostupnosti"; možemo mijenjati, obustaviti ili ukinuti značajke; ne jamčimo neprekidan rad; možemo mijenjati Uvjete.
 9. **Odricanja i odgovornost za putovanje** — Plannr je alat za planiranje, **ne** turistička agencija ni servis za rezervacije; ne rezerviramo/prodajemo/jamčimo prijevoz, smještaj ni aktivnosti; uneseni troškovi su tvoje procjene; sam si odgovoran za vlastite aranžmane, sigurnost, vize itd.
 10. **Ograničenje odgovornosti** — u mjeri dopuštenoj zakonom, ne odgovaramo za neizravnu/posljedičnu štetu, gubitak podataka ili gubitke iz odluka o putovanju; ukupna odgovornost ograničena (npr. nominalni iznos za besplatnu uslugu).

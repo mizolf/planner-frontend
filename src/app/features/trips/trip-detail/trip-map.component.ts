@@ -8,6 +8,7 @@ import {
   inject,
   input,
   output,
+  untracked,
   viewChild,
 } from "@angular/core";
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
@@ -17,7 +18,15 @@ import {
   TripDayResponse,
 } from "../../../core/models/trip.model";
 import { formatTime } from "../../../shared/utils/format-time";
-import { tripPinColor } from "./trip-pin-color";
+import { addBaseLayer } from "./trip-map-base-layer";
+import {
+  MapInsets,
+  frameDay,
+  frameDestination,
+  pinPadding,
+  popupPadding,
+} from "./trip-map-view";
+import { locatedActivities } from "./trip-pins";
 
 /** Muted route line so it reads as a connector, not a competing colour. */
 const ROUTE_COLOR = "#68788f";
@@ -37,9 +46,18 @@ export class TripMapComponent implements OnDestroy {
   readonly day = input<TripDayResponse | null>(null);
   readonly centerLat = input<number | null>(null);
   readonly centerLng = input<number | null>(null);
-  readonly focusedActivityId = input<number | null>(null);
+  readonly selectedActivityId = input<number | null>(null);
+  /** Width in pixels that the plan panel covers on the left side of the map. */
+  readonly leftInset = input(0);
+  /** Height in pixels that the plan sheet covers at the bottom of the map. */
+  readonly bottomInset = input(0);
+  /**
+   * Whether a chosen pin gets a popup. Off when the list next to the map already shows
+   * the same details and the map is too small to lose space to a popup.
+   */
+  readonly showPopups = input(true);
 
-  readonly focusActivity = output<number>();
+  readonly selectActivity = output<number>();
 
   private readonly mapEl =
     viewChild.required<ElementRef<HTMLElement>>("mapEl");
@@ -47,12 +65,14 @@ export class TripMapComponent implements OnDestroy {
   private map?: L.Map;
   private readonly markers = new Map<number, L.Marker>();
   private routeLine?: L.Polyline;
+  /** True once the user moved the map or chose a pin; then we stop reframing it. */
+  private viewTaken = false;
+  /** Stops the base layer from touching the map after the component is gone. */
+  private readonly destroyed = new AbortController();
 
   /** Activities of the day that can actually be placed on the map. */
   private readonly located = computed(() =>
-    (this.day()?.activities ?? [])
-      .filter((a) => a.latitude != null && a.longitude != null)
-      .sort(compareByStartTime),
+    locatedActivities(this.day()?.activities ?? []),
   );
 
   readonly hasLocations = computed(() => this.located().length > 0);
@@ -66,43 +86,111 @@ export class TripMapComponent implements OnDestroy {
     afterNextRender(() => {
       this.map = L.map(this.mapEl().nativeElement, {
         attributionControl: true,
-      });
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
-        attribution: "© OpenStreetMap contributors",
-      }).addTo(this.map);
+        zoomControl: false,
+      });
+      // Right side, because the plan panel covers the left one on wide screens.
+      L.control.zoom({ position: "topright" }).addTo(this.map);
+      for (const type of ["pointerdown", "wheel"]) {
+        this.mapEl().nativeElement.addEventListener(
+          type,
+          () => (this.viewTaken = true),
+          { passive: true },
+        );
+      }
+      // Sets the first view, which the base layer needs before it can be added.
       this.renderDay();
-      // Container has a deterministic height (h-72/h-96), so one pass is enough.
+      void addBaseLayer(this.map, this.destroyed.signal);
+      // The container's size comes from CSS alone, so one pass is enough.
       setTimeout(() => this.map?.invalidateSize());
     });
 
-    // Re-render when the selected day changes. Imperative Leaflet only — no
-    // signal writes here (would throw NG0600).
+    // Re-render when the selected day or the covered width changes. Imperative
+    // Leaflet only — no signal writes here (would throw NG0600).
     effect(() => {
       this.day();
+      this.leftInset();
+      this.showPopups();
       if (!this.map) return;
+      // The covered width changes together with the layout, so measure first.
+      this.map.invalidateSize({ animate: false });
       this.renderDay();
     });
 
-    // Focus a pin when the list asks for it (locate button / row select).
+    // The sheet moved: use the new free space, unless the user already chose a view.
     effect(() => {
-      const id = this.focusedActivityId();
-      if (!this.map || id == null) return;
-      const marker = this.markers.get(id);
-      if (!marker) return;
-      const latlng = marker.getLatLng();
-      // Skip the redundant pan when the pin is already in view (e.g. the pin
-      // click that set this id in the first place).
-      if (!this.map.getBounds().contains(latlng)) {
-        this.map.panTo(latlng);
-      }
-      marker.openPopup();
+      this.bottomInset();
+      if (!this.map) return;
+      this.updatePopupPadding();
+      if (this.viewTaken) this.showPin(untracked(this.selectedActivityId));
+      else this.frameView();
+    });
+
+    // Follow the activity that is open in the list.
+    effect(() => {
+      const id = this.selectedActivityId();
+      if (!this.map) return;
+      this.highlightPin(id);
+      this.map.closePopup();
+      if (id != null) this.viewTaken = true;
+      this.showPin(id);
     });
   }
 
   ngOnDestroy(): void {
+    this.destroyed.abort();
     this.map?.remove();
     this.map = undefined;
+  }
+
+  /** Parts of the map hidden behind the plan, without subscribing to them. */
+  private insets(): MapInsets {
+    return untracked(() => ({
+      left: this.leftInset(),
+      bottom: this.bottomInset(),
+    }));
+  }
+
+  /** Shows the whole day, or the trip's destination if the day has no pins. */
+  private frameView(): void {
+    const map = this.map;
+    if (!map) return;
+    const pins = untracked(this.located).map(
+      (a): L.LatLngTuple => [a.latitude!, a.longitude!],
+    );
+    const lat = untracked(this.centerLat);
+    const lng = untracked(this.centerLng);
+
+    if (pins.length > 0) frameDay(map, pins, this.insets());
+    else if (lat != null && lng != null) {
+      frameDestination(map, [lat, lng], this.insets());
+    } else map.setView(DEFAULT_CENTER, DEFAULT_ZOOM);
+  }
+
+  /** Makes the chosen pin visible; moves the map only if it is not visible already. */
+  private showPin(activityId: number | null): void {
+    const marker = activityId == null ? null : this.markers.get(activityId);
+    if (!this.map || !marker) return;
+    // Opening a popup pans the map by itself (see popupPadding).
+    if (marker.getPopup()) marker.openPopup();
+    else this.map.panInside(marker.getLatLng(), pinPadding(this.insets()));
+  }
+
+  /** Popups pan the map to become visible, so they must know what the plan covers. */
+  private updatePopupPadding(): void {
+    const padding = popupPadding(this.insets());
+    this.markers.forEach((marker) => {
+      const popup = marker.getPopup();
+      if (popup) Object.assign(popup.options, padding);
+    });
+  }
+
+  private highlightPin(activityId: number | null): void {
+    this.markers.forEach((marker, id) => {
+      const selected = id === activityId;
+      marker.getElement()?.classList.toggle("is-selected", selected);
+      marker.setZIndexOffset(selected ? 1000 : 0);
+    });
   }
 
   private renderDay(): void {
@@ -115,25 +203,16 @@ export class TripMapComponent implements OnDestroy {
     this.routeLine = undefined;
 
     const located = this.located();
-    if (located.length === 0) {
-      const lat = this.centerLat();
-      const lng = this.centerLng();
-      if (lat != null && lng != null) {
-        map.setView([lat, lng], 11);
-      } else {
-        map.setView(DEFAULT_CENTER, DEFAULT_ZOOM);
-      }
-      return;
-    }
-
     const latlngs: L.LatLngTuple[] = [];
     located.forEach((activity, index) => {
       const latlng: L.LatLngTuple = [activity.latitude!, activity.longitude!];
       latlngs.push(latlng);
-      const marker = L.marker(latlng, { icon: buildPinIcon(index) })
-        .bindPopup(this.buildPopup(activity))
-        .addTo(map);
-      marker.on("click", () => this.focusActivity.emit(activity.id));
+      const marker = L.marker(latlng, {
+        icon: buildPinIcon(index),
+        title: activity.name,
+      }).addTo(map);
+      if (untracked(this.showPopups)) marker.bindPopup(this.buildPopup(activity));
+      marker.on("click", () => this.selectActivity.emit(activity.id));
       this.markers.set(activity.id, marker);
     });
 
@@ -146,11 +225,11 @@ export class TripMapComponent implements OnDestroy {
       }).addTo(map);
     }
 
-    if (located.length === 1) {
-      map.setView(latlngs[0], 14);
-    } else {
-      map.fitBounds(L.latLngBounds(latlngs), { padding: [40, 40] });
-    }
+    this.updatePopupPadding();
+    this.viewTaken = false;
+    this.frameView();
+    // Untracked: choosing an activity must not redraw the day and move the map back.
+    this.highlightPin(untracked(this.selectedActivityId));
   }
 
   /** Build the popup as DOM (textContent) so user-entered names can't inject HTML. */
@@ -178,13 +257,6 @@ export class TripMapComponent implements OnDestroy {
   }
 }
 
-function compareByStartTime(a: ActivityResponse, b: ActivityResponse): number {
-  if (a.startTime == null && b.startTime == null) return 0;
-  if (a.startTime == null) return 1; // nulls sink to the end
-  if (b.startTime == null) return -1;
-  return a.startTime.localeCompare(b.startTime);
-}
-
 function formatTimeRange(activity: ActivityResponse): string {
   if (!activity.startTime) return "";
   const start = formatTime(activity.startTime);
@@ -198,18 +270,13 @@ function appendLine(parent: HTMLElement, text: string, className: string): void 
   parent.appendChild(p);
 }
 
-/** Numbered, colour-coded circle. Static Tailwind classes are picked up by the
- *  content scanner; the per-pin colour is dynamic so it stays inline. */
+/** Numbered circle, styled by `.trip-pin` in _components.scss. */
 function buildPinIcon(index: number): L.DivIcon {
-  const color = tripPinColor(index);
   return L.divIcon({
-    className: "",
-    html:
-      `<div class="flex items-center justify-center w-7 h-7 rounded-full ` +
-      `text-white text-xs font-bold ring-2 ring-white shadow-md" ` +
-      `style="background-color:${color}">${index + 1}</div>`,
-    iconSize: [28, 28],
-    iconAnchor: [14, 14],
-    popupAnchor: [0, -16],
+    className: "trip-pin",
+    html: `<span>${index + 1}</span>`,
+    iconSize: [30, 30],
+    iconAnchor: [15, 15],
+    popupAnchor: [0, -18],
   });
 }

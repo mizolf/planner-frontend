@@ -272,7 +272,6 @@
       "DESTINATION_KICKER": "Odredište",
       "OVERVIEW_TITLE": "Pregled puta",
       "DATE_SEPARATOR": "–",
-      "BUDGET_LABEL": "Budžet",
       "SPENT_LABEL": "Potrošeno",
       "OVER_BUDGET": "Prekoračen budžet",
       "DESCRIPTION_FALLBACK": "Nema opisa.",
@@ -317,10 +316,10 @@
         "VIEWER": "Gledatelj"
       },
       "MEMBERS": {
+        "OPEN": "Prikaži suputnike ({{count}})",
         "TITLE": "Suputnici",
         "SUBTITLE": "Tko ide na ovo putovanje",
         "JOINED_AT": "Pridružio/la se {{date}}",
-        "OVERFLOW": "+{{count}}",
         "EMPTY": "Još nema suputnika.",
         "MANAGE": {
           "ROLE_LABEL": "Promijeni ulogu za {{name}}",
@@ -475,8 +474,11 @@
           "CANCEL": "Odustani",
           "SUCCESS": "Aktivnost obrisana.",
           "ERROR_GENERIC": "Brisanje aktivnosti nije uspjelo. Pokušaj ponovno."
-        },
-        "LOCATE": "Prikaži na karti"
+        }
+      },
+      "SHEET": {
+        "EXPAND": "Proširi plan",
+        "HALF": "Prikaži plan do pola ekrana"
       },
       "MAP": {
         "NO_LOCATIONS": "Nijedna aktivnost ovog dana još nema lokaciju.",
@@ -776,7 +778,7 @@
   },
   "PRIVACY": {
     "TITLE": "Pravila privatnosti",
-    "LAST_UPDATED": "Zadnja izmjena: srpanj 2026.",
+    "LAST_UPDATED": "Zadnja izmjena: prosinac 2026.",
     "INTRO": "plannr. je studentski projekt za zajedničko planiranje putovanja. Ova stranica objašnjava koje podatke prikupljamo i kako ih koristimo. Korištenjem plannr. aplikacije pristaješ na ovdje opisano.",
     "S1_TITLE": "Podaci koje prikupljamo",
     "S1_BODY1": "Kad kreiraš račun, spremamo tvoje ime, email adresu i lozinku. Lozinka se sprema hashirana — nikad u čitljivom obliku.",
@@ -787,7 +789,7 @@
     "S3_BODY": "Podaci se spremaju na našem backend serveru. Kako bi ostao prijavljen, autentifikacijski token sprema se u localStorage tvog preglednika i briše se odjavom.",
     "S4_TITLE": "Usluge trećih strana",
     "S4_ITEM1": "Photon (Komoot) — tekst koji upišeš u pretragu odredišta šalje se njihovom API-ju radi prijedloga u autocompleteu.",
-    "S4_ITEM2": "OpenStreetMap — pri prikazu karte putovanja tvoj preglednik dohvaća kartografske pločice s OpenStreetMap servera, koji pritom vide tvoju IP adresu.",
+    "S4_ITEM2": "OpenFreeMap — pri prikazu karte putovanja tvoj preglednik dohvaća kartu s OpenFreeMap servera, koji pritom vide tvoju IP adresu. Ako ta karta nije dostupna, dohvaća je s OpenStreetMap servera, koji tada vide tvoju IP adresu.",
     "S4_BODY": "Nijedna od ovih usluga ne koristi se za oglašavanje ni praćenje.",
     "S5_TITLE": "Brisanje podataka",
     "S5_BODY": "Račun možeš obrisati u bilo kojem trenutku u Postavkama → Brisanje računa (uz potvrdu lozinkom). Brisanjem računa tvoji se podaci uklanjaju s naših servera.",

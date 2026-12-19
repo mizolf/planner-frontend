@@ -272,7 +272,6 @@
       "DESTINATION_KICKER": "Destination",
       "OVERVIEW_TITLE": "Trip overview",
       "DATE_SEPARATOR": "–",
-      "BUDGET_LABEL": "Budget",
       "SPENT_LABEL": "Spent",
       "OVER_BUDGET": "Over budget",
       "DESCRIPTION_FALLBACK": "No description.",
@@ -317,10 +316,10 @@
         "VIEWER": "Viewer"
       },
       "MEMBERS": {
+        "OPEN": "Show travelers ({{count}})",
         "TITLE": "Travelers",
         "SUBTITLE": "Who's coming on this trip",
         "JOINED_AT": "Joined {{date}}",
-        "OVERFLOW": "+{{count}}",
         "EMPTY": "No travelers yet.",
         "MANAGE": {
           "ROLE_LABEL": "Change role for {{name}}",
@@ -475,8 +474,11 @@
           "CANCEL": "Cancel",
           "SUCCESS": "Activity deleted.",
           "ERROR_GENERIC": "Couldn't delete the activity. Please try again."
-        },
-        "LOCATE": "Show on map"
+        }
+      },
+      "SHEET": {
+        "EXPAND": "Expand the plan",
+        "HALF": "Show the plan at half height"
       },
       "MAP": {
         "NO_LOCATIONS": "No activities with a location for this day yet.",
@@ -776,7 +778,7 @@
   },
   "PRIVACY": {
     "TITLE": "Privacy Policy",
-    "LAST_UPDATED": "Last updated: July 2026",
+    "LAST_UPDATED": "Last updated: December 2026",
     "INTRO": "plannr. is a student project for planning trips together. This page explains what data we collect and how we use it. By using plannr., you agree to what is described here.",
     "S1_TITLE": "Data we collect",
     "S1_BODY1": "When you create an account, we store your name, email address and password. Your password is stored hashed — never in plain text.",
@@ -787,7 +789,7 @@
     "S3_BODY": "Your data is stored on our backend server. To keep you signed in, an authentication token is saved in your browser's localStorage and removed when you log out.",
     "S4_TITLE": "Third-party services",
     "S4_ITEM1": "Photon (Komoot) — the text you type into the destination search is sent to their API to provide autocomplete suggestions.",
-    "S4_ITEM2": "OpenStreetMap — when a trip map is shown, your browser loads map tiles from OpenStreetMap servers, which can see your IP address.",
+    "S4_ITEM2": "OpenFreeMap — when a trip map is shown, your browser loads the map from OpenFreeMap servers, which can see your IP address. If that map is unavailable, it loads from OpenStreetMap servers instead, and they can then see your IP address.",
     "S4_BODY": "None of these services are used for advertising or tracking.",
     "S5_TITLE": "Deleting your data",
     "S5_BODY": "You can delete your account at any time in Settings → Delete account (you'll be asked to confirm with your password). Deleting your account removes your data from our servers.",

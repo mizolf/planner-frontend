@@ -18,10 +18,12 @@
     "@angular/platform-browser": "^18.2.0",
     "@angular/platform-browser-dynamic": "^18.2.0",
     "@angular/router": "^18.2.0",
+    "@maplibre/maplibre-gl-leaflet": "^0.1.4",
     "@ngx-translate/core": "^17.0.0",
     "@ngx-translate/http-loader": "^17.0.0",
     "@stomp/stompjs": "^7.3.0",
     "leaflet": "^1.9.4",
+    "maplibre-gl": "^5.24.2",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
     "zone.js": "~0.14.10"

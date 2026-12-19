@@ -1,8 +1,10 @@
-<!-- Floating chat widget, pinned to the bottom-right corner -->
-<div class="fixed bottom-5 right-5 z-40 flex flex-col items-end">
+<!-- Floating chat widget. Bottom-right corner; on narrow screens the plan sheet is
+     there, so the button moves to the top of the map and the window opens below it.
+     The wrapper is as wide as the window, so it must let clicks through beside the button. -->
+<div class="pointer-events-none fixed top-[4.5rem] right-2.5 lg:top-auto lg:bottom-5 lg:right-5 z-40 flex flex-col-reverse lg:flex-col items-end">
 
   @if (expanded()) {
-    <div class="mb-3 w-[22rem] max-w-[calc(100vw-2.5rem)] h-[min(70vh,34rem)] bg-surface-container-lowest rounded-card shadow-floating flex flex-col overflow-hidden animate-fade-in-up">
+    <div class="pointer-events-auto mt-2 lg:mt-0 lg:mb-3 w-[22rem] max-w-[calc(100vw-1.25rem)] h-[min(70dvh,34rem)] bg-surface-container-lowest rounded-card shadow-floating flex flex-col overflow-hidden animate-fade-in-up">
 
       <!-- Header -->
       <div class="shrink-0 flex items-center justify-between gap-3 px-4 py-3 border-b border-outline-variant/15">
@@ -190,15 +192,16 @@
   <button
     type="button"
     (click)="toggle()"
-    class="inline-flex items-center gap-2 rounded-full bg-primary text-on-primary shadow-floating px-5 py-3 font-label text-sm font-semibold hover:bg-primary-dim transition-colors">
+    [attr.aria-expanded]="expanded()"
+    class="pointer-events-auto relative inline-flex items-center justify-center gap-2 size-10 lg:size-auto rounded-full bg-primary text-on-primary shadow-floating lg:px-5 lg:py-3 font-label text-sm font-semibold hover:bg-primary-dim transition-colors">
     <span class="material-symbols-outlined text-[20px]">forum</span>
-    <span>{{ 'TRIPS.DETAIL.CHAT.TITLE' | translate }}</span>
+    <span class="sr-only lg:not-sr-only">{{ 'TRIPS.DETAIL.CHAT.TITLE' | translate }}</span>
     @if (!expanded() && unreadCount() > 0) {
-      <span class="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-on-primary text-primary text-[11px] font-bold">
+      <span class="absolute -top-1 -right-1 lg:static inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-error text-on-error lg:bg-on-primary lg:text-primary text-[11px] font-bold">
         {{ unreadCount() }}
       </span>
     }
   </button>
 
-  <app-delete-message-dialog />
+  <app-delete-message-dialog class="pointer-events-auto" />
 </div>

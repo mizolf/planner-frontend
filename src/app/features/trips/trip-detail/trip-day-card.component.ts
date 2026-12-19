@@ -1,4 +1,11 @@
-import { Component, input, output } from "@angular/core";
+import {
+  Component,
+  ElementRef,
+  computed,
+  input,
+  output,
+  viewChildren,
+} from "@angular/core";
 import { DecimalPipe, NgClass } from "@angular/common";
 import { TranslateModule } from "@ngx-translate/core";
 import {
@@ -8,6 +15,7 @@ import {
 } from "../../../core/models/trip.model";
 import { formatTime } from "../../../shared/utils/format-time";
 import { LocalizedDatePipe } from "../../../shared/pipes/localized-date.pipe";
+import { pinNumbers } from "./trip-pins";
 
 @Component({
   selector: "app-trip-day-card",
@@ -32,26 +40,26 @@ export class TripDayCardComponent {
   readonly canEditActivity = input(false);
   readonly editActivity = output<TripActivityResponse>();
 
-  readonly focusedActivityId = input<number | null>(null);
-  readonly focusActivity = output<number>();
+  /** The one activity whose details are open; its pin is highlighted on the map. */
+  readonly selectedActivityId = input<number | null>(null);
+  readonly toggleActivity = output<number>();
+
+  readonly pins = computed(() => pinNumbers(this.day().activities));
+
+  private readonly rows = viewChildren<ElementRef<HTMLElement>>("row");
 
   formatTime = formatTime;
 
-  /**
-   * Presentational only: soft tonal classes for an activity's category icon box.
-   * Full class strings (not interpolated) so Tailwind's content scan keeps them.
-   */
-  toneClasses(activity: TripActivityResponse): string {
-    switch (activity.category) {
-      case "RESTAURANT":
-        return "bg-tertiary/10 text-tertiary";
-      case "ACCOMMODATION":
-        return "bg-secondary/10 text-secondary";
-      case "ATTRACTION":
-      case "TRANSPORT":
-        return "bg-primary/10 text-primary";
-      default:
-        return "bg-surface-container-high text-on-surface-variant";
-    }
+  /** Scrolls the list so that the given activity is visible. */
+  reveal(activityId: number): void {
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    this.rows()
+      .find((r) => r.nativeElement.dataset["activityId"] === `${activityId}`)
+      ?.nativeElement.scrollIntoView({
+        block: "center",
+        behavior: reducedMotion ? "auto" : "smooth",
+      });
   }
 }

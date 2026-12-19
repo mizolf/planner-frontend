@@ -34,4 +34,83 @@
       0 0 28px rgba(255, 149, 90, 0.2),
       0 12px 40px rgba(32, 48, 68, 0.06);
   }
+
+  // Numbered pin on the trip map. Leaflet positions the marker with a transform, so
+  // the circle inside it is what grows.
+  .trip-pin span {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border: 2.5px solid #ffffff;
+    border-radius: 9999px;
+    background: #00628c; // primary
+    color: #ffffff;
+    font: 700 13px/1 "Manrope", sans-serif;
+    box-shadow: 0 2px 8px rgba(32, 48, 68, 0.35);
+    transition:
+      transform 0.25s ease-out,
+      background-color 0.2s;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+  .trip-pin.is-selected span {
+    background: #203044; // on-surface
+    transform: scale(1.25);
+  }
+
+  // Translucent surface that floats over the trip map.
+  .glass-panel {
+    background: rgba(244, 246, 255, 0.86); // surface
+    backdrop-filter: blur(24px) saturate(160%);
+    box-shadow:
+      0 0 0 1px rgba(32, 48, 68, 0.06),
+      0 16px 48px rgba(32, 48, 68, 0.14);
+
+    @media (prefers-reduced-transparency: reduce) {
+      background: #f4f6ff;
+      backdrop-filter: none;
+    }
+    @media (prefers-contrast: more) {
+      background: #f4f6ff;
+      box-shadow: 0 0 0 1.5px #203044;
+    }
+  }
+
+  .thin-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(32, 48, 68, 0.25) transparent;
+  }
+
+  // Fallback OpenStreetMap tiles, greyed out so pins and the route stay in front.
+  .map-tiles-muted {
+    filter: grayscale(0.85) brightness(1.08) contrast(0.82);
+  }
+}
+
+// The rules below style classes that Leaflet adds at runtime. They stay outside @layer,
+// where Tailwind would purge them, because the names appear nowhere in our source.
+
+// Keeps the map's attribution visible above the sheet (its licence requires that) and
+// the zoom buttons below the members button, which sits in the same corner.
+app-trip-map .leaflet-bottom {
+  bottom: var(--map-covered, 0);
+}
+app-trip-map .leaflet-top.leaflet-right {
+  top: 3.25rem;
+}
+@media (min-width: 1024px) {
+  app-trip-map .leaflet-top.leaflet-right {
+    top: 4rem;
+    right: 0.375rem;
+  }
+}
+
+// Trip map background layer. Replaces MapLibre's own stylesheet, which is
+// mostly controls we do not use.
+.leaflet-gl-layer {
+  position: absolute;
+  overflow: hidden;
 }

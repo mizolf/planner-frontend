@@ -1,8 +1,8 @@
-# Trip Map — Leaflet + OSM karta u Trip Details
+# Trip Map — Leaflet karta u Trip Details
 
 ## Cilj
-Na stranici detalja putovanja prikazati interaktivnu Leaflet/OpenStreetMap kartu za
-**trenutno odabrani dan**. Svaka aktivnost koja ima koordinate dobiva **obojeni numerirani
+Na stranici detalja putovanja prikazati interaktivnu Leaflet kartu za
+**trenutno odabrani dan**. Svaka aktivnost koja ima koordinate dobiva **numerirani
 pin**, pinovi su spojeni neutralnom linijom rute (redom po `startTime`), a lista aktivnosti
 i karta su dvosmjerno sinkronizirane.
 
@@ -14,19 +14,18 @@ pa **nema promjena na backendu**.
 |------|--------|
 | Opseg karte | Samo odabrani dan, sinkronizirano s postojećim day pickerom |
 | Redoslijed | Lista već prikazuje aktivnosti po `startTime`; karta isto sortira → pinovi i redovi se slažu (listu NE re-sortiramo) |
-| Boja pina | Fiksna paleta po poziciji: `tripPinColor(i) = PALETTE[i % PALETTE.length]`; broj ostaje u pinu (redoslijed rute) |
-| Legenda | Postojeća lista aktivnosti; poklapanje preko broja/interakcije. Obojene točke na redovima = **kasniji korak** |
+| Boja pina | Svi pinovi su u primarnoj boji, odabrani je taman i veći (`.trip-pin` u `_components.scss`). Razlikuje ih broj |
+| Legenda | Broj pina piše i uz aktivnost u listi; obje strane ga uzimaju iz `trip-pins.ts` |
 | Linija rute | Jedna neutralna boja (`#68788f`), dashed, `weight 3`, opacity ~0.6 |
-| Interakcija | Dvosmjerna: pin ↔ highlight u listi; "locate" gumb u listi → fokus na karti |
-| Markeri | Custom HTML `DivIcon` (numerirani obojeni krug), bez Leaflet slika |
-| Tile izvor | OpenStreetMap (`tile.openstreetmap.org`), uz obaveznu atribuciju |
+| Interakcija | Dvosmjerna, preko jednog stanja `selectedActivityId`: otvorena aktivnost u listi = istaknut pin s popupom |
+| Markeri | Custom HTML `DivIcon` (numerirani krug), bez Leaflet slika |
+| Podloga karte | OpenFreeMap, stil Positron (vektorska); rezerva su posivljene OpenStreetMap pločice. Vidi „Podloga karte” |
 | Map init | `afterNextRender` (Angular 18) — element zajamčeno postoji, nema init race |
 
-## Boje pina — `trip-pin-color.ts`
-Mali pure modul (`src/app/features/trips/trip-detail/trip-pin-color.ts`) da ga **kasnije** i
-`TripDayCardComponent` može importati za obojene točke u listi:
-- `TRIP_PIN_PALETTE` — 10 različitih boja, sve dovoljno tamne da bijeli broj ostane čitljiv.
-- `tripPinColor(index)` — boja po poziciji, wrap-around ako dan ima više aktivnosti od boja.
+## Brojevi pinova — `trip-pins.ts`
+- `locatedActivities(activities)`: aktivnosti s koordinatama, po `startTime` (bez vremena idu na kraj).
+- `pinNumbers(activities)`: broj pina po id-u aktivnosti. Koriste ga karta i lista, pa se brojevi
+  uvijek poklapaju.
 
 ## Komponenta: `TripMapComponent`
 Lokacija: `src/app/features/trips/trip-detail/trip-map.component.ts` (+ `.html`).
@@ -38,89 +37,117 @@ Standalone, signali, Tailwind, ngx-translate — kao i ostale komponente u featu
 day              = input<TripDayResponse | null>(null)
 centerLat        = input<number | null>(null)   // destinacija putovanja, fallback centar
 centerLng        = input<number | null>(null)
-focusedActivityId = input<number | null>(null)
+selectedActivityId = input<number | null>(null)
+leftInset          = input(0)                   // širina (px) koju lijevo pokriva panel s planom
+bottomInset        = input(0)                   // visina (px) koju dolje pokriva panel na mobitelu
+showPopups         = input(true)                // false ispod lg: detalji su već u listi, a karta je mala
 
 // Output
-focusActivity = output<number>()   // emitira id aktivnosti kad se klikne pin
+selectActivity = output<number>()   // emitira id aktivnosti kad se klikne pin
 ```
 
 ### Template
 - `<div class="relative z-0">` wrapper → vlastiti stacking context drži Leaflet z-index
   (paneovi/kontrole) ispod stranica/dijaloga (`z-50`).
-- `<div #mapEl class="h-72 sm:h-96 w-full rounded-2xl overflow-hidden">`.
-- Overlay napomena (`MAP.NO_LOCATIONS`) preko karte kad dan nema **nijednu** aktivnost s koordinatama.
-- Caption ispod karte: `MAP.HIDDEN_COUNT` (broj aktivnosti bez lokacije), samo kad ih ima.
+- `#mapEl` uvijek puni cijeli ekran ispod navigacije. Ima vlastiti `z-0`, inače Leafletovi paneovi
+  (z-index 200+) prekriju napomene.
+- Napomene su male oznake: od `lg` pri dnu, ispod `lg` gore lijevo, da ne prekriju pinove.
+  - `MAP.NO_LOCATIONS`: odabrani dan nema **nijednu** aktivnost s koordinatama. Putovanje bez dana
+    nema ovu napomenu.
+  - `MAP.HIDDEN_COUNT`: broj aktivnosti bez lokacije, samo kad ih ima.
+- Oznaka autora karte mora uvijek biti vidljiva. Stranica zato postavlja `--map-covered` (visinu
+  panela), a pravilo u `_components.scss` podigne oznaku iznad njega.
+- Zoom gumbi su gore desno, jer lijevu stranu pokriva panel.
 
 ### Lifecycle
-- `afterNextRender` (konstruktor): `L.map(mapEl)` + OSM `tileLayer` (`maxZoom: 19`,
-  attribution `© OpenStreetMap contributors`), `renderDay()`, pa jednom
-  `setTimeout(() => map.invalidateSize())` (kontejner ima determinističku visinu).
-- `effect()` (konstruktor): čita `day()` → guard `if (!map) return;`, inače `renderDay()`.
+- `afterNextRender` (konstruktor): `L.map(mapEl, { maxZoom: 19 })`, `renderDay()` (postavlja prvi
+  prikaz, bez kojeg se podloga ne može dodati), `addBaseLayer(map, signal)`, pa jednom
+  `setTimeout(() => map.invalidateSize())` (veličinu određuje samo CSS).
+- `effect()` (konstruktor): čita `day()` i `leftInset()` → guard `if (!map) return;`, inače `renderDay()`.
   **Bez pisanja signala u effectu** (izbjegava NG0600) — samo imperativni Leaflet pozivi.
-- `effect()`: čita `focusedActivityId()` → guard `if (!map || id == null) return;` **i**
-  `if (!marker) return;` (aktivnost bez koordinata nema marker). `openPopup()`; `panTo`
-  **samo ako marker nije već u `map.getBounds()`** (sprječava redundantni pan na klik pina).
-- `ngOnDestroy`: `map.remove()`.
+- `effect()`: čita `selectedActivityId()` → istakne pin i pokaže ga (`showPin`). S popupom Leaflet
+  sam pomakne kartu (`popupPadding`), a bez njega to radi `panInside` (`pinPadding`). Karta se
+  pomakne samo ako pin nije vidljiv. Bez odabira zatvori popup.
+- `renderDay()` čita `selectedActivityId` kroz `untracked()`, inače bi svaki odabir ponovno
+  nacrtao dan i vratio kartu na početni kadar.
+- `effect()`: čita `bottomInset()`. Kad se panel na mobitelu pomakne, karta ponovno namjesti kadar,
+  ali **samo ako je korisnik još nije dirao** (`viewTaken`). Odabir drugog dana to poništi.
+- `ngOnDestroy`: `destroyed.abort()` (podloga više ne dira kartu), pa `map.remove()`.
 
 ### `renderDay()`
 1. Filtriraj `day()?.activities` na one s oba `latitude` i `longitude` (computed `located()`).
 2. Sortiraj po `startTime` (null na kraj).
 3. Ukloni prethodne markere (`Map<id, L.Marker>`) + polyline.
-4. Za svaku (index `i`): `L.marker` s custom `L.divIcon` — krug `background-color: tripPinColor(i)`
-   (inline, boja je dinamična) + bijeli ring + sjena (statične Tailwind klase), broj `i+1`.
+4. Za svaku (index `i`): `L.marker` s custom `L.divIcon` — klasa `trip-pin`, broj `i+1`.
    `bindPopup` se gradi kao **DOM element s `textContent`** (sigurno od HTML injectiona iz
    korisničkih naziva): naziv, `formatTime(start[-end])`, kategorija preko
    `TranslateService.instant('TRIPS.CATEGORIES.' + (cat ?? 'NONE'))`, lokacija.
-   `marker.on('click')` → `focusActivity.emit(activity.id)`.
+   `marker.on('click')` → `selectActivity.emit(activity.id)`.
 5. Ako ≥2 aktivnosti: `L.polyline` (neutralna boja `#68788f`, `weight: 3`, dashed, opacity ~0.6).
-6. `fitBounds` na markere (padding); 1 marker → `setView`; 0 → centriraj na
-   `centerLat/centerLng` (zoom 11) ili default svjetski prikaz.
+6. Kadar (`trip-map-view.ts`): `frameDay` smjesti sve pinove u dio karte koji plan ne pokriva
+   (zoom najviše 16, za 1 pin najviše 14). Bez pinova `frameDestination` pokaže odredište (zoom 11),
+   a bez odredišta ostaje svjetski prikaz.
 
 > Napomena: `.instant()` je snapshot — popup se neće prevesti na promjenu jezika dok je otvoren.
-> Prihvatljivo jer su popupi prolazni. Obojene točke na redovima liste su zaseban, kasniji korak.
+> Prihvatljivo jer su popupi prolazni.
+
+## Podloga karte — `trip-map-base-layer.ts`
+Podloga je mirna, siva karta, da pinovi i ruta budu u prvom planu.
+
+- **Glavni izvor:** OpenFreeMap (`https://tiles.openfreemap.org/styles/positron`). Nema ključa ni
+  registracije. Servis je „as is” i može se ugasiti bez najave, zato postoji rezerva.
+- **Crtanje:** MapLibre GL unutar Leafleta, preko `@maplibre/maplibre-gl-leaflet`. Pinovi, popupi i
+  linija rute i dalje su obični Leaflet.
+- **Veličina:** MapLibre je ~233 KB komprimirano. Učitava se dinamičkim `import()`, tek kad se karta
+  prikaže, pa ne usporava ostatak stranice.
+- **Rezerva:** OpenStreetMap pločice s CSS klasom `.map-tiles-muted` (siva, manji kontrast).
+  Uključuje se jednom, kad:
+  - preglednik nema WebGL 2,
+  - se MapLibre ne može učitati,
+  - MapLibre javi grešku prije prvog cijelog prikaza,
+  - stil ne stigne unutar 8 sekundi.
+- Greška pojedine pločice **nakon** prvog prikaza ne mijenja podlogu.
+- **Atribucija:** stalni tekst u kodu (OpenFreeMap, OpenMapTiles, OpenStreetMap), uvijek vidljiv. Ne
+  uzimamo ga sa servera karte, jer ga Leaflet umeće kao HTML (opasnost od XSS-a).
+- **CSS:** ne učitavamo MapLibreov stylesheet. Jedino pravilo koje treba je `.leaflet-gl-layer` u
+  `src/styles/_components.scss`.
+- Testovi: `trip-map-base-layer.spec.ts`.
 
 ## Izmjene postojećih datoteka
 
 ### `TripDetailPageComponent` (`.ts` + `.html`)
-- `focusedActivityId = signal<number | null>(null)`; `onFocusActivity(id)` ga postavlja.
-- Reset `focusedActivityId.set(null)` u `selectDay()` i u postojećoj route-param subscription
-  (uz `userSelectedDayId.set(null)`).
-- `<app-trip-map>` unutar `@if (selectedDay(); as d)`, **između day pickera i day carda**:
-  `[day]="d" [centerLat]="t.latitude" [centerLng]="t.longitude"
-   [focusedActivityId]="focusedActivityId()" (focusActivity)="onFocusActivity($event)"`.
-- Day card također prima `[focusedActivityId]` i emitira `(focusActivity)`.
+- `selectedActivityId` je jedino stanje odabira. Briše se pri promjeni dana i putovanja.
+- `onToggleActivity(id)` (klik u listi): otvori aktivnost ili je zatvori ako je već otvorena.
+- `onSelectPin(id)` (klik na pin): otvori aktivnost i pomakne listu do nje
+  (`TripDayCardComponent.reveal`). Na mobitelu prvo podigne panel ako je u najnižem položaju, jer
+  bez popupa detalji pišu samo u listi.
+- `<app-trip-map>` je prvi element rasporeda, prije panela s planom (vidi „Layout” u `trip-detail.md`).
 
 ### `TripDayCardComponent` (`.ts` + `.html`)
-- Novi `focusedActivityId = input<number | null>(null)`; novi `focusActivity = output<number>()`.
-- U aktivnost `<li>`: mali `pin_drop` gumb **samo kad aktivnost ima koordinate**;
-  `(click)="focusActivity.emit(activity.id); $event.stopPropagation()"` +
-  `(keydown.enter/space)="$event.stopPropagation()"` (da ne okine postojeći row→edit klik).
-  aria-label `TRIPS.DETAIL.ACTIVITIES.LOCATE`.
-- Highlight reda kad `focusedActivityId() === activity.id` (`ring-2 ring-primary` +
-  `bg-surface-container-high`).
-- Postojeći row-click=edit ostaje netaknut.
+- Popis aktivnosti koji se širi na klik, opisan u `trip-detail.md` („Activity list”).
 
 ### `angular.json`
 - `"node_modules/leaflet/dist/leaflet.css"` u `styles` (build + test, prije `src/styles.scss`).
-- `"allowedCommonJsDependencies": ["leaflet"]` (Leaflet nije ESM — gasi optimization-bailout warning).
+- `"allowedCommonJsDependencies": ["leaflet", "maplibre-gl"]` (nisu ESM — gasi optimization-bailout warning).
 
 ### i18n (`public/assets/i18n/en.json` + `hr.json`)
 - `TRIPS.DETAIL.MAP.NO_LOCATIONS`
 - `TRIPS.DETAIL.MAP.HIDDEN_COUNT` (`{{count}}`)
-- `TRIPS.DETAIL.ACTIVITIES.LOCATE`
 
 ## Dependencies
 - `leaflet`, `@types/leaflet` (dev).
+- `maplibre-gl` (5.x), `@maplibre/maplibre-gl-leaflet`.
 
 ## Verifikacija
-- Dan s ≥2 locirane aktivnosti → **obojeni** numerirani pinovi + iscrtkana ruta; promjena dana ažurira pinove i resetira fokus.
+- Dan s ≥2 locirane aktivnosti → numerirani pinovi + iscrtkana ruta; promjena dana ažurira pinove i zatvori otvorenu aktivnost.
 - Klik na pin → popup; odgovarajući red u listi se istakne; nema dvostrukog/trzajućeg pana.
-- Klik na "locate" gumb → karta se pomakne i otvori popup; row→edit se NE okida.
+- Klik na aktivnost → otvore se detalji, pin se istakne i otvori popup; uređivanje se NE pokreće.
 - Aktivnost bez `startTime` ide na kraj; bez kategorije → popup pokazuje `CATEGORIES.NONE`.
 - Dan s aktivnostima bez koordinata → overlay napomena + caption s brojem skrivenih.
+- Blokiran `tiles.openfreemap.org` → karta prijeđe na sive OpenStreetMap pločice, pinovi ostaju.
 - `npm run build` prolazi bez warninga; `TripMapComponent` je u lazy trips chunku (Leaflet izvan initial bundlea).
 
 ## Watch-items
 - z-index: Leaflet kontrole ne smiju preklapati header dropdown; dijalozi (`z-50`) iznad karte — riješeno `relative z-0` wrapperom.
-- `invalidateSize` jednom nakon init-a (kontejner ima fiksnu visinu `h-72 sm:h-96`).
+- `invalidateSize` jednom nakon init-a i pri svakoj promjeni dana ili `leftInset`.
 - Tailwind purge za `divIcon` klase — statične klase moraju ostati cijele u string literalu.
