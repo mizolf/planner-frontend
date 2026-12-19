@@ -30,8 +30,8 @@
       </div>
 
       @if (errorMessage()) {
-        <div role="alert" class="dialog-error">
-          <span aria-hidden="true" class="material-symbols-outlined text-[18px]">error</span>
+        <div role="alert" class="error-banner mx-6 mt-3">
+          <span aria-hidden="true" class="material-symbols-outlined">error</span>
           {{ errorMessage()! | translate }}
         </div>
       }
@@ -77,8 +77,8 @@
                 class="w-full pl-12 pr-4 py-3 bg-surface-container-lowest rounded-md focus:ring-2 focus:ring-primary-container text-on-surface placeholder:text-on-surface-variant/30 text-sm transition-all shadow-sm outline-none resize-none"></textarea>
             </div>
             @if (form.controls.notes.touched && form.controls.notes.errors) {
-              <p class="text-xs text-error flex items-center gap-1 mt-1 ml-1">
-                <span class="material-symbols-outlined text-[14px]">error</span>
+              <p class="field-error mt-1 ml-1">
+                <span class="material-symbols-outlined">error</span>
                 {{ 'TRIPS.DETAIL.DAYS.ADD.NOTES_MAX' | translate }}
               </p>
             }

@@ -7,8 +7,8 @@
 <div class="space-y-6">
   <!-- Error Message -->
   @if (errorMessage()) {
-    <div class="flex items-center gap-2 p-3 rounded-lg bg-error-container text-white font-medium text-sm">
-      <span class="material-symbols-outlined text-[18px]">error</span>
+    <div class="error-banner">
+      <span class="material-symbols-outlined">error</span>
       {{ errorMessage()! | translate }}
     </div>
   }

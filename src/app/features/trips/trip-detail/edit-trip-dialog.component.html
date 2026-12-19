@@ -34,8 +34,8 @@
 
       <!-- Server error banner -->
       @if (errorMessage()) {
-        <div role="alert" class="dialog-error">
-          <span aria-hidden="true" class="material-symbols-outlined text-[18px]">error</span>
+        <div role="alert" class="error-banner mx-6 mt-3">
+          <span aria-hidden="true" class="material-symbols-outlined">error</span>
           {{ errorMessage()! | translate }}
         </div>
       }
@@ -105,16 +105,16 @@
 
           <!-- Cross-field date validation error -->
           @if (form.errors?.['endBeforeStart'] && (form.get('endDate')?.touched)) {
-            <p class="text-xs text-error flex items-center gap-1 -mt-3 ml-1">
-              <span class="material-symbols-outlined text-[14px]">error</span>
+            <p class="field-error -mt-3 ml-1">
+              <span class="material-symbols-outlined">error</span>
               {{ 'TRIPS.CREATE.END_BEFORE_START' | translate }}
             </p>
           }
 
           <!-- Orphan-day warning -->
           @if (orphanDayCount() > 0) {
-            <div class="flex items-center gap-2 p-3 rounded-lg bg-error-container/60 text-on-error-container text-sm font-label font-medium">
-              <span class="material-symbols-outlined text-[18px]">warning</span>
+            <div class="error-banner">
+              <span class="material-symbols-outlined">warning</span>
               {{ 'TRIPS.DETAIL.EDIT.ORPHAN_WARNING' | translate:{ count: orphanDayCount() } }}
             </div>
           }

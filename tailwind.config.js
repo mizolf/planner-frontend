@@ -43,6 +43,8 @@ module.exports = {
         "error": "#b31b25",
         "error-dim": "#9f0519",
         "error-container": "#fb5151",
+        // Behind error messages: light enough for dark text, dark enough to be noticed
+        "error-soft": "#f6cdd0",
         "on-error": "#ffefee",
         "on-error-container": "#570008",
 

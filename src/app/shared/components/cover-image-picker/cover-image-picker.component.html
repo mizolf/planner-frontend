@@ -48,8 +48,8 @@
   }
 
   @if (error(); as err) {
-    <p class="text-xs text-error flex items-center gap-1 mt-1.5 ml-1">
-      <span class="material-symbols-outlined text-[14px]">error</span>
+    <p class="field-error mt-1.5 ml-1">
+      <span class="material-symbols-outlined">error</span>
       {{ err | translate }}
     </p>
   }
