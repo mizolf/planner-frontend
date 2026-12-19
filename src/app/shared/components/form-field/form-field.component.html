@@ -15,8 +15,8 @@
     />
   </div>
   @if (control?.touched && control?.errors) {
-    <p class="text-xs text-error flex items-center gap-1 mt-1 ml-1">
-      <span class="material-symbols-outlined text-[14px]">error</span>
+    <p class="field-error mt-1 ml-1">
+      <span class="material-symbols-outlined">error</span>
       {{ firstErrorMessage | translate }}
     </p>
   }

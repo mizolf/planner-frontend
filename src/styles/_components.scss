@@ -80,6 +80,23 @@
     }
   }
 
+  // Error messages: a banner for the whole form, and a line under a single field.
+  // Dark text on a light red. The icon is an icon span in front of the text.
+  .error-banner {
+    @apply flex items-center gap-2.5 rounded-xl bg-error-soft px-4 py-3 font-label text-sm font-bold text-on-error-container;
+
+    .material-symbols-outlined {
+      @apply shrink-0 text-[20px] text-error;
+    }
+  }
+  .field-error {
+    @apply flex items-center gap-1.5 font-label text-[13px] font-bold leading-snug text-error;
+
+    .material-symbols-outlined {
+      @apply shrink-0 text-base leading-none;
+    }
+  }
+
   // Dialogs. The markup is the same in all of them:
   //   .dialog-scrim > .dialog-panel[appDialog] > .dialog-header, .dialog-body, .dialog-footer
   // A question ([role=alertdialog]) has .dialog-message in place of the header and body.
@@ -157,10 +174,6 @@
   }
   .dialog-icon {
     @apply flex size-11 items-center justify-center rounded-full bg-error/10 text-error;
-  }
-
-  .dialog-error {
-    @apply mx-6 mt-3 flex items-center gap-2 rounded-xl bg-error/10 p-3 font-label text-sm font-semibold text-error;
   }
 
   // Buttons that do not fit side by side go below each other, the main one on top.

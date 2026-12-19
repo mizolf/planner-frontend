@@ -42,8 +42,8 @@
       </div>
 
       @if (errorMessage()) {
-        <div role="alert" class="dialog-error">
-          <span aria-hidden="true" class="material-symbols-outlined text-[18px]">error</span>
+        <div role="alert" class="error-banner mx-6 mt-3">
+          <span aria-hidden="true" class="material-symbols-outlined">error</span>
           {{ errorMessage()! | translate }}
         </div>
       }

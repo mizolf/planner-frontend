@@ -35,8 +35,8 @@
       </div>
 
       @if (passwordError()) {
-        <div class="mb-4 flex items-center gap-2 p-3 rounded-lg bg-error-container text-on-error-container text-sm font-label font-medium">
-          <span class="material-symbols-outlined text-[18px]">error</span>
+        <div class="error-banner mb-4">
+          <span class="material-symbols-outlined">error</span>
           {{ passwordError()! | translate }}
         </div>
       }
@@ -71,8 +71,8 @@
           }"
         />
         @if (passwordForm.controls.confirmPassword.touched && passwordForm.errors?.['passwordsMismatch']) {
-          <p class="text-xs text-error flex items-center gap-1 -mt-2 ml-1">
-            <span class="material-symbols-outlined text-[14px]">error</span>
+          <p class="field-error -mt-2 ml-1">
+            <span class="material-symbols-outlined">error</span>
             {{ 'SETTINGS.PASSWORD.PASSWORDS_MISMATCH' | translate }}
           </p>
         }
@@ -109,8 +109,8 @@
       </div>
 
       @if (preferencesError()) {
-        <div class="mb-4 flex items-center gap-2 p-3 rounded-lg bg-error-container text-on-error-container text-sm font-label font-medium">
-          <span class="material-symbols-outlined text-[18px]">error</span>
+        <div class="error-banner mb-4">
+          <span class="material-symbols-outlined">error</span>
           {{ preferencesError()! | translate }}
         </div>
       }

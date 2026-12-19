@@ -33,6 +33,8 @@ A question (`role="alertdialog"`) has one `.dialog-message` in place of the head
 
 `.dialog-panel` sets the font (Manrope). The shared form fields set none, and the app has no default, so without it they would use the system font.
 
+Errors use two styles that the whole app shares: `.error-banner` for the form (in a dialog with `mx-6 mt-3`, between the header and the body) and `.field-error` under a single field.
+
 ## Focus
 
 When a dialog opens, the focus goes to the first of these that exists:
