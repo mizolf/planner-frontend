@@ -35,6 +35,29 @@
       0 12px 40px rgba(32, 48, 68, 0.06);
   }
 
+  // Translucent surface that floats over the trip map.
+  .glass-panel {
+    background: rgba(244, 246, 255, 0.86); // surface
+    backdrop-filter: blur(24px) saturate(160%);
+    box-shadow:
+      0 0 0 1px rgba(32, 48, 68, 0.06),
+      0 16px 48px rgba(32, 48, 68, 0.14);
+
+    @media (prefers-reduced-transparency: reduce) {
+      background: #f4f6ff;
+      backdrop-filter: none;
+    }
+    @media (prefers-contrast: more) {
+      background: #f4f6ff;
+      box-shadow: 0 0 0 1.5px #203044;
+    }
+  }
+
+  .thin-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(32, 48, 68, 0.25) transparent;
+  }
+
   // Fallback OpenStreetMap tiles, greyed out so pins and the route stay in front.
   .map-tiles-muted {
     filter: grayscale(0.85) brightness(1.08) contrast(0.82);

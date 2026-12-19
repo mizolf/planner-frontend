@@ -17,6 +17,8 @@ Add a **rich multi-column footer** to the shared dashboard shell so it appears o
 | Legal links | Placeholder `href="#"` | No legal pages exist; mirrors `auth-layout` |
 | Placement | After `</main>`; `<main>` min-height unchanged | Standard footer behavior; keeps shell simple |
 
+**Full-screen pages:** a route with `data: { fullScreen: true }` (currently `/trips/:id`) has no footer from `lg` up, because its content fills the window. Narrow screens keep the footer.
+
 ## Component
 
 **Location:** `src/app/shared/components/footer/footer.component.{ts,html}`

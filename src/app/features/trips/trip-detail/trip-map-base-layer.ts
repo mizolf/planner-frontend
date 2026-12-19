@@ -3,6 +3,15 @@ import * as L from "leaflet";
 const VECTOR_STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
 const RASTER_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 
+/**
+ * Fixed on purpose. Otherwise the plugin takes this text from the map server, and
+ * Leaflet inserts it as HTML, so that server could run scripts in our page.
+ */
+const VECTOR_ATTRIBUTION =
+  '<a href="https://openfreemap.org">OpenFreeMap</a> ' +
+  '© <a href="https://www.openmaptiles.org/">OpenMapTiles</a>, ' +
+  'data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+
 /** How long to wait for the vector style before switching to the fallback map. */
 export const STYLE_TIMEOUT_MS = 8000;
 
@@ -63,7 +72,10 @@ async function createOpenFreeMapLayer(): Promise<VectorLayer> {
     throw new Error("WebGL 2 is not available");
   }
   const { maplibreGL } = await import("@maplibre/maplibre-gl-leaflet");
-  return maplibreGL({ style: VECTOR_STYLE_URL });
+  return maplibreGL({
+    style: VECTOR_STYLE_URL,
+    attributionControl: { customAttribution: VECTOR_ATTRIBUTION },
+  });
 }
 
 function addRasterLayer(map: L.Map): void {

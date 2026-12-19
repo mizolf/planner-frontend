@@ -11,6 +11,7 @@ import { ActivatedRoute, RouterLink } from "@angular/router";
 import { TranslateModule } from "@ngx-translate/core";
 import { NgClass } from "@angular/common";
 import { Subscription } from "rxjs";
+import { LG_SCREEN, mediaQuery } from "../../../shared/utils/media-query";
 import { getTripStatusColor } from "../../../shared/utils/trip-status-color";
 import {
   TripActivityResponse,
@@ -37,6 +38,9 @@ import { TripDetailHeaderComponent } from "./trip-detail-header.component";
 import { TripMembersSectionComponent } from "./trip-members-section.component";
 import { TripChatSectionComponent } from "./trip-chat-section.component";
 import { LocalizedDatePipe } from "../../../shared/pipes/localized-date.pipe";
+
+/** Panel width (27rem) plus its left margin (1rem), as set in the template. */
+const PANEL_SPACE = 448;
 
 @Component({
   selector: "app-trip-detail-page",
@@ -75,6 +79,9 @@ export class TripDetailPageComponent implements OnInit, OnDestroy {
   readonly loading = this.tripService.detailLoading;
   readonly error = this.tripService.detailError;
   readonly generating = this.tripService.generating;
+
+  private readonly wideScreen = mediaQuery(LG_SCREEN);
+  readonly mapLeftInset = computed(() => (this.wideScreen() ? PANEL_SPACE : 0));
 
   /** Presentational only: tonal status-chip classes (shared with the header/cards). */
   readonly statusColor = getTripStatusColor;

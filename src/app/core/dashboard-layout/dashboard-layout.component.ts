@@ -1,5 +1,7 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter, map, startWith } from 'rxjs';
 import { TranslateModule } from '@ngx-translate/core';
 import { NavbarComponent } from '../../shared/components/navbar/navbar.component';
 import { ToastComponent } from '../../shared/components/toast/toast.component';
@@ -16,6 +18,17 @@ import { InviteService } from '../services/invite.service';
 export class DashboardLayoutComponent implements OnInit {
   userService = inject(UserService);
   inviteService = inject(InviteService);
+  private route = inject(ActivatedRoute);
+
+  /** Set by a child route with `data: { fullScreen: true }` (the trip map). */
+  readonly fullScreenPage = toSignal(
+    inject(Router).events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      startWith(null),
+      map(() => this.route.snapshot.firstChild?.data['fullScreen'] === true),
+    ),
+    { initialValue: false },
+  );
 
   ngOnInit(): void {
     // The onboarding guard usually loads the user already; only fetch if it hasn't.

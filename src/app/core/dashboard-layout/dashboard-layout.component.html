@@ -15,4 +15,5 @@
   }
 </main>
 
-<app-footer />
+<!-- A full-screen page has no "below" on wide screens, so it has no footer there -->
+<app-footer [class.lg:hidden]="fullScreenPage()" />

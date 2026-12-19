@@ -39,6 +39,7 @@ day              = input<TripDayResponse | null>(null)
 centerLat        = input<number | null>(null)   // destinacija putovanja, fallback centar
 centerLng        = input<number | null>(null)
 focusedActivityId = input<number | null>(null)
+leftInset        = input(0)                     // širina (px) koju lijevo pokriva panel s planom
 
 // Output
 focusActivity = output<number>()   // emitira id aktivnosti kad se klikne pin
@@ -47,19 +48,23 @@ focusActivity = output<number>()   // emitira id aktivnosti kad se klikne pin
 ### Template
 - `<div class="relative z-0">` wrapper → vlastiti stacking context drži Leaflet z-index
   (paneovi/kontrole) ispod stranica/dijaloga (`z-50`).
-- `<div #mapEl class="h-72 sm:h-96 w-full rounded-2xl overflow-hidden">`.
-- Overlay napomena (`MAP.NO_LOCATIONS`) preko karte kad dan nema **nijednu** aktivnost s koordinatama.
-- Caption ispod karte: `MAP.HIDDEN_COUNT` (broj aktivnosti bez lokacije), samo kad ih ima.
+- `#mapEl`: ispod `lg` fiksna visina (`h-72 sm:h-96`), od `lg` puni cijeli ekran ispod navigacije.
+  Ima vlastiti `z-0`, inače Leafletovi paneovi (z-index 200+) prekriju napomene.
+- `MAP.NO_LOCATIONS`: kad odabrani dan nema **nijednu** aktivnost s koordinatama. Ispod `lg` prekriva
+  kartu, od `lg` je mala oznaka pri dnu. Putovanje bez dana nema ovu napomenu.
+- `MAP.HIDDEN_COUNT` (broj aktivnosti bez lokacije), samo kad ih ima. Ispod `lg` je tekst ispod karte,
+  od `lg` oznaka pri dnu.
+- Zoom gumbi su gore desno, jer lijevu stranu pokriva panel.
 
 ### Lifecycle
 - `afterNextRender` (konstruktor): `L.map(mapEl, { maxZoom: 19 })`, `renderDay()` (postavlja prvi
   prikaz, bez kojeg se podloga ne može dodati), `addBaseLayer(map, signal)`, pa jednom
-  `setTimeout(() => map.invalidateSize())` (kontejner ima determinističku visinu).
-- `effect()` (konstruktor): čita `day()` → guard `if (!map) return;`, inače `renderDay()`.
+  `setTimeout(() => map.invalidateSize())` (veličinu određuje samo CSS).
+- `effect()` (konstruktor): čita `day()` i `leftInset()` → guard `if (!map) return;`, inače `renderDay()`.
   **Bez pisanja signala u effectu** (izbjegava NG0600) — samo imperativni Leaflet pozivi.
 - `effect()`: čita `focusedActivityId()` → guard `if (!map || id == null) return;` **i**
-  `if (!marker) return;` (aktivnost bez koordinata nema marker). `openPopup()`; `panTo`
-  **samo ako marker nije već u `map.getBounds()`** (sprječava redundantni pan na klik pina).
+  preskoči aktivnost bez markera (nema koordinate). Samo `openPopup()`: Leaflet sam pomakne kartu
+  ako je popup izvan vidljivog dijela ili iza panela (`popupPadding`).
 - `ngOnDestroy`: `destroyed.abort()` (podloga više ne dira kartu), pa `map.remove()`.
 
 ### `renderDay()`
@@ -73,8 +78,9 @@ focusActivity = output<number>()   // emitira id aktivnosti kad se klikne pin
    `TranslateService.instant('TRIPS.CATEGORIES.' + (cat ?? 'NONE'))`, lokacija.
    `marker.on('click')` → `focusActivity.emit(activity.id)`.
 5. Ako ≥2 aktivnosti: `L.polyline` (neutralna boja `#68788f`, `weight: 3`, dashed, opacity ~0.6).
-6. `fitBounds` na markere (padding); 1 marker → `setView`; 0 → centriraj na
-   `centerLat/centerLng` (zoom 11) ili default svjetski prikaz.
+6. Kadar (`trip-map-view.ts`): `frameDay` smjesti sve pinove u dio karte koji panel ne pokriva
+   (zoom najviše 16, za 1 pin najviše 14). Bez pinova `frameDestination` pokaže odredište (zoom 11),
+   a bez odredišta ostaje svjetski prikaz.
 
 > Napomena: `.instant()` je snapshot — popup se neće prevesti na promjenu jezika dok je otvoren.
 > Prihvatljivo jer su popupi prolazni. Obojene točke na redovima liste su zaseban, kasniji korak.
@@ -95,7 +101,8 @@ Podloga je mirna, siva karta, da pinovi i ruta budu u prvom planu.
   - MapLibre javi grešku prije prvog cijelog prikaza,
   - stil ne stigne unutar 8 sekundi.
 - Greška pojedine pločice **nakon** prvog prikaza ne mijenja podlogu.
-- **Atribucija:** stiže iz samog stila (OpenFreeMap, OpenMapTiles, OpenStreetMap) i mora ostati vidljiva.
+- **Atribucija:** stalni tekst u kodu (OpenFreeMap, OpenMapTiles, OpenStreetMap), uvijek vidljiv. Ne
+  uzimamo ga sa servera karte, jer ga Leaflet umeće kao HTML (opasnost od XSS-a).
 - **CSS:** ne učitavamo MapLibreov stylesheet. Jedino pravilo koje treba je `.leaflet-gl-layer` u
   `src/styles/_components.scss`.
 - Testovi: `trip-map-base-layer.spec.ts`.
@@ -106,7 +113,7 @@ Podloga je mirna, siva karta, da pinovi i ruta budu u prvom planu.
 - `focusedActivityId = signal<number | null>(null)`; `onFocusActivity(id)` ga postavlja.
 - Reset `focusedActivityId.set(null)` u `selectDay()` i u postojećoj route-param subscription
   (uz `userSelectedDayId.set(null)`).
-- `<app-trip-map>` unutar `@if (selectedDay(); as d)`, **između day pickera i day carda**:
+- `<app-trip-map>` je prvi element rasporeda, prije panela s planom (vidi „Layout” u `trip-detail.md`):
   `[day]="d" [centerLat]="t.latitude" [centerLng]="t.longitude"
    [focusedActivityId]="focusedActivityId()" (focusActivity)="onFocusActivity($event)"`.
 - Day card također prima `[focusedActivityId]` i emitira `(focusActivity)`.
@@ -145,5 +152,5 @@ Podloga je mirna, siva karta, da pinovi i ruta budu u prvom planu.
 
 ## Watch-items
 - z-index: Leaflet kontrole ne smiju preklapati header dropdown; dijalozi (`z-50`) iznad karte — riješeno `relative z-0` wrapperom.
-- `invalidateSize` jednom nakon init-a (kontejner ima fiksnu visinu `h-72 sm:h-96`).
+- `invalidateSize` jednom nakon init-a i pri svakoj promjeni dana ili `leftInset`.
 - Tailwind purge za `divIcon` klase — statične klase moraju ostati cijele u string literalu.

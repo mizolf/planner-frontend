@@ -39,6 +39,20 @@ The backend already enforces role-based access. The frontend reflects this by on
 
 A `TripPermissionsService` (planned for Phase 2) exposes computed signals: `canEdit`, `canManageMembers`, `canDeleteTrip`. Components read these to enable / disable / hide affordances.
 
+## Layout
+
+Same components on every screen size; only their placement changes (Tailwind `lg`, 1024 px).
+
+| Screen | Layout |
+|--------|--------|
+| Below `lg` | One column: header + itinerary, map, overview + members. The page scrolls and has a footer. |
+| `lg` and up | The map fills everything below the navbar. Header, itinerary and members sit in one floating panel (27rem, left) that scrolls on its own. No footer (route `data: { fullScreen: true }`, read by `DashboardLayoutComponent`). |
+
+- The wrappers with class `contents` only exist visually from `lg` up; below it their children join the one-column grid.
+- **Do not put `z-index`, `filter`, `backdrop-filter` or `transform` on the panel.** Dialogs opened inside it (remove member, cancel invite) are `position: fixed` and would get trapped in the panel. The glass effect is a separate layer (`.glass-panel`) behind the content.
+- The panel covers part of the map, so the page passes the covered width to it as `leftInset`. `PANEL_SPACE` in `trip-detail-page.component.ts` must match the panel's width and margin in the template.
+- From `lg` up the overview rows (dates, length, destination, status) and the avatar stack are hidden, because the panel already shows that information once.
+
 ## Page Anatomy
 
 ```

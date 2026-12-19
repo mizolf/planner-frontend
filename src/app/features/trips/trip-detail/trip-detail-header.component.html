@@ -1,20 +1,21 @@
-<header class="relative">
+<header>
+  <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 mb-10 lg:mb-4">
   <a
     routerLink="/home"
-    class="inline-flex items-center gap-1.5 text-xs font-label font-semibold text-on-surface-variant hover:text-on-surface transition-colors uppercase tracking-[0.15em] mb-10">
+    class="inline-flex items-center gap-1.5 text-xs font-label font-semibold text-on-surface-variant hover:text-on-surface transition-colors uppercase tracking-[0.15em]">
     <span class="material-symbols-outlined text-[16px]">arrow_back</span>
     {{ 'TRIPS.DETAIL.BACK' | translate }}
   </a>
 
   <!-- Write actions (gated by role) -->
   @if (canEdit() || canDelete() || canLeave() || canToggleVisibility()) {
-    <div class="absolute top-0 right-0 flex items-center gap-2">
+    <div class="flex items-center gap-0 sm:gap-2 lg:gap-0 -mr-2 sm:mr-0 lg:-mr-2">
       @if (canToggleVisibility()) {
         <button
           type="button"
           (click)="toggleVisibility.emit()"
           [title]="(trip().visibility === 'PUBLIC' ? 'TRIPS.DETAIL.VISIBILITY.MAKE_PRIVATE' : 'TRIPS.DETAIL.VISIBILITY.MAKE_PUBLIC') | translate"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg font-label text-sm font-semibold text-on-surface-variant hover:bg-surface-container-high transition-colors">
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 lg:px-2.5 py-2 rounded-lg font-label text-sm font-semibold text-on-surface-variant hover:bg-surface-container-high transition-colors">
           <span class="material-symbols-outlined text-[18px]">{{ trip().visibility === 'PUBLIC' ? 'public' : 'lock' }}</span>
           {{ (trip().visibility === 'PUBLIC' ? 'TRIPS.DETAIL.VISIBILITY.PUBLIC' : 'TRIPS.DETAIL.VISIBILITY.PRIVATE') | translate }}
         </button>
@@ -24,7 +25,7 @@
         <button
           type="button"
           (click)="edit.emit()"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg font-label text-sm font-semibold text-on-surface-variant hover:bg-surface-container-high transition-colors">
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 lg:px-2.5 py-2 rounded-lg font-label text-sm font-semibold text-on-surface-variant hover:bg-surface-container-high transition-colors">
           <span class="material-symbols-outlined text-[18px]">edit</span>
           {{ 'TRIPS.DETAIL.EDIT_CTA' | translate }}
         </button>
@@ -73,31 +74,34 @@
     </div>
   }
 
+  </div>
+
   <app-trip-cover
-    class="block mb-8"
+    class="block mb-8 lg:mb-5"
     [tripId]="trip().id"
     [imageUrl]="trip().imageUrl"
     [tripName]="trip().name"
     [canManage]="canEdit()" />
 
-  <div class="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-start mb-8">
+  <div class="grid gap-8 mb-8 lg:mb-4">
     <div class="min-w-0">
-      <p class="text-[11px] font-label font-semibold text-tertiary uppercase tracking-[0.25em] mb-3">
+      <p class="text-[11px] font-label font-semibold text-tertiary uppercase tracking-[0.25em] mb-3 lg:mb-2">
         {{ 'TRIPS.DETAIL.DESTINATION_KICKER' | translate }}
         <span class="text-on-surface-variant/40 mx-2">·</span>
         <span class="text-on-surface">{{ trip().destination }}</span>
       </p>
-      <h1 class="font-headline font-bold text-on-surface tracking-tight leading-[1.05] text-[clamp(2.5rem,5vw,4rem)]">
+      <h1 class="font-headline font-bold text-on-surface tracking-tight leading-[1.05] text-[clamp(2.5rem,5vw,4rem)] lg:text-3xl lg:leading-tight">
         {{ trip().name }}
       </h1>
       @if (trip().description) {
-        <p class="font-headline italic text-on-surface/75 text-lg sm:text-xl leading-snug mt-5 max-w-[60ch]">
+        <p class="font-headline italic text-on-surface/75 text-lg sm:text-xl lg:text-base leading-snug mt-5 lg:mt-2 max-w-[60ch]">
           {{ trip().description }}
         </p>
       }
     </div>
 
-    <div class="lg:pt-2">
+    <!-- The panel lists all members further down, so wide screens skip the avatars -->
+    <div class="lg:hidden">
       @if (visibleMembers().length > 0) {
         <div class="flex -space-x-2">
           @for (member of visibleMembers(); track member.userId) {
@@ -117,7 +121,7 @@
     </div>
   </div>
 
-  <div class="flex flex-wrap items-center gap-x-5 gap-y-3 mb-5 text-sm font-label text-on-surface-variant">
+  <div class="flex flex-wrap items-center gap-x-5 gap-y-3 mb-5 lg:mb-4 text-sm font-label text-on-surface-variant">
     <span class="inline-flex items-center gap-2">
       <span class="material-symbols-outlined text-[16px] text-on-surface-variant/70">calendar_month</span>
       <span class="text-on-surface font-semibold font-mono text-[13px]">{{ trip().startDate | localizedDate:'mediumDate' }}</span>
@@ -134,7 +138,7 @@
 
   <!-- Spending: budget vs spent with a progress bar -->
   @if (hasBudget()) {
-    <div class="mb-5 max-w-sm">
+    <div class="mb-5 lg:mb-4 max-w-sm lg:max-w-none">
       <div class="flex items-center justify-between text-sm font-label mb-1.5">
         <span class="inline-flex items-center gap-1.5 text-on-surface-variant">
           <span class="material-symbols-outlined text-[16px] text-on-surface-variant/70">payments</span>

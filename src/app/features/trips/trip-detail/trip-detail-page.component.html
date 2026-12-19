@@ -1,7 +1,8 @@
-<main class="max-w-[84rem] mx-auto px-5 sm:px-8 py-10 sm:py-16">
+<main>
 
   @if (loading()) {
-    <div class="animate-pulse">
+    <!-- On wide screens the skeleton already has the place and size of the plan panel -->
+    <div class="max-w-[84rem] mx-auto px-5 sm:px-8 py-10 sm:py-16 animate-pulse lg:m-4 lg:p-6 lg:w-[27rem] lg:h-[calc(100vh-6rem)] lg:overflow-hidden lg:rounded-card lg:bg-surface-container-lowest">
       <div class="h-3 w-24 bg-surface-container-low rounded-full mb-10"></div>
       <div class="h-3 w-32 bg-surface-container-low rounded-full mb-3"></div>
       <div class="h-12 w-3/4 bg-surface-container-low rounded-lg mb-3"></div>
@@ -23,7 +24,7 @@
     </div>
   } @else {
     @if (error(); as kind) {
-      <div class="flex flex-col items-center text-center py-20 sm:py-32 max-w-md mx-auto">
+      <div class="flex flex-col items-center text-center px-5 py-28 sm:py-48 max-w-md mx-auto">
         <span class="material-symbols-outlined text-6xl text-on-surface-variant/30 mb-5">
           @switch (kind) {
             @case ('NOT_FOUND') { explore_off }
@@ -47,161 +48,175 @@
       </div>
     } @else {
       @if (trip(); as t) {
-        <div class="grid gap-8 lg:grid-cols-[1fr_25rem] lg:items-start">
-          <!-- LEFT: header + itinerary -->
-          <div class="min-w-0">
-            <app-trip-detail-header
-              [trip]="t"
-              [canEdit]="canEditContent()"
-              [canDelete]="isOwner()"
-              [canLeave]="canLeaveTrip()"
-              [canToggleVisibility]="isOwner()"
-              (edit)="openEditTrip()"
-              (delete)="openDeleteTrip()"
-              (leave)="openLeaveTrip()"
-              (toggleVisibility)="onToggleVisibility()" />
+        <!-- Narrow screens: header + itinerary, map, overview, one below another.
+             Wide screens: the map fills the stage and the rest floats over it in one
+             scrolling panel. The "contents" wrappers exist only for the wide layout. -->
+        <div class="grid gap-8 px-5 sm:px-8 py-10 sm:py-16 lg:block lg:p-0 lg:relative lg:h-[calc(100vh-4rem)] lg:overflow-hidden">
+          <app-trip-map
+            class="order-2 min-w-0 block lg:absolute lg:inset-0"
+            [class.max-lg:hidden]="!selectedDay()"
+            [day]="selectedDay()"
+            [centerLat]="t.latitude"
+            [centerLng]="t.longitude"
+            [focusedActivityId]="focusedActivityId()"
+            [leftInset]="mapLeftInset()"
+            (focusActivity)="onFocusActivity($event)" />
 
-            <section class="mt-14 sm:mt-20">
-              <h2 class="text-2xl font-bold font-headline text-on-surface tracking-tight mb-8">
-                {{ 'TRIPS.DETAIL.DAYS.TITLE' | translate }}
-              </h2>
+          <!-- No z-index, filter or transform on the panel itself: dialogs opened from
+               inside it are position: fixed and must cover the whole page. The glass
+               is therefore a separate layer behind the content. -->
+          <div class="contents lg:block lg:absolute lg:inset-y-4 lg:left-4 lg:w-[27rem]">
+            <div class="hidden lg:block absolute inset-0 rounded-card glass-panel"></div>
+            <div class="contents lg:block lg:relative lg:h-full lg:overflow-y-auto lg:overscroll-contain lg:rounded-card lg:p-6 thin-scrollbar">
+              <!-- Header + itinerary -->
+              <div class="order-1 min-w-0">
+                <app-trip-detail-header
+                  [trip]="t"
+                  [canEdit]="canEditContent()"
+                  [canDelete]="isOwner()"
+                  [canLeave]="canLeaveTrip()"
+                  [canToggleVisibility]="isOwner()"
+                  (edit)="openEditTrip()"
+                  (delete)="openDeleteTrip()"
+                  (leave)="openLeaveTrip()"
+                  (toggleVisibility)="onToggleVisibility()" />
 
-              @if (generating()) {
-                <!-- AI is building the itinerary: friendly message + pulsing skeleton -->
-                <div class="sunset-glow rounded-card p-4 mb-8 flex items-center gap-3">
-                  <span class="material-symbols-outlined text-tertiary animate-pulse">auto_awesome</span>
-                  <span class="text-sm font-body font-medium text-on-surface">
-                    {{ 'TRIPS.DETAIL.AI.LOADING' | translate }}
-                  </span>
-                </div>
-                <div class="animate-pulse space-y-10">
-                  @for (n of [1, 2, 3]; track n) {
-                    <div class="flex gap-7">
-                      <div class="size-12 rounded-full bg-surface-container-low shrink-0"></div>
-                      <div class="flex-1 space-y-3">
-                        <div class="h-3 w-32 bg-surface-container-low rounded"></div>
-                        <div class="h-5 w-1/2 bg-surface-container-low rounded"></div>
-                        <div class="h-4 w-2/3 bg-surface-container-low rounded"></div>
-                      </div>
+                <section class="mt-14 sm:mt-20 lg:mt-8">
+                  <h2 class="text-2xl font-bold font-headline text-on-surface tracking-tight mb-8 lg:mb-4 lg:text-xl">
+                    {{ 'TRIPS.DETAIL.DAYS.TITLE' | translate }}
+                  </h2>
+
+                  @if (generating()) {
+                    <!-- AI is building the itinerary: friendly message + pulsing skeleton -->
+                    <div class="sunset-glow rounded-card p-4 mb-8 flex items-center gap-3">
+                      <span class="material-symbols-outlined text-tertiary animate-pulse">auto_awesome</span>
+                      <span class="text-sm font-body font-medium text-on-surface">
+                        {{ 'TRIPS.DETAIL.AI.LOADING' | translate }}
+                      </span>
                     </div>
-                  }
-                </div>
-              } @else if (t.days.length === 0) {
-                <div class="flex flex-col items-center text-center py-16 px-6 bg-surface-container-low rounded-card">
-                  <span class="material-symbols-outlined text-5xl text-on-surface-variant/30 mb-4">event_note</span>
-                  <h3 class="font-headline font-bold text-lg text-on-surface mb-2">
-                    {{ 'TRIPS.DETAIL.DAYS.EMPTY.TITLE' | translate }}
-                  </h3>
-                  <p class="text-sm text-on-surface-variant font-body max-w-sm mb-6">
-                    {{ 'TRIPS.DETAIL.DAYS.EMPTY.MESSAGE' | translate }}
-                  </p>
-                  @if (canEditContent()) {
-                    <button
-                      type="button"
-                      (click)="openAddDay()"
-                      class="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-on-primary rounded-lg font-label text-sm font-semibold hover:bg-primary-dim transition-colors">
-                      <span class="material-symbols-outlined text-[18px]">add</span>
-                      {{ 'TRIPS.DETAIL.DAYS.ADD.CTA' | translate }}
-                    </button>
+                    <div class="animate-pulse space-y-10">
+                      @for (n of [1, 2, 3]; track n) {
+                        <div class="flex gap-7">
+                          <div class="size-12 rounded-full bg-surface-container-low shrink-0"></div>
+                          <div class="flex-1 space-y-3">
+                            <div class="h-3 w-32 bg-surface-container-low rounded"></div>
+                            <div class="h-5 w-1/2 bg-surface-container-low rounded"></div>
+                            <div class="h-4 w-2/3 bg-surface-container-low rounded"></div>
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  } @else if (t.days.length === 0) {
+                    <div class="flex flex-col items-center text-center py-16 px-6 bg-surface-container-low rounded-card">
+                      <span class="material-symbols-outlined text-5xl text-on-surface-variant/30 mb-4">event_note</span>
+                      <h3 class="font-headline font-bold text-lg text-on-surface mb-2">
+                        {{ 'TRIPS.DETAIL.DAYS.EMPTY.TITLE' | translate }}
+                      </h3>
+                      <p class="text-sm text-on-surface-variant font-body max-w-sm mb-6">
+                        {{ 'TRIPS.DETAIL.DAYS.EMPTY.MESSAGE' | translate }}
+                      </p>
+                      @if (canEditContent()) {
+                        <button
+                          type="button"
+                          (click)="openAddDay()"
+                          class="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-on-primary rounded-lg font-label text-sm font-semibold hover:bg-primary-dim transition-colors">
+                          <span class="material-symbols-outlined text-[18px]">add</span>
+                          {{ 'TRIPS.DETAIL.DAYS.ADD.CTA' | translate }}
+                        </button>
+                      } @else {
+                        <p class="text-sm text-on-surface-variant/70 font-body italic">
+                          {{ 'TRIPS.DETAIL.DAYS.EMPTY_READONLY' | translate }}
+                        </p>
+                      }
+                    </div>
                   } @else {
-                    <p class="text-sm text-on-surface-variant/70 font-body italic">
-                      {{ 'TRIPS.DETAIL.DAYS.EMPTY_READONLY' | translate }}
-                    </p>
+                    <app-trip-day-picker
+                      [days]="t.days"
+                      [selectedDayId]="selectedDayId()"
+                      [canAddDay]="canEditContent()"
+                      (selectDay)="selectDay($event)"
+                      (addDay)="openAddDay()" />
+
+                    @if (selectedDay(); as d) {
+                      <div class="mt-8 lg:mt-5">
+                        <app-trip-day-card
+                          [day]="d"
+                          [canEditDay]="canEditContent()"
+                          (editDay)="openEditDay(d)"
+                          [canDelete]="canEditContent()"
+                          (deleteDay)="openDeleteDay(d)"
+                          [canAddActivity]="canEditContent()"
+                          (addActivity)="openAddActivity(d)"
+                          [canEditActivity]="canEditContent()"
+                          (editActivity)="openEditActivity(d, $event)"
+                          [focusedActivityId]="focusedActivityId()"
+                          (focusActivity)="onFocusActivity($event)" />
+                      </div>
+                    }
                   }
-                </div>
-              } @else {
-                <app-trip-day-picker
-                  [days]="t.days"
-                  [selectedDayId]="selectedDayId()"
-                  [canAddDay]="canEditContent()"
-                  (selectDay)="selectDay($event)"
-                  (addDay)="openAddDay()" />
-
-                @if (selectedDay(); as d) {
-                  <div class="mt-8">
-                    <app-trip-day-card
-                      [day]="d"
-                      [canEditDay]="canEditContent()"
-                      (editDay)="openEditDay(d)"
-                      [canDelete]="canEditContent()"
-                      (deleteDay)="openDeleteDay(d)"
-                      [canAddActivity]="canEditContent()"
-                      (addActivity)="openAddActivity(d)"
-                      [canEditActivity]="canEditContent()"
-                      (editActivity)="openEditActivity(d, $event)"
-                      [focusedActivityId]="focusedActivityId()"
-                      (focusActivity)="onFocusActivity($event)" />
-                  </div>
-                }
-              }
-            </section>
-          </div>
-
-          <!-- RIGHT: map + trip overview + members -->
-          <aside class="space-y-6">
-            @if (selectedDay(); as d) {
-              <app-trip-map
-                class="block"
-                [day]="d"
-                [centerLat]="t.latitude"
-                [centerLng]="t.longitude"
-                [focusedActivityId]="focusedActivityId()"
-                (focusActivity)="onFocusActivity($event)" />
-            }
-
-            <div class="bg-surface-container-lowest rounded-card shadow-ambient p-5">
-              <p class="text-[11px] font-label font-bold uppercase tracking-[0.15em] text-on-surface-variant/70 mb-4">
-                {{ 'TRIPS.DETAIL.OVERVIEW_TITLE' | translate }}
-              </p>
-              <div class="space-y-3.5">
-                <!-- Dates -->
-                <div class="flex items-center gap-3">
-                  <div class="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                    <span class="material-symbols-outlined text-[18px]">calendar_month</span>
-                  </div>
-                  <span class="font-mono text-[12.5px] text-on-surface font-medium">
-                    {{ t.startDate | localizedDate:'mediumDate' }} {{ 'TRIPS.DETAIL.DATE_SEPARATOR' | translate }} {{ t.endDate | localizedDate:'mediumDate' }}
-                  </span>
-                </div>
-                <!-- Length -->
-                <div class="flex items-center gap-3">
-                  <div class="w-9 h-9 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center shrink-0">
-                    <span class="material-symbols-outlined text-[18px]">schedule</span>
-                  </div>
-                  <span class="text-sm text-on-surface font-medium">{{ 'EXPLORE.DAYS' | translate:{ count: t.days.length } }}</span>
-                </div>
-                <!-- Destination -->
-                <div class="flex items-center gap-3">
-                  <div class="w-9 h-9 rounded-xl bg-tertiary/10 text-tertiary flex items-center justify-center shrink-0">
-                    <span class="material-symbols-outlined text-[18px]">place</span>
-                  </div>
-                  <span class="text-sm text-on-surface font-medium truncate">{{ t.destination }}</span>
-                </div>
-                <!-- Status -->
-                <div class="flex items-center gap-3">
-                  <div class="w-9 h-9 rounded-xl bg-surface-container-high text-on-surface-variant flex items-center justify-center shrink-0">
-                    <span class="material-symbols-outlined text-[18px]">flag</span>
-                  </div>
-                  <span class="inline-flex text-xs font-label px-2.5 py-1 rounded-full font-semibold uppercase tracking-wider" [ngClass]="statusColor(t.status)">
-                    {{ 'HOME.STATUS.' + t.status | translate }}
-                  </span>
-                </div>
+                </section>
               </div>
 
-              <app-trip-members-section
-                [tripId]="t.id"
-                [members]="t.members"
-                [isOwner]="isOwner()"
-                [currentUserId]="currentUserId()"
-                (invite)="openInviteMember()" />
+              <!-- Trip overview + members -->
+              <aside class="order-3 min-w-0 lg:mt-8">
+                <div class="bg-surface-container-lowest rounded-card shadow-ambient p-5">
+                  <!-- The panel's header already shows all of this on wide screens -->
+                  <div class="lg:hidden pb-6 mb-6 border-b border-outline-variant/15">
+                    <p class="text-[11px] font-label font-bold uppercase tracking-[0.15em] text-on-surface-variant/70 mb-4">
+                      {{ 'TRIPS.DETAIL.OVERVIEW_TITLE' | translate }}
+                    </p>
+                    <div class="space-y-3.5">
+                      <!-- Dates -->
+                      <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                          <span class="material-symbols-outlined text-[18px]">calendar_month</span>
+                        </div>
+                        <span class="font-mono text-[12.5px] text-on-surface font-medium">
+                          {{ t.startDate | localizedDate:'mediumDate' }} {{ 'TRIPS.DETAIL.DATE_SEPARATOR' | translate }} {{ t.endDate | localizedDate:'mediumDate' }}
+                        </span>
+                      </div>
+                      <!-- Length -->
+                      <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center shrink-0">
+                          <span class="material-symbols-outlined text-[18px]">schedule</span>
+                        </div>
+                        <span class="text-sm text-on-surface font-medium">{{ 'EXPLORE.DAYS' | translate:{ count: t.days.length } }}</span>
+                      </div>
+                      <!-- Destination -->
+                      <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-tertiary/10 text-tertiary flex items-center justify-center shrink-0">
+                          <span class="material-symbols-outlined text-[18px]">place</span>
+                        </div>
+                        <span class="text-sm text-on-surface font-medium truncate">{{ t.destination }}</span>
+                      </div>
+                      <!-- Status -->
+                      <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-surface-container-high text-on-surface-variant flex items-center justify-center shrink-0">
+                          <span class="material-symbols-outlined text-[18px]">flag</span>
+                        </div>
+                        <span class="inline-flex text-xs font-label px-2.5 py-1 rounded-full font-semibold uppercase tracking-wider" [ngClass]="statusColor(t.status)">
+                          {{ 'HOME.STATUS.' + t.status | translate }}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
 
-              @if (isOwner()) {
-                <app-pending-invites-section
-                  [tripId]="t.id"
-                  [isOwner]="true" />
-              }
+                  <app-trip-members-section
+                    [tripId]="t.id"
+                    [members]="t.members"
+                    [isOwner]="isOwner()"
+                    [currentUserId]="currentUserId()"
+                    (invite)="openInviteMember()" />
+
+                  @if (isOwner()) {
+                    <app-pending-invites-section
+                      [tripId]="t.id"
+                      [isOwner]="true" />
+                  }
+                </div>
+              </aside>
             </div>
-          </aside>
+          </div>
         </div>
 
         <app-add-day-dialog

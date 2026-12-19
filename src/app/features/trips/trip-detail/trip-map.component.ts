@@ -18,6 +18,7 @@ import {
 } from "../../../core/models/trip.model";
 import { formatTime } from "../../../shared/utils/format-time";
 import { addBaseLayer } from "./trip-map-base-layer";
+import { frameDay, frameDestination, popupPadding } from "./trip-map-view";
 import { tripPinColor } from "./trip-pin-color";
 
 /** Muted route line so it reads as a connector, not a competing colour. */
@@ -39,6 +40,8 @@ export class TripMapComponent implements OnDestroy {
   readonly centerLat = input<number | null>(null);
   readonly centerLng = input<number | null>(null);
   readonly focusedActivityId = input<number | null>(null);
+  /** Width in pixels that the plan panel covers on the left side of the map. */
+  readonly leftInset = input(0);
 
   readonly focusActivity = output<number>();
 
@@ -70,19 +73,25 @@ export class TripMapComponent implements OnDestroy {
       this.map = L.map(this.mapEl().nativeElement, {
         attributionControl: true,
         maxZoom: 19,
+        zoomControl: false,
       });
+      // Right side, because the plan panel covers the left one on wide screens.
+      L.control.zoom({ position: "topright" }).addTo(this.map);
       // Sets the first view, which the base layer needs before it can be added.
       this.renderDay();
       void addBaseLayer(this.map, this.destroyed.signal);
-      // Container has a deterministic height (h-72/h-96), so one pass is enough.
+      // The container's size comes from CSS alone, so one pass is enough.
       setTimeout(() => this.map?.invalidateSize());
     });
 
-    // Re-render when the selected day changes. Imperative Leaflet only — no
-    // signal writes here (would throw NG0600).
+    // Re-render when the selected day or the covered width changes. Imperative
+    // Leaflet only — no signal writes here (would throw NG0600).
     effect(() => {
       this.day();
+      this.leftInset();
       if (!this.map) return;
+      // The covered width changes together with the layout, so measure first.
+      this.map.invalidateSize({ animate: false });
       this.renderDay();
     });
 
@@ -90,15 +99,9 @@ export class TripMapComponent implements OnDestroy {
     effect(() => {
       const id = this.focusedActivityId();
       if (!this.map || id == null) return;
-      const marker = this.markers.get(id);
-      if (!marker) return;
-      const latlng = marker.getLatLng();
-      // Skip the redundant pan when the pin is already in view (e.g. the pin
-      // click that set this id in the first place).
-      if (!this.map.getBounds().contains(latlng)) {
-        this.map.panTo(latlng);
-      }
-      marker.openPopup();
+      // Opening the popup also pans the map, but only if the pin is out of view
+      // or behind the plan panel (see popupPadding).
+      this.markers.get(id)?.openPopup();
     });
   }
 
@@ -122,7 +125,7 @@ export class TripMapComponent implements OnDestroy {
       const lat = this.centerLat();
       const lng = this.centerLng();
       if (lat != null && lng != null) {
-        map.setView([lat, lng], 11);
+        frameDestination(map, [lat, lng], this.leftInset());
       } else {
         map.setView(DEFAULT_CENTER, DEFAULT_ZOOM);
       }
@@ -134,7 +137,7 @@ export class TripMapComponent implements OnDestroy {
       const latlng: L.LatLngTuple = [activity.latitude!, activity.longitude!];
       latlngs.push(latlng);
       const marker = L.marker(latlng, { icon: buildPinIcon(index) })
-        .bindPopup(this.buildPopup(activity))
+        .bindPopup(this.buildPopup(activity), popupPadding(this.leftInset()))
         .addTo(map);
       marker.on("click", () => this.focusActivity.emit(activity.id));
       this.markers.set(activity.id, marker);
@@ -149,11 +152,7 @@ export class TripMapComponent implements OnDestroy {
       }).addTo(map);
     }
 
-    if (located.length === 1) {
-      map.setView(latlngs[0], 14);
-    } else {
-      map.fitBounds(L.latLngBounds(latlngs), { padding: [40, 40] });
-    }
+    frameDay(map, latlngs, this.leftInset());
   }
 
   /** Build the popup as DOM (textContent) so user-entered names can't inject HTML. */
