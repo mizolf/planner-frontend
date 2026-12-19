@@ -30,6 +30,12 @@ Backend je već implementirao 6 endpoint-a pod JWT auth-om. Cijeli ugovor je dok
 | Owner pending list nakon invitee accept-a | Phase 1: stale (osvježava se na trip detail reload); Phase 2 može SSE |
 | Status filter | Phase 1 prikazuje samo PENDING; ostali statusi (DECLINED, EXPIRED, CANCELLED) nisu prikazani u UI-ju |
 
+## Popis mojih poziva
+
+`MyInvitesComponent` (`features/invites/my-invites.component.*`) je popis s gumbima Prihvati i Odbij, obradom grešaka i dijalogom za odbijanje. Čita `InviteService`, ali popis ne učitava sam; to radi onaj tko ga prikazuje. `InvitesPageComponent` mu daje samo naslov. Ulaz `compact` je gušći prikaz za uska mjesta.
+
+Dijalog za odbijanje zaključava skrol preko `BodyScrollLockService`, pa radi i iznad drugog prozora koji ga je već zaključao.
+
 ## Backend kontract
 
 ### Tipovi (kopirat-spremno)
