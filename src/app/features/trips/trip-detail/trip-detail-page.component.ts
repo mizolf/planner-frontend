@@ -174,7 +174,9 @@ export class TripDetailPageComponent implements OnInit, OnDestroy {
       if (raw === null || !Number.isFinite(id) || id <= 0) {
         return;
       }
-      this.userSelectedDayId.set(null);
+      // ?day=<id> opens that day; selectedDay falls back to the first one if it is not found
+      const day = this.route.snapshot.queryParamMap.get("day");
+      this.userSelectedDayId.set(day === null ? null : Number(day));
       this.selectedActivityId.set(null);
       this.tripService.loadTripDetail(id);
     });
