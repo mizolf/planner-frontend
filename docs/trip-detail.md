@@ -46,12 +46,23 @@ Same components on every screen size; only their placement changes (Tailwind `lg
 | Screen | Layout |
 |--------|--------|
 | Below `lg` | One column: header + itinerary, map, overview + members. The page scrolls and has a footer. |
-| `lg` and up | The map fills everything below the navbar. Header, itinerary and members sit in one floating panel (27rem, left) that scrolls on its own. No footer (route `data: { fullScreen: true }`, read by `DashboardLayoutComponent`). |
+| `lg` and up | The map fills everything below the navbar. Header, itinerary, interests and members sit in one floating panel (27rem, left) that scrolls on its own. No footer (route `data: { fullScreen: true }`, read by `DashboardLayoutComponent`). |
 
 - The wrappers with class `contents` only exist visually from `lg` up; below it their children join the one-column grid.
 - **Do not put `z-index`, `filter`, `backdrop-filter` or `transform` on the panel.** Dialogs opened inside it (remove member, cancel invite) are `position: fixed` and would get trapped in the panel. The glass effect is a separate layer (`.glass-panel`) behind the content.
 - The panel covers part of the map, so the page passes the covered width to it as `leftInset`. `PANEL_SPACE` in `trip-detail-page.component.ts` must match the panel's width and margin in the template.
 - From `lg` up the overview rows (dates, length, destination, status) and the avatar stack are hidden, because the panel already shows that information once.
+
+## Activity list
+
+`TripDayCardComponent` shows the selected day as a list. One activity can be open at a time.
+
+- Clicking a row opens or closes its details (full location, time range, description) and highlights its pin on the map. Everyone can do this, viewers too.
+- **Editing starts from the "Edit" button in the open details**, not from a click on the row. Viewers do not get the button.
+- The number next to an activity is its pin number (`trip-pins.ts`). Activities without coordinates get an icon instead.
+- Closed details are `inert`, so keyboard and screen readers skip them.
+
+The day strip above the list is described in `day-tabs.md`.
 
 ## Page Anatomy
 

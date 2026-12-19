@@ -8,6 +8,7 @@ import {
   inject,
   input,
   output,
+  untracked,
   viewChild,
 } from "@angular/core";
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
@@ -19,7 +20,7 @@ import {
 import { formatTime } from "../../../shared/utils/format-time";
 import { addBaseLayer } from "./trip-map-base-layer";
 import { frameDay, frameDestination, popupPadding } from "./trip-map-view";
-import { tripPinColor } from "./trip-pin-color";
+import { locatedActivities } from "./trip-pins";
 
 /** Muted route line so it reads as a connector, not a competing colour. */
 const ROUTE_COLOR = "#68788f";
@@ -39,11 +40,11 @@ export class TripMapComponent implements OnDestroy {
   readonly day = input<TripDayResponse | null>(null);
   readonly centerLat = input<number | null>(null);
   readonly centerLng = input<number | null>(null);
-  readonly focusedActivityId = input<number | null>(null);
+  readonly selectedActivityId = input<number | null>(null);
   /** Width in pixels that the plan panel covers on the left side of the map. */
   readonly leftInset = input(0);
 
-  readonly focusActivity = output<number>();
+  readonly selectActivity = output<number>();
 
   private readonly mapEl =
     viewChild.required<ElementRef<HTMLElement>>("mapEl");
@@ -56,9 +57,7 @@ export class TripMapComponent implements OnDestroy {
 
   /** Activities of the day that can actually be placed on the map. */
   private readonly located = computed(() =>
-    (this.day()?.activities ?? [])
-      .filter((a) => a.latitude != null && a.longitude != null)
-      .sort(compareByStartTime),
+    locatedActivities(this.day()?.activities ?? []),
   );
 
   readonly hasLocations = computed(() => this.located().length > 0);
@@ -95,13 +94,16 @@ export class TripMapComponent implements OnDestroy {
       this.renderDay();
     });
 
-    // Focus a pin when the list asks for it (locate button / row select).
+    // Follow the activity that is open in the list.
     effect(() => {
-      const id = this.focusedActivityId();
-      if (!this.map || id == null) return;
+      const id = this.selectedActivityId();
+      if (!this.map) return;
+      this.highlightPin(id);
+      const marker = id == null ? undefined : this.markers.get(id);
       // Opening the popup also pans the map, but only if the pin is out of view
       // or behind the plan panel (see popupPadding).
-      this.markers.get(id)?.openPopup();
+      if (marker) marker.openPopup();
+      else this.map.closePopup();
     });
   }
 
@@ -109,6 +111,14 @@ export class TripMapComponent implements OnDestroy {
     this.destroyed.abort();
     this.map?.remove();
     this.map = undefined;
+  }
+
+  private highlightPin(activityId: number | null): void {
+    this.markers.forEach((marker, id) => {
+      const selected = id === activityId;
+      marker.getElement()?.classList.toggle("is-selected", selected);
+      marker.setZIndexOffset(selected ? 1000 : 0);
+    });
   }
 
   private renderDay(): void {
@@ -139,7 +149,7 @@ export class TripMapComponent implements OnDestroy {
       const marker = L.marker(latlng, { icon: buildPinIcon(index) })
         .bindPopup(this.buildPopup(activity), popupPadding(this.leftInset()))
         .addTo(map);
-      marker.on("click", () => this.focusActivity.emit(activity.id));
+      marker.on("click", () => this.selectActivity.emit(activity.id));
       this.markers.set(activity.id, marker);
     });
 
@@ -153,6 +163,8 @@ export class TripMapComponent implements OnDestroy {
     }
 
     frameDay(map, latlngs, this.leftInset());
+    // Untracked: choosing an activity must not redraw the day and move the map back.
+    this.highlightPin(untracked(this.selectedActivityId));
   }
 
   /** Build the popup as DOM (textContent) so user-entered names can't inject HTML. */
@@ -180,13 +192,6 @@ export class TripMapComponent implements OnDestroy {
   }
 }
 
-function compareByStartTime(a: ActivityResponse, b: ActivityResponse): number {
-  if (a.startTime == null && b.startTime == null) return 0;
-  if (a.startTime == null) return 1; // nulls sink to the end
-  if (b.startTime == null) return -1;
-  return a.startTime.localeCompare(b.startTime);
-}
-
 function formatTimeRange(activity: ActivityResponse): string {
   if (!activity.startTime) return "";
   const start = formatTime(activity.startTime);
@@ -200,18 +205,13 @@ function appendLine(parent: HTMLElement, text: string, className: string): void 
   parent.appendChild(p);
 }
 
-/** Numbered, colour-coded circle. Static Tailwind classes are picked up by the
- *  content scanner; the per-pin colour is dynamic so it stays inline. */
+/** Numbered circle, styled by `.trip-pin` in _components.scss. */
 function buildPinIcon(index: number): L.DivIcon {
-  const color = tripPinColor(index);
   return L.divIcon({
-    className: "",
-    html:
-      `<div class="flex items-center justify-center w-7 h-7 rounded-full ` +
-      `text-white text-xs font-bold ring-2 ring-white shadow-md" ` +
-      `style="background-color:${color}">${index + 1}</div>`,
-    iconSize: [28, 28],
-    iconAnchor: [14, 14],
-    popupAnchor: [0, -16],
+    className: "trip-pin",
+    html: `<span>${index + 1}</span>`,
+    iconSize: [30, 30],
+    iconAnchor: [15, 15],
+    popupAnchor: [0, -18],
   });
 }

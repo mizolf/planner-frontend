@@ -91,7 +91,7 @@ Empty-state "Add Day" button (linije ~66–72) — wrappati cijeli button u `@if
 
 **File:** `src/app/features/trips/trip-detail/trip-day-card.component.html`
 
-Activity item već koristi `[class.cursor-pointer]="canEditActivity()"` i `(click)="canEditActivity() && editActivity.emit(activity)"`. Kad `canEditActivity` postane `false` (viewer), cursor i klik već su correctno disable-ani. Verificirati u browseru — bez izmjena ako se ponaša točno.
+Viewer može otvoriti detalje aktivnosti, ali gumb „Uredi” postoji samo kad je `canEditActivity` `true`.
 
 ### 4. i18n key za read-only empty state
 

@@ -1,12 +1,14 @@
 import { inject, Pipe, PipeTransform } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 
-type LocalizedDateFormat = 'mediumDate' | 'fullDate' | 'shortTime';
+type LocalizedDateFormat = 'mediumDate' | 'fullDate' | 'shortTime' | 'weekdayShort' | 'dayOfMonth';
 
 const FORMATS: Record<LocalizedDateFormat, Intl.DateTimeFormatOptions> = {
   mediumDate: { year: 'numeric', month: 'short', day: 'numeric' },
   fullDate: { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' },
   shortTime: { hour: 'numeric', minute: '2-digit' },
+  weekdayShort: { weekday: 'short' },
+  dayOfMonth: { day: 'numeric' },
 };
 
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;

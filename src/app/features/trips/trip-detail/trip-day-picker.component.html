@@ -1,36 +1,56 @@
-<div
-  role="tablist"
-  [attr.aria-label]="'TRIPS.DETAIL.DAYS.PICKER.ARIA_LABEL' | translate"
-  class="flex gap-2 overflow-x-auto snap-x snap-mandatory pb-2 -mx-1 px-1 scroll-smooth">
-  @for (day of days(); track day.id) {
-    <button
-      type="button"
-      role="tab"
-      [attr.aria-pressed]="day.id === selectedDayId()"
-      [attr.aria-selected]="day.id === selectedDayId()"
-      [title]="day.title ?? ''"
-      (click)="onSelect(day.id)"
-      class="snap-start shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full font-label text-sm transition-colors"
-      [class.bg-primary]="day.id === selectedDayId()"
-      [class.text-on-primary]="day.id === selectedDayId()"
-      [class.bg-surface-container-low]="day.id !== selectedDayId()"
-      [class.text-on-surface]="day.id !== selectedDayId()"
-      [class.hover:bg-surface-container]="day.id !== selectedDayId()">
-      <span class="font-semibold">{{ 'TRIPS.DETAIL.DAYS.LABEL' | translate:{ number: day.dayNumber } }}</span>
-      @if (day.title) {
-        <span class="opacity-80 truncate max-w-[16ch]">{{ day.title }}</span>
+<div class="flex items-center gap-1">
+  <div #scroller class="flex-1 min-w-0 overflow-x-auto scroll-smooth motion-reduce:scroll-auto thin-scrollbar">
+    <!-- Every day gets the same width. They share the space while they fit, then scroll. -->
+    <div
+      role="group"
+      [attr.aria-label]="'TRIPS.DETAIL.DAYS.PICKER.ARIA_LABEL' | translate"
+      class="relative grid"
+      [style.grid-template-columns]="'repeat(' + sortedDays().length + ', minmax(0, 1fr))'"
+      [style.min-width.rem]="sortedDays().length * 2.375"
+      [style.max-width.rem]="sortedDays().length * 4">
+      @if (selectedIndex() >= 0) {
+        <span
+          aria-hidden="true"
+          class="absolute inset-y-0 left-0 rounded-2xl bg-primary transition-transform duration-300 ease-out motion-reduce:transition-none"
+          [style.width.%]="100 / sortedDays().length"
+          [style.transform]="'translateX(' + selectedIndex() * 100 + '%)'"></span>
       }
-    </button>
-  }
+
+      @for (day of sortedDays(); track day.id) {
+        <button
+          type="button"
+          [attr.aria-pressed]="day.id === selectedDayId()"
+          [attr.aria-label]="('TRIPS.DETAIL.DAYS.LABEL' | translate:{ number: day.dayNumber })
+            + ', ' + (day.date | localizedDate:'fullDate')
+            + (day.title ? ': ' + day.title : '')
+            + (day.activities.length === 0 ? '. ' + ('TRIPS.DETAIL.DAYS.NO_ACTIVITIES' | translate) : '')"
+          [title]="day.title ?? ''"
+          (click)="onSelect(day.id)"
+          class="relative h-16 min-w-0 flex flex-col items-center justify-center gap-0.5 rounded-2xl font-label transition-colors duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+          [class.text-on-primary]="day.id === selectedDayId()"
+          [class.text-on-surface]="day.id !== selectedDayId()"
+          [class.hover:bg-surface-container]="day.id !== selectedDayId()">
+          <span
+            class="text-xs leading-tight"
+            [class.text-on-surface-variant]="day.id !== selectedDayId()">{{ day.date | localizedDate:'weekdayShort' }}</span>
+          <span class="text-lg leading-tight font-semibold tabular-nums">{{ day.date | localizedDate:'dayOfMonth' }}</span>
+          <!-- Full dot: the day has a plan. Ring: still empty. -->
+          <span
+            class="mt-0.5 size-1.5 rounded-full border border-current"
+            [class.bg-current]="day.activities.length > 0"></span>
+        </button>
+      }
+    </div>
+  </div>
 
   @if (canAddDay()) {
     <button
       type="button"
       (click)="onAdd()"
-      [attr.aria-label]="'TRIPS.DETAIL.DAYS.ADD.CTA' | translate"
-      class="snap-start shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-label text-sm font-semibold text-on-surface-variant border border-dashed border-outline-variant hover:border-on-surface hover:text-on-surface hover:bg-surface-container-low transition-colors">
-      <span class="material-symbols-outlined text-[18px]">add</span>
-      {{ 'TRIPS.DETAIL.DAYS.ADD.CTA' | translate }}
+      [attr.aria-label]="'TRIPS.DETAIL.DAYS.ADD.TITLE' | translate"
+      [title]="'TRIPS.DETAIL.DAYS.ADD.TITLE' | translate"
+      class="shrink-0 size-10 inline-flex items-center justify-center rounded-full text-on-surface-variant hover:bg-primary/10 hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      <span class="material-symbols-outlined text-[20px]">add</span>
     </button>
   }
 </div>

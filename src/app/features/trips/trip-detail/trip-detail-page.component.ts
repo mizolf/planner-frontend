@@ -110,7 +110,10 @@ export class TripDetailPageComponent implements OnInit, OnDestroy {
   );
 
   private readonly userSelectedDayId = signal<number | null>(null);
-  readonly focusedActivityId = signal<number | null>(null);
+  /** Activity that is open in the list and highlighted on the map. */
+  readonly selectedActivityId = signal<number | null>(null);
+
+  @ViewChild(TripDayCardComponent) private dayCard?: TripDayCardComponent;
 
   @ViewChild(AddDayDialogComponent) addDayDialog?: AddDayDialogComponent;
   @ViewChild(EditDayDialogComponent) editDayDialog?: EditDayDialogComponent;
@@ -138,7 +141,6 @@ export class TripDetailPageComponent implements OnInit, OnDestroy {
   pendingInvitesSection?: PendingInvitesSectionComponent;
 
   private paramSub?: Subscription;
-  private focusTimer?: ReturnType<typeof setTimeout>;
 
   readonly selectedDay = computed(() => {
     const t = this.trip();
@@ -162,26 +164,30 @@ export class TripDetailPageComponent implements OnInit, OnDestroy {
         return;
       }
       this.userSelectedDayId.set(null);
-      this.focusedActivityId.set(null);
+      this.selectedActivityId.set(null);
       this.tripService.loadTripDetail(id);
     });
   }
 
   ngOnDestroy(): void {
     this.paramSub?.unsubscribe();
-    clearTimeout(this.focusTimer);
     this.tripService.clearTripDetail();
   }
 
   selectDay(id: number): void {
     this.userSelectedDayId.set(id);
-    this.focusedActivityId.set(null);
+    this.selectedActivityId.set(null);
   }
 
-  onFocusActivity(id: number): void {
-    clearTimeout(this.focusTimer);
-    this.focusedActivityId.set(id);
-    this.focusTimer = setTimeout(() => this.focusedActivityId.set(null), 3000);
+  onToggleActivity(id: number): void {
+    this.selectedActivityId.update((current) => (current === id ? null : id));
+  }
+
+  onSelectPin(id: number): void {
+    this.selectedActivityId.set(id);
+    // On narrow screens the list is above the map; scrolling there would take the
+    // map away from under the user's finger.
+    if (this.wideScreen()) this.dayCard?.reveal(id);
   }
 
   openEditTrip(): void {

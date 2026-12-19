@@ -35,6 +35,32 @@
       0 12px 40px rgba(32, 48, 68, 0.06);
   }
 
+  // Numbered pin on the trip map. Leaflet positions the marker with a transform, so
+  // the circle inside it is what grows.
+  .trip-pin span {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border: 2.5px solid #ffffff;
+    border-radius: 9999px;
+    background: #00628c; // primary
+    color: #ffffff;
+    font: 700 13px/1 "Manrope", sans-serif;
+    box-shadow: 0 2px 8px rgba(32, 48, 68, 0.35);
+    transition:
+      transform 0.25s ease-out,
+      background-color 0.2s;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+  .trip-pin.is-selected span {
+    background: #203044; // on-surface
+    transform: scale(1.25);
+  }
+
   // Translucent surface that floats over the trip map.
   .glass-panel {
     background: rgba(244, 246, 255, 0.86); // surface

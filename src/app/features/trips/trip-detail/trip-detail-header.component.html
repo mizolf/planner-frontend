@@ -121,12 +121,12 @@
     </div>
   </div>
 
-  <div class="flex flex-wrap items-center gap-x-5 gap-y-3 mb-5 lg:mb-4 text-sm font-label text-on-surface-variant">
+  <div class="flex flex-wrap items-center gap-x-5 lg:gap-x-3 gap-y-3 mb-5 lg:mb-4 text-sm font-label text-on-surface-variant">
     <span class="inline-flex items-center gap-2">
       <span class="material-symbols-outlined text-[16px] text-on-surface-variant/70">calendar_month</span>
-      <span class="text-on-surface font-semibold font-mono text-[13px]">{{ trip().startDate | localizedDate:'mediumDate' }}</span>
+      <span class="text-on-surface font-semibold font-mono text-[13px] lg:text-xs">{{ trip().startDate | localizedDate:'mediumDate' }}</span>
       <span class="text-on-surface-variant/50">{{ 'TRIPS.DETAIL.DATE_SEPARATOR' | translate }}</span>
-      <span class="text-on-surface font-semibold font-mono text-[13px]">{{ trip().endDate | localizedDate:'mediumDate' }}</span>
+      <span class="text-on-surface font-semibold font-mono text-[13px] lg:text-xs">{{ trip().endDate | localizedDate:'mediumDate' }}</span>
     </span>
 
     <span
@@ -138,8 +138,8 @@
 
   <!-- Spending: budget vs spent with a progress bar -->
   @if (hasBudget()) {
-    <div class="mb-5 lg:mb-4 max-w-sm lg:max-w-none">
-      <div class="flex items-center justify-between text-sm font-label mb-1.5">
+    <div class="mb-5 lg:mb-0 max-w-sm lg:max-w-none">
+      <div class="flex lg:hidden items-center justify-between text-sm font-label mb-1.5">
         <span class="inline-flex items-center gap-1.5 text-on-surface-variant">
           <span class="material-symbols-outlined text-[16px] text-on-surface-variant/70">payments</span>
           {{ 'TRIPS.DETAIL.BUDGET_LABEL' | translate }}
@@ -168,7 +168,7 @@
             <span class="material-symbols-outlined text-[16px]">warning</span>
           }
           {{ (overBudget() ? 'TRIPS.DETAIL.OVER_BUDGET' : 'TRIPS.DETAIL.SPENT_LABEL') | translate }}
-          <span class="font-semibold tabular-nums">{{ totalSpent() | number:'1.0-2' }}</span>
+          <span class="font-semibold tabular-nums">{{ totalSpent() | number:'1.0-2' }}<span class="hidden lg:inline font-normal"> / {{ trip().budget | number:'1.0-2' }}</span></span>
         </span>
         <span
           class="font-semibold tabular-nums"
@@ -184,7 +184,8 @@
   }
 
   @if (trip().interests.length > 0) {
-    <div class="flex flex-wrap gap-1.5">
+    <!-- Wide screens show these lower in the panel, so the plan starts higher -->
+    <div class="flex flex-wrap gap-1.5 lg:hidden">
       @for (interest of trip().interests; track interest) {
         <span class="inline-flex text-xs font-label px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-medium">
           {{ 'TRIPS.INTERESTS.' + interest | translate }}

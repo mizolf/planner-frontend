@@ -1,5 +1,14 @@
 # Day Tabs (Day Picker) on Trip Detail
 
+> **Current look (December 2026):** the pills below were replaced by a calendar-like strip. The rest of
+> this document (the `title` field, day selection) still applies.
+>
+> - One equally wide column per day: short weekday, date, and a dot. Full dot = the day has activities, ring = still empty.
+> - Days share the width while they fit (at least 2.375rem each, so 8 days fit the 27rem panel). Longer trips scroll, and the selected day is centred.
+> - The highlight is one element that slides behind the selected day, so the number of days and its width must come from the same value.
+> - Day titles are no longer in the strip, because they were cut off. The title is in the heading below, in the tooltip and in the `aria-label`.
+> - Buttons use `aria-pressed` inside a `role="group"`; they are not `role="tab"`.
+
 ## Overview
 
 Adds a horizontal pill-tab picker above the itinerary on the trip detail page. The user clicks a pill to select **one day**, and only that day's content renders below. Default selection is the first day (lowest `dayNumber`).

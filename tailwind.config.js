@@ -92,22 +92,11 @@ module.exports = {
           '0%': { opacity: '0', transform: 'translateY(0.5rem)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
-        'focus-highlight': {
-          // Flash a sky ring while keeping the card's resting ambient shadow,
-          // so a highlighted activity card doesn't lose its background/elevation.
-          '0%, 55%': {
-            boxShadow: '0 0 0 2px #00628c, 0 12px 40px rgba(32, 48, 68, 0.06)',
-          },
-          '100%': {
-            boxShadow: '0 12px 40px rgba(32, 48, 68, 0.06)',
-          },
-        },
       },
       animation: {
         'slide-in': 'slide-in 0.25s ease-out',
         'slide-down': 'slide-down 0.3s ease-out',
         'fade-in-up': 'fade-in-up 0.3s ease-out both',
-        'focus-highlight': 'focus-highlight 3s ease-out forwards',
       },
       borderRadius: {
         "DEFAULT": "0.25rem",

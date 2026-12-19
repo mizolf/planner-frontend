@@ -13,7 +13,7 @@ Korisnik može uređivati i brisati postojeće aktivnosti iz trip detail stranic
 
 | Odluka | Vrijednost |
 |---|---|
-| Trigger za edit | Klik bilo gdje na activity row |
+| Trigger za edit | Gumb „Uredi” u otvorenim detaljima aktivnosti (klik na red samo otvara detalje) |
 | Delete confirmation | Inline u istom dialogu (footer swap-a; **bez** drugog stacked modala) |
 | Component shape | Novi `edit-activity-dialog` (separat od `add-activity-dialog`) |
 | Clear semantika | `description`/`location` se mogu clear-ati slanjem `""`. Vremena se **ne mogu** clear-ati kroz edit (limitacija backend partial-update mappera). |
@@ -247,32 +247,11 @@ Dodati nakon `TRIPS.DETAIL.ACTIVITIES.ADD` blok u oba file-a.
     (editActivity)="openEditActivity(d, $event)" />
   ```
 
-### 6. Activity row clickable
+### 6. Gumb za uređivanje
 
-`trip-day-card.component.ts`:
-```ts
-readonly canEditActivity = input(false);
-readonly editActivity = output<TripActivityResponse>();
-```
-
-`trip-day-card.component.html` — `<li>` za activity:
-```html
-<li
-  [class.cursor-pointer]="canEditActivity()"
-  [attr.role]="canEditActivity() ? 'button' : null"
-  [attr.tabindex]="canEditActivity() ? 0 : null"
-  [attr.aria-label]="canEditActivity() ? (('TRIPS.DETAIL.ACTIVITIES.EDIT.TITLE' | translate) + ': ' + activity.name) : null"
-  (click)="canEditActivity() && editActivity.emit(activity)"
-  (keydown.enter)="canEditActivity() && editActivity.emit(activity)"
-  (keydown.space)="canEditActivity() && editActivity.emit(activity); canEditActivity() && $event.preventDefault()"
-  class="flex items-start gap-4 sm:gap-5 -mx-2 px-2 py-1.5 rounded-lg transition-colors"
-  [class.hover:bg-surface-container-low]="canEditActivity()"
-  [class.focus-visible:ring-2]="canEditActivity()"
-  [class.focus-visible:ring-primary]="canEditActivity()"
-  [class.focus-visible:outline-none]="canEditActivity()">
-```
-
-Kad `canEditActivity()` je `false`, row se ponaša kao prije (bez interakcije, bez fokusa).
+Uređivanje pokreće gumb „Uredi” u otvorenim detaljima aktivnosti (`trip-day-card.component.html`).
+Gumb postoji samo kad je `canEditActivity()` `true` i emitira `editActivity`. Klik na red otvara
+detalje za sve uloge. Vidi „Activity list” u `trip-detail.md`.
 
 ## Reused funkcije i komponente
 
