@@ -3,6 +3,9 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { ActivityFeedService } from '../../core/services/activity-feed.service';
+import { InviteService } from '../../core/services/invite.service';
+import { UserService } from '../../core/services/user.service';
 import {
   LoginRequest,
   LoginResponse,
@@ -21,6 +24,9 @@ const EXPIRES_KEY = 'auth_expires_in';
 export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
+  private userService = inject(UserService);
+  private inviteService = inject(InviteService);
+  private activityFeedService = inject(ActivityFeedService);
   private readonly apiUrl = `${environment.apiUrl}/auth`;
 
   // Private signals — only this service can write to these
@@ -100,7 +106,8 @@ export class AuthService {
     this.router.navigate(['/auth/login']);
   }
 
-  /** Removes token from signals and localStorage. */
+  /** Removes token from signals and localStorage, and forgets what belongs to the user.
+   *  The app is not reloaded after logout, so the services would keep the old data. */
   clearToken(): void {
     this._token.set(null);
     this._loginTimestamp.set(null);
@@ -108,6 +115,9 @@ export class AuthService {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(TIMESTAMP_KEY);
     localStorage.removeItem(EXPIRES_KEY);
+    this.userService.clearCurrentUser();
+    this.inviteService.clear();
+    this.activityFeedService.clear();
   }
 
   /** Saves token + expiry to signals and localStorage. */
