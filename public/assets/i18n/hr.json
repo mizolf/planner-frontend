@@ -316,6 +316,7 @@
         "VIEWER": "Gledatelj"
       },
       "MEMBERS": {
+        "OPEN": "Prikaži suputnike ({{count}})",
         "TITLE": "Suputnici",
         "SUBTITLE": "Tko ide na ovo putovanje",
         "JOINED_AT": "Pridružio/la se {{date}}",

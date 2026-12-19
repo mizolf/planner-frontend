@@ -23,6 +23,7 @@ import {
   MapInsets,
   frameDay,
   frameDestination,
+  pinPadding,
   popupPadding,
 } from "./trip-map-view";
 import { locatedActivities } from "./trip-pins";
@@ -50,6 +51,11 @@ export class TripMapComponent implements OnDestroy {
   readonly leftInset = input(0);
   /** Height in pixels that the plan sheet covers at the bottom of the map. */
   readonly bottomInset = input(0);
+  /**
+   * Whether a chosen pin gets a popup. Off when the list next to the map already shows
+   * the same details and the map is too small to lose space to a popup.
+   */
+  readonly showPopups = input(true);
 
   readonly selectActivity = output<number>();
 
@@ -104,6 +110,7 @@ export class TripMapComponent implements OnDestroy {
     effect(() => {
       this.day();
       this.leftInset();
+      this.showPopups();
       if (!this.map) return;
       // The covered width changes together with the layout, so measure first.
       this.map.invalidateSize({ animate: false });
@@ -115,7 +122,8 @@ export class TripMapComponent implements OnDestroy {
       this.bottomInset();
       if (!this.map) return;
       this.updatePopupPadding();
-      if (!this.viewTaken) this.frameView();
+      if (this.viewTaken) this.showPin(untracked(this.selectedActivityId));
+      else this.frameView();
     });
 
     // Follow the activity that is open in the list.
@@ -123,15 +131,9 @@ export class TripMapComponent implements OnDestroy {
       const id = this.selectedActivityId();
       if (!this.map) return;
       this.highlightPin(id);
-      const marker = id == null ? undefined : this.markers.get(id);
-      // Opening the popup also pans the map, but only if the pin is out of view
-      // or behind the plan panel (see popupPadding).
-      if (marker) {
-        this.viewTaken = true;
-        marker.openPopup();
-      } else {
-        this.map.closePopup();
-      }
+      this.map.closePopup();
+      if (id != null) this.viewTaken = true;
+      this.showPin(id);
     });
   }
 
@@ -165,12 +167,22 @@ export class TripMapComponent implements OnDestroy {
     } else map.setView(DEFAULT_CENTER, DEFAULT_ZOOM);
   }
 
+  /** Makes the chosen pin visible; moves the map only if it is not visible already. */
+  private showPin(activityId: number | null): void {
+    const marker = activityId == null ? null : this.markers.get(activityId);
+    if (!this.map || !marker) return;
+    // Opening a popup pans the map by itself (see popupPadding).
+    if (marker.getPopup()) marker.openPopup();
+    else this.map.panInside(marker.getLatLng(), pinPadding(this.insets()));
+  }
+
   /** Popups pan the map to become visible, so they must know what the plan covers. */
   private updatePopupPadding(): void {
     const padding = popupPadding(this.insets());
-    this.markers.forEach((marker) =>
-      Object.assign(marker.getPopup()!.options, padding),
-    );
+    this.markers.forEach((marker) => {
+      const popup = marker.getPopup();
+      if (popup) Object.assign(popup.options, padding);
+    });
   }
 
   private highlightPin(activityId: number | null): void {
@@ -195,9 +207,11 @@ export class TripMapComponent implements OnDestroy {
     located.forEach((activity, index) => {
       const latlng: L.LatLngTuple = [activity.latitude!, activity.longitude!];
       latlngs.push(latlng);
-      const marker = L.marker(latlng, { icon: buildPinIcon(index) })
-        .bindPopup(this.buildPopup(activity))
-        .addTo(map);
+      const marker = L.marker(latlng, {
+        icon: buildPinIcon(index),
+        title: activity.name,
+      }).addTo(map);
+      if (untracked(this.showPopups)) marker.bindPopup(this.buildPopup(activity));
       marker.on("click", () => this.selectActivity.emit(activity.id));
       this.markers.set(activity.id, marker);
     });

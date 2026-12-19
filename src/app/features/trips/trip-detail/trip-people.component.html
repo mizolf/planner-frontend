@@ -1,0 +1,63 @@
+<!-- No z-index, filter or transform here that lasts: the dialogs inside the sections are
+     position: fixed and must cover the whole page, navbar included. -->
+<div (keydown.escape)="onEscape()">
+  <div class="flex items-center rounded-full bg-surface-container-lowest shadow-floating">
+    <button
+      #trigger
+      type="button"
+      (click)="toggle()"
+      aria-haspopup="dialog"
+      [attr.aria-expanded]="open()"
+      [attr.aria-label]="'TRIPS.DETAIL.MEMBERS.OPEN' | translate:{ count: members().length }"
+      class="h-10 lg:h-11 min-w-10 inline-flex items-center justify-center rounded-full lg:px-2 text-on-surface hover:bg-surface-container-low transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      <span class="lg:hidden material-symbols-outlined text-[20px]">group</span>
+      <span class="hidden lg:flex -space-x-2">
+        @for (member of visibleMembers(); track member.userId) {
+          <span
+            [title]="member.fullName"
+            class="size-8 rounded-full ring-2 ring-surface-container-lowest bg-primary-container text-on-primary-container font-label font-bold text-[11px] flex items-center justify-center">
+            {{ initialsOf(member.fullName) }}
+          </span>
+        }
+        @if (overflowCount() > 0) {
+          <span class="size-8 rounded-full ring-2 ring-surface-container-lowest bg-surface-container-high text-on-surface-variant font-label font-bold text-[11px] flex items-center justify-center">
+            +{{ overflowCount() }}
+          </span>
+        }
+      </span>
+    </button>
+
+    @if (isOwner()) {
+      <button
+        type="button"
+        (click)="invite.emit()"
+        class="hidden lg:inline-flex h-11 items-center gap-1.5 pl-2 pr-4 rounded-full font-label text-sm font-semibold text-primary hover:bg-surface-container-low transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <span class="material-symbols-outlined text-[18px]">person_add</span>
+        {{ 'INVITES.DIALOG.CTA' | translate }}
+      </button>
+    }
+  </div>
+
+  @if (open()) {
+    <!-- Invisible: closes the window on a click anywhere else -->
+    <div class="fixed inset-0" (click)="close()"></div>
+
+    <div
+      #window
+      role="dialog"
+      tabindex="-1"
+      [attr.aria-label]="'TRIPS.DETAIL.MEMBERS.TITLE' | translate"
+      class="absolute top-full -right-11 lg:right-0 mt-2 w-[22rem] max-w-[calc(100vw-1.25rem)] max-h-[calc(100dvh-9rem)] overflow-y-auto overscroll-contain thin-scrollbar p-5 rounded-card bg-surface-container-lowest shadow-floating origin-top-right animate-popover motion-reduce:animate-none focus:outline-none">
+      <app-trip-members-section
+        [tripId]="tripId()"
+        [members]="members()"
+        [isOwner]="isOwner()"
+        [currentUserId]="currentUserId()"
+        (invite)="invite.emit()" />
+
+      @if (isOwner()) {
+        <app-pending-invites-section [tripId]="tripId()" [isOwner]="true" />
+      }
+    </div>
+  }
+</div>

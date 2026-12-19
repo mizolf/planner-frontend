@@ -316,6 +316,7 @@
         "VIEWER": "Viewer"
       },
       "MEMBERS": {
+        "OPEN": "Show travelers ({{count}})",
         "TITLE": "Travelers",
         "SUBTITLE": "Who's coming on this trip",
         "JOINED_AT": "Joined {{date}}",

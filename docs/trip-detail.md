@@ -48,10 +48,19 @@ The map fills everything below the navbar on every screen size, and the plan flo
 | Below `lg` | A sheet that is dragged up from the bottom. Three positions: full, half (default), peek. |
 | `lg` and up | A panel on the left (27rem) that scrolls on its own. |
 
-- **Do not put `z-index`, `filter`, `backdrop-filter` or a lasting `transform` on the panel.** Dialogs opened inside it (remove member, cancel invite) are `position: fixed` and would get trapped in it. The glass effect is a separate layer (`.glass-panel`) behind the content.
+- **Do not put `z-index`, `filter`, `backdrop-filter` or a lasting `transform` on the panel.** Dialogs opened inside it are `position: fixed` and would get trapped in it. The glass effect is a separate layer (`.glass-panel`) behind the content.
 - The page tells the map which part is covered: `leftInset` (panel) and `bottomInset` (sheet). `PANEL_SPACE` in `trip-detail-page.component.ts` must match the panel's width and margin in the template.
 - The sheet has room only for a small header, so below `lg` the cover, description, destination and status are in the overview card under the plan.
 - Below `lg` the chat button is an icon at the top right of the map, because the sheet is where it used to be.
+
+### Members window
+
+`TripPeopleComponent` is a button at the top right of the map. It opens a small window with the members (`TripMembersSectionComponent`) and, for the owner, the pending invites.
+
+- It does not block the page. It closes with Escape or a click anywhere else, and gives the focus back to the button.
+- Invites are loaded each time it opens. A new invite also appears at once if the window is open.
+- The members and chat windows share one corner, so opening one closes the other.
+- Like the panel, it must not have a `z-index`, `filter` or lasting `transform`, because it contains `position: fixed` dialogs. It is above the panel only because it comes after it in the template.
 
 ### Bottom sheet
 
@@ -79,26 +88,18 @@ The day strip above the list is described in `day-tabs.md`.
 
 ```
 TripDetailPageComponent (route)
-├── Loading skeleton (header + 3 ghost day cards)
+├── Loading skeleton (same place and size as the plan)
 ├── Error block (in-page; per kind)
 └── Loaded
-    ├── TripDetailHeaderComponent
-    │   ├── Back link → /home
-    │   ├── Destination kicker
-    │   ├── Trip name (display)
-    │   ├── Description (italic display)
-    │   ├── Member avatar stack (top-right; +N overflow)
-    │   ├── Meta row (dates · status pill · budget)
-    │   └── Interest chips
-    ├── Itinerary section
-    │   ├── Empty state (when zero days)
-    │   └── TripDayCardComponent[] (vertical timeline rail)
-    │       ├── Day badge (rail, desktop) / inline chip (mobile)
-    │       ├── Kicker: "Day N · <date>"
-    │       ├── Notes (italic pull-quote, optional)
-    │       └── Activities list (time, name, location, description) or empty line
-    └── TripMembersSectionComponent
-        └── Member cards grid (avatar, name, email, role chip, joined date)
+    ├── TripMapComponent (fills the stage)
+    ├── Plan: panel on the left (lg and up) or BottomSheetDirective (below lg)
+    │   ├── TripDetailHeaderComponent (back, actions, cover, name, dates, budget)
+    │   ├── TripDayPickerComponent (day strip)
+    │   ├── TripDayCardComponent (selected day, list of activities)
+    │   └── Interests; below lg also the overview card with the cover
+    ├── TripPeopleComponent (members and invites, over the map)
+    ├── TripChatSectionComponent (chat, over the map)
+    └── Dialogs (add/edit/delete/leave/invite)
 ```
 
 ## Phase 1 — Read-only (shipped)

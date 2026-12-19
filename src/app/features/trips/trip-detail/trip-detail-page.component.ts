@@ -30,14 +30,13 @@ import { LeaveTripDialogComponent } from "./leave-trip-dialog.component";
 import { AddActivityDialogComponent } from "./add-activity-dialog.component";
 import { EditActivityDialogComponent } from "./edit-activity-dialog.component";
 import { InviteMemberDialogComponent } from "./invite-member-dialog.component";
-import { PendingInvitesSectionComponent } from "./pending-invites-section.component";
 import { TripInviteResponse } from "../../../core/models/invite.model";
 import { TripCoverComponent } from "./trip-cover.component";
 import { TripDayCardComponent } from "./trip-day-card.component";
 import { TripMapComponent } from "./trip-map.component";
 import { TripDayPickerComponent } from "./trip-day-picker.component";
 import { TripDetailHeaderComponent } from "./trip-detail-header.component";
-import { TripMembersSectionComponent } from "./trip-members-section.component";
+import { TripPeopleComponent } from "./trip-people.component";
 import { TripChatSectionComponent } from "./trip-chat-section.component";
 import { BottomSheetDirective } from "../../../shared/directives/bottom-sheet.directive";
 import { LocalizedDatePipe } from "../../../shared/pipes/localized-date.pipe";
@@ -64,12 +63,11 @@ const PANEL_SPACE = 448;
     DeleteTripDialogComponent,
     LeaveTripDialogComponent,
     InviteMemberDialogComponent,
-    PendingInvitesSectionComponent,
     TripDayCardComponent,
     TripMapComponent,
     TripDayPickerComponent,
     TripDetailHeaderComponent,
-    TripMembersSectionComponent,
+    TripPeopleComponent,
     TripChatSectionComponent,
   ],
   templateUrl: "./trip-detail-page.component.html",
@@ -149,8 +147,9 @@ export class TripDetailPageComponent implements OnInit, OnDestroy {
   @ViewChild(InviteMemberDialogComponent)
   inviteMemberDialog?: InviteMemberDialogComponent;
 
-  @ViewChild(PendingInvitesSectionComponent)
-  pendingInvitesSection?: PendingInvitesSectionComponent;
+  @ViewChild(TripPeopleComponent) private people?: TripPeopleComponent;
+
+  @ViewChild(TripChatSectionComponent) private chat?: TripChatSectionComponent;
 
   private paramSub?: Subscription;
 
@@ -195,8 +194,11 @@ export class TripDetailPageComponent implements OnInit, OnDestroy {
     this.selectedActivityId.update((current) => (current === id ? null : id));
   }
 
-  onSelectPin(id: number): void {
+  async onSelectPin(id: number): Promise<void> {
     this.selectedActivityId.set(id);
+    // Without popups the list is the only place with details, so bring it into view.
+    const sheet = this.sheet();
+    if (sheet?.enabled() && sheet.detent() === "peek") await sheet.moveTo("half");
     this.dayCard?.reveal(id);
   }
 
@@ -281,7 +283,16 @@ export class TripDetailPageComponent implements OnInit, OnDestroy {
     this.inviteMemberDialog?.open(t.id);
   }
 
+  // The two windows share the same corner of the map, so only one is open at a time.
+  closeChat(): void {
+    this.chat?.close();
+  }
+
+  closePeople(): void {
+    this.people?.close();
+  }
+
   onInvited(created: TripInviteResponse): void {
-    this.pendingInvitesSection?.addInvite(created);
+    this.people?.addInvite(created);
   }
 }

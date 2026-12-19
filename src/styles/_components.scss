@@ -94,13 +94,17 @@
 // where Tailwind would purge them, because the names appear nowhere in our source.
 
 // Keeps the map's attribution visible above the sheet (its licence requires that) and
-// the zoom buttons below the chat button, which sits in the same corner.
+// the zoom buttons below the members button, which sits in the same corner.
 app-trip-map .leaflet-bottom {
   bottom: var(--map-covered, 0);
 }
-@media (max-width: 1023px) {
+app-trip-map .leaflet-top.leaflet-right {
+  top: 3.25rem;
+}
+@media (min-width: 1024px) {
   app-trip-map .leaflet-top.leaflet-right {
-    top: 3.25rem;
+    top: 4rem;
+    right: 0.375rem;
   }
 }
 

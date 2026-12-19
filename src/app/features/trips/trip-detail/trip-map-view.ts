@@ -39,6 +39,14 @@ export function popupPadding(insets: MapInsets): L.PopupOptions {
   };
 }
 
+/** Keeps a chosen pin clear of the plan, the map edges and the buttons at the top. */
+export function pinPadding(insets: MapInsets): L.PanInsideOptions {
+  return {
+    paddingTopLeft: [insets.left + EDGE, EDGE + 24],
+    paddingBottomRight: [EDGE + 24, insets.bottom + EDGE],
+  };
+}
+
 function frame(
   map: L.Map,
   points: L.LatLngTuple[],

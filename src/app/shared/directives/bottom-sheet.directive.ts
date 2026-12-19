@@ -88,6 +88,7 @@ export class BottomSheetDirective {
   private restTop = 0;
   private frame = 0;
   private ignoreClick = false;
+  private onRest: (() => void)[] = [];
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -135,18 +136,23 @@ export class BottomSheetDirective {
     });
   }
 
-  /** Moves the sheet, starting from wherever it is at this moment. */
-  moveTo(detent: SheetDetent, velocity = 0): void {
-    if (!this.enabled()) return;
+  /**
+   * Moves the sheet, starting from wherever it is at this moment. The promise resolves
+   * once the sheet is at rest, wherever that turns out to be.
+   */
+  moveTo(detent: SheetDetent, velocity = 0): Promise<void> {
+    if (!this.enabled()) return Promise.resolve();
+    const atRest = new Promise<void>((resolve) => this.onRest.push(resolve));
     const target = this.positions()[detent];
     this._detent.set(detent);
     if (this.reducedMotion.matches) {
       this.stop();
       this.rest(target);
-      return;
+      return atRest;
     }
     this.spring.animateTo(target, velocity);
     this.run();
+    return atRest;
   }
 
   /** For the handle button: the keyboard and single-tap way to resize the sheet. */
@@ -306,5 +312,6 @@ export class BottomSheetDirective {
     style.transform = "";
     // The lowest position is there to show the trip's name, so start from the top.
     if (this._detent() === "peek") this.scroller?.scrollTo({ top: 0 });
+    this.onRest.splice(0).forEach((resolve) => resolve());
   }
 }

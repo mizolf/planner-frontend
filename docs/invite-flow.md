@@ -19,7 +19,7 @@ Backend je već implementirao 6 endpoint-a pod JWT auth-om. Cijeli ugovor je dok
 
 | Odluka | Vrijednost |
 |---|---|
-| Smještaj owner UI-ja | Sve unutar trip detail stranice — invite button u members section-u + nova "Pending invites" sekcija ispod (samo OWNER, samo ako ima ≥1 pending) |
+| Smještaj owner UI-ja | Prozor s članovima iznad karte (`TripPeopleComponent`, vidi „Members window” u `trip-detail.md`): invite button, članovi i "Pending invites" sekcija ispod njih (samo OWNER, samo ako ima ≥1 pending) |
 | Notification UX | MVP — bell u navbaru s badge count; klik vodi direktno na `/invites` (bez dropdown-a) |
 | Post-accept ponašanje | Stay on `/invites`, prikaži toast s action linkom "View trip" → `/trips/{tripId}` (user može accept-ati više poziva u nizu) |
 | Refresh strategija | On-demand only — `loadMyInvites()` jednom u `DashboardLayoutComponent.ngOnInit`; nakon accept/decline lokalna mutacija preko `tap()` (bez dodatnih HTTP poziva) |

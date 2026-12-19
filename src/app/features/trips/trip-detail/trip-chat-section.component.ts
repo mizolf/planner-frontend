@@ -6,6 +6,7 @@ import {
   effect,
   inject,
   input,
+  output,
   signal,
   viewChild,
 } from "@angular/core";
@@ -29,6 +30,7 @@ export class TripChatSectionComponent implements OnInit, OnDestroy {
 
   readonly tripId = input.required<number>();
   readonly currentUserId = input<number | null>(null);
+  readonly opened = output<void>();
 
   // Expose the service's reactive state straight to the template.
   readonly messages = this.chatService.messages;
@@ -96,6 +98,7 @@ export class TripChatSectionComponent implements OnInit, OnDestroy {
     this.expanded.set(open);
     this.chatService.setActive(open);
     if (!open) return;
+    this.opened.emit();
 
     if (!this.loaded) {
       this.chatService.loadMessages(this.tripId());
@@ -103,6 +106,10 @@ export class TripChatSectionComponent implements OnInit, OnDestroy {
     }
     this.chatService.markRead(this.tripId());
     this.pendingScrollToBottom = true;
+  }
+
+  close(): void {
+    if (this.expanded()) this.toggle();
   }
 
   loadOlder(): void {
