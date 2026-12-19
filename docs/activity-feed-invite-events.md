@@ -1,5 +1,7 @@
 # Activity Feed — Invite Events
 
+> `EVENT_TRANSLATION_KEYS` now lives in `shared/utils/activity-events.ts`, because the dot on the bell needs it too.
+
 ## Overview
 
 The dashboard activity feed (`ActivityFeedComponent`, sourced from `GET /activity-feed`) is

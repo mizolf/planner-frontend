@@ -20,15 +20,26 @@ Backend je već implementirao 6 endpoint-a pod JWT auth-om. Cijeli ugovor je dok
 | Odluka | Vrijednost |
 |---|---|
 | Smještaj owner UI-ja | Prozor s članovima iznad karte (`TripPeopleComponent`, vidi „Members window” u `trip-detail.md`): invite button, članovi i "Pending invites" sekcija ispod njih (samo OWNER, samo ako ima ≥1 pending) |
-| Notification UX | MVP — bell u navbaru s badge count; klik vodi direktno na `/invites` (bez dropdown-a) |
-| Post-accept ponašanje | Stay on `/invites`, prikaži toast s action linkom "View trip" → `/trips/{tripId}` (user može accept-ati više poziva u nizu) |
-| Refresh strategija | On-demand only — `loadMyInvites()` jednom u `DashboardLayoutComponent.ngOnInit`; nakon accept/decline lokalna mutacija preko `tap()` (bez dodatnih HTTP poziva) |
+| Notification UX | Zvono u navbaru s brojem poziva; klik otvara prozor u kojem se odmah može odgovoriti (vidi `notifications.md`). `/invites` ostaje kao zasebna stranica |
+| Post-accept ponašanje | Ostani u prozoru ili na `/invites`, prikaži toast s action linkom "View trip" → `/trips/{tripId}` (user može accept-ati više poziva u nizu) |
+| Refresh strategija | On-demand only — `loadMyInvites()` u `DashboardLayoutComponent.ngOnInit` i pri svakom otvaranju prozora; nakon accept/decline lokalna mutacija preko `tap()`; nakon accept-a osvježe se i putovanja i aktivnosti (vidi „Popis mojih poziva”) |
 | 409 Concurrent modification | Silent auto-retry jednom kod `accept` (decline nema retry); ako i drugi pokušaj faila → toast |
 | Identifier | Email (case-insensitive na backendu); frontend trim-a whitespace prije slanja |
 | Default role u modalu | EDITOR |
 | Role gating | `isOwner = computed(...)` u `TripDetailPageComponent`; non-owner ne vidi invite UI |
 | Owner pending list nakon invitee accept-a | Phase 1: stale (osvježava se na trip detail reload); Phase 2 može SSE |
 | Status filter | Phase 1 prikazuje samo PENDING; ostali statusi (DECLINED, EXPIRED, CANCELLED) nisu prikazani u UI-ju |
+
+## Popis mojih poziva
+
+`MyInvitesComponent` (`features/invites/my-invites.component.*`) je popis s gumbima Prihvati i Odbij, obradom grešaka i dijalogom za odbijanje. Čita `InviteService`, ali popis ne učitava sam; to radi onaj tko ga prikazuje. `InvitesPageComponent` mu daje samo naslov. Ulaz `compact` je gušći prikaz za uska mjesta.
+
+- **Greška:** ako popis ne stigne, piše poruka i „Pokušaj ponovo”, a ne prazno stanje.
+- **Ponovno učitavanje:** pozivi koji su već na ekranu ostaju vidljivi. Kostur se vidi samo kad popisa još nema.
+- **Nakon prihvaćanja** osvježe se putovanja (`TripService.refreshTrips()`, u pozadini i bez kostura) i aktivnosti. Stranica iza popisa tako odmah dobije novo putovanje.
+- Odgovor na poziv prekida učitavanje popisa koje je krenulo prije njega i pokreće novo. Inače bi stari popis vratio već riješen poziv.
+
+Dijalog za odbijanje zaključava skrol preko `BodyScrollLockService`, pa radi i iznad drugog prozora koji ga je već zaključao.
 
 ## Backend kontract
 
@@ -290,7 +301,7 @@ this.inviteService.acceptInvite(invite.id).subscribe({
 
 2. **Invitee happy path:**
    - Login kao pozvani user → badge "1" na bell-u
-   - Klik na bell → `/invites` lista s detaljima
+   - Klik na bell → prozor s listom i detaljima
    - Accept → toast s linkom "View trip" → klik vodi na trip; badge "0"
    - Self-pozovi se ponovo, decline → confirm → invite nestaje
 
@@ -306,8 +317,8 @@ this.inviteService.acceptInvite(invite.id).subscribe({
    - HR i EN locale — sve poruke se prevode
 
 5. **Network tab provjera:**
-   - `loadMyInvites` se zove jednom na dashboard layout init
-   - Accept/decline rade lokalni `tap()` update (nema dodatnog GET-a)
+   - `loadMyInvites` se zove na dashboard layout init, pri otvaranju prozora s obavijestima i pri otvaranju `/invites`
+   - Accept/decline rade lokalni `tap()` update; accept zatim osvježi `GET /trips` i `GET /activity-feed`
    - Svi pozivi imaju `Authorization: Bearer ...`
 
 ## Reuse postojećih obrazaca

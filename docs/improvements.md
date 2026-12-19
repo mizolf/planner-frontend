@@ -187,7 +187,7 @@ Comprehensive audit of frontend (Angular 18) and backend (Spring Boot) — April
 | Trip invitations workflow | Missing | Can add members but no accept/decline flow |
 | Activity assignments | Missing | Activities exist but can't assign to specific members |
 | Comments / discussions | Missing | No collaborative notes on trips/days |
-| Notifications | Missing | Bell icon in navbar is non-functional |
+| Notifications | Partial | Window with invites and recent activity, see `notifications.md`. No push, and seen activity is stored only in the browser |
 | Explore / templates | Missing | No backend support for trip templates |
 | Search / filtering | Missing | No search on trips list, no filter by status/date |
 | Profile settings page | Missing | "My Profile" link in navbar goes nowhere |

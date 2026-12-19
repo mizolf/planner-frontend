@@ -11,7 +11,6 @@ import { LocalizedDatePipe } from '../../shared/pipes/localized-date.pipe';
 import { coverTone } from '../../shared/utils/trip-cover';
 import { CreateTripDialogComponent } from '../trips/create-trip-dialog/create-trip-dialog.component';
 import { TripStatusChipComponent } from '../trips/trip-status-chip/trip-status-chip.component';
-import { ActivityFeedComponent } from '../activity-feed/activity-feed.component';
 import { ExploreSectionComponent } from '../explore/explore-section/explore-section.component';
 import { RecommendedTripsComponent } from '../explore/recommended-trips/recommended-trips.component';
 import { PlanDay } from './day-plan/day-plan';
@@ -38,7 +37,6 @@ interface DetailState {
     TripStatusChipComponent,
     NextTripComponent,
     DayPlanComponent,
-    ActivityFeedComponent,
     RecommendedTripsComponent,
     ExploreSectionComponent,
   ],

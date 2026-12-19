@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from "@angular/core";
 import { HttpClient, HttpErrorResponse } from "@angular/common/http";
-import { Observable, tap } from "rxjs";
+import { Observable, Subscription, tap } from "rxjs";
 import { environment } from "../../../environments/environment";
 import {
   CreateTripDayRequest,
@@ -44,11 +44,15 @@ export class TripService {
   private readonly _generating = signal(false);
   readonly generating = this._generating.asReadonly();
 
+  private listRequest?: Subscription;
+  private detailRequest?: Subscription;
+
   loadTrips(): void {
+    this.listRequest?.unsubscribe();
     this._loading.set(true);
     this._error.set(null);
 
-    this.http.get<TripResponse[]>(this.apiUrl).subscribe({
+    this.listRequest = this.http.get<TripResponse[]>(this.apiUrl).subscribe({
       next: (trips) => {
         this._trips.set(trips);
         this._loading.set(false);
@@ -58,6 +62,35 @@ export class TripService {
         this._error.set("HOME.ERROR_LOADING_TRIPS");
       },
     });
+  }
+
+  /**
+   * Updates the list in the background, without a skeleton. If it fails, the old list stays.
+   * A load that is already running is replaced: its answer could be older.
+   */
+  refreshTrips(): void {
+    if (this._loading()) {
+      this.loadTrips();
+      return;
+    }
+    this.listRequest?.unsubscribe();
+    this.listRequest = this.http.get<TripResponse[]>(this.apiUrl).subscribe({
+      next: (trips) => {
+        this._trips.set(trips);
+        this._error.set(null);
+      },
+      error: () => {},
+    });
+  }
+
+  /** Forgets all trips, so that the next user in this tab does not see them. */
+  clear(): void {
+    this.listRequest?.unsubscribe();
+    this._trips.set([]);
+    this._loading.set(false);
+    this._error.set(null);
+    this.detailRequest?.unsubscribe();
+    this.clearTripDetail();
   }
 
   createTrip(request: CreateTripRequest): Observable<TripResponse> {
@@ -206,11 +239,12 @@ export class TripService {
   }
 
   loadTripDetail(id: number): void {
+    this.detailRequest?.unsubscribe();
     this._detailLoading.set(true);
     this._detailError.set(null);
     this._tripDetail.set(null);
 
-    this.getTripDetail(id).subscribe({
+    this.detailRequest = this.getTripDetail(id).subscribe({
       next: (detail) => {
         this._tripDetail.set(detail);
         this._detailLoading.set(false);

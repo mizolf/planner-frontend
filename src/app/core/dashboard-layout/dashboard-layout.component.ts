@@ -7,6 +7,7 @@ import { NavbarComponent } from '../../shared/components/navbar/navbar.component
 import { ToastComponent } from '../../shared/components/toast/toast.component';
 import { FooterComponent } from '../../shared/components/footer/footer.component';
 import { UserService } from '../services/user.service';
+import { ActivityFeedService } from '../services/activity-feed.service';
 import { InviteService } from '../services/invite.service';
 
 @Component({
@@ -18,6 +19,7 @@ import { InviteService } from '../services/invite.service';
 export class DashboardLayoutComponent implements OnInit {
   userService = inject(UserService);
   inviteService = inject(InviteService);
+  private activityFeedService = inject(ActivityFeedService);
   private route = inject(ActivatedRoute);
 
   /** Set by a child route with `data: { fullScreen: true }` (the trip map). */
@@ -35,6 +37,8 @@ export class DashboardLayoutComponent implements OnInit {
     if (!this.userService.currentUser()) {
       this.userService.loadCurrentUser();
     }
+    // Both for the marks on the bell in the navbar
     this.inviteService.loadMyInvites();
+    this.activityFeedService.loadRecentActivities();
   }
 }

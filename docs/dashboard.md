@@ -13,7 +13,7 @@ The backend has no endpoint of its own for this page. It uses `GET /trips` and `
 | 1 | Greeting and "New trip" button | `HomePageComponent` |
 | 2 | Next trip, one frame: map and summary card | `NextTripComponent` (`next-trip/`) |
 |   | Same frame, below: day plan | `DayPlanComponent` (`day-plan/`) |
-| 3 | Other trips, next to the recent activity | `HomePageComponent`, `ActivityFeedComponent` |
+| 3 | Other trips | `HomePageComponent` |
 | 4 | Recommended trips | `RecommendedTripsComponent` |
 
 The frame around the next trip and its day plan is in `home-page.component.html`. It shows that the days belong to that trip, so the day plan has a smaller heading (`h3`) under the trip's name (`h2`). The frame has `overflow-hidden`, so do not put a dialog in it.
@@ -34,7 +34,9 @@ The frame around the next trip and its day plan is in `home-page.component.html`
 ## Which trips are shown
 
 - **Next trip:** first an `IN_PROGRESS` trip, then the `UPCOMING` trip that starts first (`sortedTrips`).
-- **Other trips:** the remaining active trips in the same order, then completed ones from the newest. At most 4; with more, there is a link to `/my-trips`. Without other trips the section is hidden and the activity feed takes the full width.
+- **Other trips:** the remaining active trips in the same order, then completed ones from the newest. At most 4; with more, there is a link to `/my-trips`. From `lg` up they are in two columns, a single one takes the whole row. Without other trips the section is hidden and the recommended trips follow the plan.
+
+The recent activity is not on this page. It is in the window behind the bell, see `notifications.md`. When an invite is accepted there, the new trip appears here without a skeleton (`TripService.refreshTrips()`).
 
 ## Loading the details
 

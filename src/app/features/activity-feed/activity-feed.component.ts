@@ -1,28 +1,10 @@
-import { Component, computed, inject, OnInit } from '@angular/core';
+import { NgClass } from '@angular/common';
+import { Component, computed, inject, input, OnInit } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ActivityFeedService } from '../../core/services/activity-feed.service';
-import { ActivityEventType, DashboardActivityItem, EntityType } from '../../core/models/activity.model';
+import { DashboardActivityItem, EntityType } from '../../core/models/activity.model';
 import { RelativeTimePipe } from '../../shared/pipes/relative-time.pipe';
-
-// Only events with an entry here are rendered. The 4 hidden invite events
-// (ACCEPTED/DECLINED/CANCELLED/EXPIRED) and any unknown future event type are
-// intentionally absent, so `visibleActivities` filters them out instead of
-// rendering a blank row.
-const EVENT_TRANSLATION_KEYS: Partial<Record<ActivityEventType, string>> = {
-  TRIP_CREATED: 'ACTIVITY_FEED.EVENTS.TRIP_CREATED',
-  TRIP_UPDATED: 'ACTIVITY_FEED.EVENTS.TRIP_UPDATED',
-  DAY_ADDED: 'ACTIVITY_FEED.EVENTS.DAY_ADDED',
-  DAY_UPDATED: 'ACTIVITY_FEED.EVENTS.DAY_UPDATED',
-  DAY_DELETED: 'ACTIVITY_FEED.EVENTS.DAY_DELETED',
-  ACTIVITY_ADDED: 'ACTIVITY_FEED.EVENTS.ACTIVITY_ADDED',
-  ACTIVITY_UPDATED: 'ACTIVITY_FEED.EVENTS.ACTIVITY_UPDATED',
-  ACTIVITY_DELETED: 'ACTIVITY_FEED.EVENTS.ACTIVITY_DELETED',
-  MEMBER_ADDED: 'ACTIVITY_FEED.EVENTS.MEMBER_ADDED',
-  MEMBER_ROLE_CHANGED: 'ACTIVITY_FEED.EVENTS.MEMBER_ROLE_CHANGED',
-  MEMBER_REMOVED: 'ACTIVITY_FEED.EVENTS.MEMBER_REMOVED',
-  MEMBER_LEFT: 'ACTIVITY_FEED.EVENTS.MEMBER_LEFT',
-  INVITE_SENT: 'ACTIVITY_FEED.EVENTS.INVITE_SENT',
-};
+import { EVENT_TRANSLATION_KEYS, isVisibleEvent } from '../../shared/utils/activity-events';
 
 // Synthetic key (not a backend event type): a MEMBER_ADDED event where the actor
 // added themselves reads better as "X joined" than "X added X".
@@ -47,11 +29,14 @@ const AVATAR_COLORS = [
 @Component({
   selector: 'app-activity-feed',
   standalone: true,
-  imports: [TranslateModule, RelativeTimePipe],
+  imports: [NgClass, TranslateModule, RelativeTimePipe],
   templateUrl: './activity-feed.component.html',
   styleUrl: './activity-feed.component.scss',
 })
 export class ActivityFeedComponent implements OnInit {
+  /** False when the place around the feed scrolls, so that there is only one scrollbar. */
+  readonly scrolls = input(true);
+
   private feedService = inject(ActivityFeedService);
   private translate = inject(TranslateService);
 
@@ -61,9 +46,7 @@ export class ActivityFeedComponent implements OnInit {
 
   // Drops events we don't render (hidden invite events, unknown future types),
   // so they never reach the template as blank rows.
-  readonly visibleActivities = computed(() =>
-    this.activities().filter((a) => EVENT_TRANSLATION_KEYS[a.eventType] != null),
-  );
+  readonly visibleActivities = computed(() => this.activities().filter(isVisibleEvent));
 
   ngOnInit(): void {
     this.feedService.loadRecentActivities();

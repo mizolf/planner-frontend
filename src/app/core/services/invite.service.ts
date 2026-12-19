@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from "@angular/core";
 import { HttpClient, HttpErrorResponse } from "@angular/common/http";
-import { Observable, of, retry, tap, throwError } from "rxjs";
+import { Observable, Subscription, of, retry, tap, throwError } from "rxjs";
 import { environment } from "../../../environments/environment";
 import {
   CreateInviteRequest,
@@ -23,13 +23,18 @@ export class InviteService {
   readonly myPendingInvites = this._myPendingInvites.asReadonly();
   readonly loading = this._loading.asReadonly();
   readonly error = this._error.asReadonly();
+  /** Invites whose acceptance is on its way; shared, because the list can be closed meanwhile. */
+  readonly accepting = new Set<number>();
   readonly pendingCount = computed(() => this._myPendingInvites().length);
 
+  private loadRequest?: Subscription;
+
   loadMyInvites(): void {
+    this.loadRequest?.unsubscribe();
     this._loading.set(true);
     this._error.set(null);
 
-    this.http.get<MyInviteResponse[]>(this.baseMyUrl).subscribe({
+    this.loadRequest = this.http.get<MyInviteResponse[]>(this.baseMyUrl).subscribe({
       next: (invites) => {
         this._myPendingInvites.set(invites);
         this._loading.set(false);
@@ -39,6 +44,14 @@ export class InviteService {
         this._error.set(this.mapToErrorKind(err));
       },
     });
+  }
+
+  /** Forgets the invites, so that the next user in this tab does not see them. */
+  clear(): void {
+    this.loadRequest?.unsubscribe();
+    this._myPendingInvites.set([]);
+    this._loading.set(false);
+    this._error.set(null);
   }
 
   acceptInvite(inviteId: number): Observable<void> {
@@ -124,5 +137,7 @@ export class InviteService {
     this._myPendingInvites.update((arr) =>
       arr.filter((i) => i.id !== inviteId),
     );
+    // A list requested before the answer would bring the invite back, so ask again
+    if (this._loading()) this.loadMyInvites();
   }
 }

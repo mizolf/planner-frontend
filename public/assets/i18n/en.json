@@ -81,7 +81,12 @@
     "LANGUAGE": "Language"
   },
   "NAVBAR": {
-    "NOTIFICATIONS_ARIA": "Notifications, {{count}} pending"
+    "NOTIFICATIONS_ARIA": "Notifications, pending invites: {{count}}",
+    "NOTIFICATIONS_ARIA_NEW": "Notifications, pending invites: {{count}}, new activity"
+  },
+  "NOTIFICATIONS": {
+    "TITLE": "Notifications",
+    "CLOSE": "Close notifications"
   },
   "HOME": {
     "LOADING": "Loading your data...",
@@ -693,7 +698,7 @@
     "DIALOG": {
       "CTA": "Invite member",
       "TITLE": "Invite a member",
-      "SUBTITLE": "Send an invite by email — they'll accept it from their dashboard.",
+      "SUBTITLE": "Send an invite by email — they'll accept it in their notifications.",
       "CLOSE": "Close",
       "EMAIL_LABEL": "Email",
       "EMAIL_PLACEHOLDER": "name@example.com",
@@ -726,6 +731,7 @@
       "TITLE": "Your invites",
       "SUBTITLE": "Trips you've been invited to.",
       "LOADING": "Loading invites...",
+      "ERROR": "Couldn't load your invites.",
       "DESTINATION_FALLBACK": "Destination not specified",
       "INVITER": "Invited by {{name}}",
       "EXPIRES_TODAY": "Expires today",
