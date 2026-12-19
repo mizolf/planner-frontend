@@ -17,6 +17,7 @@ import {
   TripDayResponse,
 } from "../../../core/models/trip.model";
 import { formatTime } from "../../../shared/utils/format-time";
+import { addBaseLayer } from "./trip-map-base-layer";
 import { tripPinColor } from "./trip-pin-color";
 
 /** Muted route line so it reads as a connector, not a competing colour. */
@@ -47,6 +48,8 @@ export class TripMapComponent implements OnDestroy {
   private map?: L.Map;
   private readonly markers = new Map<number, L.Marker>();
   private routeLine?: L.Polyline;
+  /** Stops the base layer from touching the map after the component is gone. */
+  private readonly destroyed = new AbortController();
 
   /** Activities of the day that can actually be placed on the map. */
   private readonly located = computed(() =>
@@ -66,12 +69,11 @@ export class TripMapComponent implements OnDestroy {
     afterNextRender(() => {
       this.map = L.map(this.mapEl().nativeElement, {
         attributionControl: true,
-      });
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
-        attribution: "© OpenStreetMap contributors",
-      }).addTo(this.map);
+      });
+      // Sets the first view, which the base layer needs before it can be added.
       this.renderDay();
+      void addBaseLayer(this.map, this.destroyed.signal);
       // Container has a deterministic height (h-72/h-96), so one pass is enough.
       setTimeout(() => this.map?.invalidateSize());
     });
@@ -101,6 +103,7 @@ export class TripMapComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.destroyed.abort();
     this.map?.remove();
     this.map = undefined;
   }

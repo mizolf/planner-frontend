@@ -25,7 +25,8 @@
             ],
             "tsConfig": "tsconfig.app.json",
             "allowedCommonJsDependencies": [
-              "leaflet"
+              "leaflet",
+              "maplibre-gl"
             ],
             "inlineStyleLanguage": "scss",
             "assets": [

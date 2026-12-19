@@ -34,4 +34,17 @@
       0 0 28px rgba(255, 149, 90, 0.2),
       0 12px 40px rgba(32, 48, 68, 0.06);
   }
+
+  // Fallback OpenStreetMap tiles, greyed out so pins and the route stay in front.
+  .map-tiles-muted {
+    filter: grayscale(0.85) brightness(1.08) contrast(0.82);
+  }
+}
+
+// Trip map background layer. The plugin adds this class at runtime, so it stays outside
+// @layer, where Tailwind would purge it. Replaces MapLibre's own stylesheet, which is
+// mostly controls we do not use.
+.leaflet-gl-layer {
+  position: absolute;
+  overflow: hidden;
 }
