@@ -7,7 +7,7 @@
 > potreban**. Servis ima `loadFeaturedTemplates()` po uzoru na `loadStyles()`. Nova
 > komponenta `features/explore/template-card/` (slika lijevo / sadržaj desno) na klik otvara
 > `template-preview-dialog` direktno (`open(styleSlug, slug)`); apply flow je nepromijenjen.
-> Kartice stilova ostaju samo na home rail-u (`explore-section`).
+> Kartice stilova su samo na početnoj (`explore-section`), i to samo za korisnika bez putovanja.
 > **Iduća faza:** toggle čipovi za **filtriranje po stilu** (Nightlife, Two-day wonder…),
 > trivijalno jer svaki template nosi `styleSlug`/`styleName`.
 > Time su odjeljci 2 (fan-out ograničenje) i 5 (Faza 1b fan-out) zastarjeli.

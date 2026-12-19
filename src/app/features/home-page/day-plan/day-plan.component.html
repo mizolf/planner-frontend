@@ -1,0 +1,101 @@
+<div>
+  <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-3">
+    <h3 class="text-lg font-bold font-headline tracking-tight text-on-surface">
+      {{ 'HOME.DAY_PLAN.TITLE' | translate }}
+    </h3>
+    @if (plan(); as p) {
+      @if (selectedDate() !== null) {
+        <button
+          type="button"
+          (click)="showWholeTrip()"
+          class="text-sm font-label font-semibold text-primary hover:text-primary-dim transition-colors">
+          {{ 'HOME.DAY_PLAN.WHOLE_TRIP' | translate }}
+        </button>
+      } @else {
+        <p class="text-sm font-label text-on-surface-variant tabular-nums">
+          {{ 'HOME.DAY_PLAN.PLANNED_DAYS' | translate:{ planned: p.plannedCount, total: p.totalCount } }}
+        </p>
+      }
+    }
+  </div>
+
+  @if (plan(); as p) {
+    <!-- The strip scrolls on its own, up to the edges of the frame around it (the negative
+         margins match the padding that the home page sets).
+         From lg up exactly five days fit: 3rem is the four gaps between them.
+         `relative` makes it clip the sr-only dates too; they are position: absolute. -->
+    <ul class="relative flex gap-3 overflow-x-auto scrollbar-x -mx-5 px-5 lg:-mx-6 lg:px-6 scroll-px-5 lg:scroll-px-6 pt-1 pb-3">
+      @for (day of p.days; track day.date) {
+        <li class="grow shrink-0 basis-44 lg:basis-[calc((100%-3rem)/5)] min-w-0 max-w-72">
+          <button
+            type="button"
+            (click)="toggle(day)"
+            [attr.aria-pressed]="day.date === selectedDate()"
+            class="flex flex-col w-full h-full min-h-40 p-4 text-left rounded-card transition-colors aria-pressed:ring-2 aria-pressed:ring-inset aria-pressed:ring-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            [ngClass]="day.activities.length > 0
+              ? 'bg-surface-container-low hover:bg-surface-container'
+              : 'border border-dashed border-outline-variant hover:bg-surface-container-low'">
+            <span class="flex items-center justify-between gap-2 min-h-6">
+              <span class="sr-only">{{ day.date | localizedDate:'fullDate' }}</span>
+              <span aria-hidden="true" class="font-label text-sm text-on-surface-variant">
+                {{ day.date | localizedDate:'weekdayShort' }}
+                <span class="font-semibold text-on-surface tabular-nums">{{ day.date | localizedDate:'dayOfMonth' }}</span>
+              </span>
+              @if (day.isToday) {
+                <span class="px-2 py-0.5 rounded-full bg-primary text-on-primary text-xs font-label font-semibold">
+                  {{ 'HOME.DAY_PLAN.TODAY' | translate }}
+                </span>
+              }
+            </span>
+
+            @if (day.title) {
+              <span class="mt-2 font-headline font-bold text-on-surface leading-snug line-clamp-2 break-words">{{ day.title }}</span>
+            }
+
+            @if (day.activities.length > 0) {
+              <span class="mt-2 space-y-1 text-sm font-body text-on-surface-variant">
+                @for (name of day.activities; track $index) {
+                  <span class="block truncate">{{ name }}</span>
+                }
+                @if (day.moreCount > 0) {
+                  <span class="block font-label font-semibold text-primary">+{{ day.moreCount }}</span>
+                }
+              </span>
+            } @else {
+              <span class="mt-2 text-sm font-body text-on-surface-variant">
+                {{ 'HOME.DAY_PLAN.NOTHING_PLANNED' | translate }}
+              </span>
+            }
+          </button>
+        </li>
+      }
+
+      @if (p.hasMore) {
+        <li class="grow shrink-0 basis-44 lg:basis-[calc((100%-3rem)/5)] min-w-0 max-w-72">
+          <a
+            [routerLink]="['/trips', trip().id]"
+            class="flex items-center justify-center gap-1.5 h-full min-h-40 p-4 rounded-card bg-surface-container-low text-sm font-label font-semibold text-primary hover:bg-surface-container transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            {{ 'HOME.DAY_PLAN.WHOLE_PLAN' | translate }}
+            <span aria-hidden="true" class="material-symbols-outlined text-[18px]">arrow_forward</span>
+          </a>
+        </li>
+      }
+    </ul>
+  } @else if (failed()) {
+    <div role="alert" class="flex flex-col items-center justify-center gap-4 min-h-40 text-center">
+      <p class="text-sm font-body text-on-surface-variant">{{ 'HOME.DAY_PLAN.ERROR' | translate }}</p>
+      <button
+        type="button"
+        (click)="retry.emit()"
+        class="px-5 py-2 bg-primary text-on-primary rounded-lg font-label text-sm font-semibold hover:bg-primary-dim transition-colors">
+        {{ 'HOME.RETRY' | translate }}
+      </button>
+    </div>
+  } @else {
+    <div data-skeleton class="flex gap-3 overflow-hidden pt-1 pb-3 animate-pulse">
+      @for (_ of [1, 2, 3, 4, 5]; track $index) {
+        <div class="grow shrink-0 basis-44 lg:basis-[calc((100%-3rem)/5)] max-w-72 h-40 rounded-card bg-surface-container-low"></div>
+      }
+    </div>
+  }
+</div>

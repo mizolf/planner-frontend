@@ -91,18 +91,28 @@
     "GREETING_MORNING": "Good morning, {{name}}!",
     "GREETING_AFTERNOON": "Good afternoon, {{name}}!",
     "GREETING_EVENING": "Good evening, {{name}}!",
-    "SUBTITLE": "Here's what's happening with your travels.",
-    "STATS": {
-      "TOTAL": "Total Trips",
-      "UPCOMING": "Upcoming",
-      "IN_PROGRESS": "In Progress"
+    "OPEN_PLAN": "Open plan",
+    "OPEN_DAY": "Open day",
+    "OTHER_TRIPS": "Other trips",
+    "DAY_PLAN": {
+      "TITLE": "Day by day",
+      "PLANNED_DAYS": "Planned days: {{planned}} / {{total}}",
+      "TODAY": "Today",
+      "NOTHING_PLANNED": "Nothing planned yet",
+      "WHOLE_PLAN": "Whole plan",
+      "WHOLE_TRIP": "Whole trip",
+      "ERROR": "Couldn't load the plan."
     },
-    "UPCOMING_TRIPS": "Upcoming Trips",
+    "ALL_COMPLETED": {
+      "TITLE": "Where to next?",
+      "DESCRIPTION": "All your trips are completed. Time for a new one."
+    },
     "VIEW_ALL": "View All",
     "SHOW_LESS": "Show Less",
     "CREATE_NEW_TRIP": "Create New Trip",
     "NO_IMAGE": "No image",
     "DAYS_TO_GO": "{{count}} days to go",
+    "DAYS_TO_GO_ONE": "{{count}} day to go",
     "STATUS": {
       "UPCOMING": "Upcoming",
       "IN_PROGRESS": "In Progress",

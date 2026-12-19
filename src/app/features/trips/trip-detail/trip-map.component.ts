@@ -21,6 +21,8 @@ import { formatTime } from "../../../shared/utils/format-time";
 import { addBaseLayer } from "./trip-map-base-layer";
 import {
   MapInsets,
+  WORLD_CENTER,
+  WORLD_ZOOM,
   frameDay,
   frameDestination,
   pinPadding,
@@ -30,9 +32,6 @@ import { locatedActivities } from "./trip-pins";
 
 /** Muted route line so it reads as a connector, not a competing colour. */
 const ROUTE_COLOR = "#68788f";
-/** Fallback world view when a day has no located activities and no trip centre. */
-const DEFAULT_CENTER: L.LatLngTuple = [20, 0];
-const DEFAULT_ZOOM = 2;
 
 @Component({
   selector: "app-trip-map",
@@ -164,7 +163,7 @@ export class TripMapComponent implements OnDestroy {
     if (pins.length > 0) frameDay(map, pins, this.insets());
     else if (lat != null && lng != null) {
       frameDestination(map, [lat, lng], this.insets());
-    } else map.setView(DEFAULT_CENTER, DEFAULT_ZOOM);
+    } else map.setView(WORLD_CENTER, WORLD_ZOOM);
   }
 
   /** Makes the chosen pin visible; moves the map only if it is not visible already. */

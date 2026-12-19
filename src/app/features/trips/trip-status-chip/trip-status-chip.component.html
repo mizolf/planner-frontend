@@ -1,0 +1,12 @@
+@if (getDaysToGo(); as days) {
+  <span class="inline-flex text-xs font-label px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-bold tracking-normal">
+    {{ getDaysToGoKey(days) | translate:{ count: days } }}
+  </span>
+} @else {
+  <!-- The status colour is see-through, so the white layer keeps it readable over an image -->
+  <span class="inline-flex rounded-full bg-surface-container-lowest">
+    <span class="inline-flex text-xs font-label px-2.5 py-1 rounded-full font-semibold tracking-normal" [ngClass]="getStatusColor()">
+      {{ 'HOME.STATUS.' + trip().status | translate }}
+    </span>
+  </span>
+}

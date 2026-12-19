@@ -1,6 +1,7 @@
 // Ethereal Navigator — reusable surface treatments.
-// Kept as @layer components (not Tailwind utilities) so utilities still win on
-// specificity, and so the tonal `.ph-image-*` names survive Tailwind's content purge.
+// Kept as @layer components so that utilities still win over them. Tailwind removes
+// classes of this layer whose full name appears nowhere in the source. `.ph-image-*`
+// names are built in code, so they are in the safelist in tailwind.config.js.
 @layer components {
   // Tonal gradient cover placeholders — used for trip / template covers in place of
   // a real image. Soft tonal wash, never a flat grey box.
@@ -82,6 +83,26 @@
   .thin-scrollbar {
     scrollbar-width: thin;
     scrollbar-color: rgba(32, 48, 68, 0.25) transparent;
+  }
+
+  // Horizontal scrollbar that stays visible. macOS hides the native one until you
+  // scroll, but not one styled this way. (iOS always uses its own.)
+  .scrollbar-x::-webkit-scrollbar {
+    height: 6px;
+  }
+  .scrollbar-x::-webkit-scrollbar-track {
+    margin-inline: 1.5rem; // clear of the frame's rounded corners
+  }
+  .scrollbar-x::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background: rgba(32, 48, 68, 0.25);
+  }
+  // Firefox. Chrome would drop the rules above if it saw these.
+  @supports not selector(::-webkit-scrollbar) {
+    .scrollbar-x {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(32, 48, 68, 0.25) transparent;
+    }
   }
 
   // Fallback OpenStreetMap tiles, greyed out so pins and the route stay in front.

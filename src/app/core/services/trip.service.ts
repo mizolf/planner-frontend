@@ -200,12 +200,17 @@ export class TripService {
       );
   }
 
+  /** Plain GET for other pages; does not touch the trip detail signals. */
+  getTripDetail(id: number): Observable<TripDetailResponse> {
+    return this.http.get<TripDetailResponse>(`${this.apiUrl}/${id}`);
+  }
+
   loadTripDetail(id: number): void {
     this._detailLoading.set(true);
     this._detailError.set(null);
     this._tripDetail.set(null);
 
-    this.http.get<TripDetailResponse>(`${this.apiUrl}/${id}`).subscribe({
+    this.getTripDetail(id).subscribe({
       next: (detail) => {
         this._tripDetail.set(detail);
         this._detailLoading.set(false);

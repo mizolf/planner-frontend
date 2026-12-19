@@ -1,135 +1,93 @@
-# Dashboard Home Page
+# Home Page
 
 ## Overview
 
-The dashboard (`/home`) is the landing page after login. It provides an overview of the user's travel plans with quick stats, upcoming trip countdown, recent trip cards, and a CTA to create new trips.
+The home page (`/home`) is the first page after login. It is built around the **next trip**: where it is, when it starts, and what is still not planned. It uses the same look as the trip screen (a map with a glass card over it).
 
-## Data Flow
+The backend has no endpoint of its own for this page. It uses `GET /trips` and `GET /trips/{id}`.
+
+## Layout
+
+| Order | Part | Component |
+|-------|------|-----------|
+| 1 | Greeting and "New trip" button | `HomePageComponent` |
+| 2 | Next trip, one frame: map and summary card | `NextTripComponent` (`next-trip/`) |
+|   | Same frame, below: day plan | `DayPlanComponent` (`day-plan/`) |
+| 3 | Other trips, next to the recent activity | `HomePageComponent`, `ActivityFeedComponent` |
+| 4 | Recommended trips | `RecommendedTripsComponent` |
+
+The frame around the next trip and its day plan is in `home-page.component.html`. It shows that the days belong to that trip, so the day plan has a smaller heading (`h3`) under the trip's name (`h2`). The frame has `overflow-hidden`, so do not put a dialog in it.
+
+`HomePageComponent` also holds the create-trip dialog. No wrapper around a dialog may have `transform`, `filter`, `backdrop-filter` or `z-index`, because dialogs are `position: fixed` and would get trapped in it.
+
+## States
+
+| State | What is shown |
+|-------|---------------|
+| Trips are loading | Skeleton in the shape of the next trip and its days |
+| `GET /trips` fails | Message and "Try again", without the "New trip" button. No details are requested. |
+| No trips | Invitation to create the first trip, recommended trips and explore templates. The explore templates are shown only here. |
+| All trips completed | "Where to next?" card instead of the next trip and the day plan. The rest stays. |
+| Trip details are loading | The card and the destination on the map at once, skeleton day cards |
+| `GET /trips/{id}` fails | The card and the destination stay. The day plan shows an error and "Try again". |
+
+## Which trips are shown
+
+- **Next trip:** first an `IN_PROGRESS` trip, then the `UPCOMING` trip that starts first (`sortedTrips`).
+- **Other trips:** the remaining active trips in the same order, then completed ones from the newest. At most 4; with more, there is a link to `/my-trips`. Without other trips the section is hidden and the activity feed takes the full width.
+
+## Loading the details
 
 ```
-Backend: GET /trips
+trips, loading (TripService)
     ↓
-TripService.loadTrips()
+detailTripId      id of the next trip; null while the list loads
+    ↓ switchMap   a new id cancels the old request
+getTripDetail(id) does not touch the signals of the trip screen
     ↓
-Private signals: _trips, _loading, _error
-    ↓
-Public readonly signals: trips, loading, error
-    ↓
-HomePageComponent computed signals:
-    ├── totalTrips      (trips.length)
-    ├── upcomingCount   (filter by UPCOMING status)
-    ├── inProgressCount (filter by IN_PROGRESS status)
-    ├── nextTrip        (soonest UPCOMING trip with future startDate)
-    ├── daysUntilNextTrip (diff between today and nextTrip.startDate)
-    ├── recentTrips     (top 4 sorted by updatedAt desc)
-    └── hasTrips        (boolean for empty state)
-    ↓
-Template sections (conditional rendering via @if)
+detailState       { tripId, detail, failed }
+    ↓ only if tripId is the trip on screen
+nextTripDetail, nextTripDetailFailed
 ```
 
-User data is fetched separately by `DashboardLayoutComponent` via `UserService.loadCurrentUser()` — the layout blocks rendering until user data is ready. Trip data is fetched by the home page component itself in `ngOnInit`.
+- An error is caught inside `switchMap`. Otherwise it would end the stream, and neither "Try again" nor the next trip would load.
+- The check of `tripId` matters: the next trip can change (a new, sooner trip) before the new request starts. Without it the page would briefly show the plan of the wrong trip.
 
-## Component Structure
+## Next trip
 
-```
-DashboardLayoutComponent (fetches user, renders navbar + router-outlet)
-├── NavbarComponent (reads UserService.currentUser for avatar)
-└── HomePageComponent (fetches trips, renders dashboard)
-        ├── Loading state (skeleton placeholder)
-        ├── Error state (message + retry button)
-        ├── Empty state (icon + text + CTA for zero trips)
-        └── Dashboard (greeting, stats, countdown, trip cards, CTA)
-```
+- **From `lg` up** the card is in the normal flow and the map lies behind it, so the card decides the height. The glass is a separate layer behind the content. `CARD_SPACE` in `next-trip.component.ts` must match the card's width and margin in the template.
+- **Below `lg`** the map is a strip and the card is under it.
+- The map (`TripOverviewMapComponent`, see `trip-map.md`) is in a `@defer` block, so Leaflet and MapLibre are not in the code of the home page.
+- The budget needs the trip details. A trip with a budget keeps space for it, so the card does not jump.
+- **Below `lg`** the image is only a thumbnail and the status chip is on the map. This keeps the map and the days close enough to see both.
+- The button says "Open plan", not "Continue planning", because a `VIEWER` cannot edit.
 
-No sub-components — the entire dashboard is a single template. Extract trip cards into a shared component when they're reused on the My Trips page.
+## Day plan
 
-## Template Sections
+`buildDayPlan()` in `day-plan/day-plan.ts` is a pure function:
 
-### 1. Greeting
-- Time-of-day greeting: "Good morning/afternoon/evening, {firstName}!"
-- Computed once on component init (not reactive to clock changes)
+- One card for **every date** of the trip, also when nobody has added that day. A day without activities has a dashed border.
+- Several day records on the same date become one card. Records outside the trip dates are ignored.
+- A trip in progress starts from today, marked "Today".
+- From `lg` up five days fit; with more, a scrollbar appears and stays visible (`.scrollbar-x`). On smaller screens fewer fit, because the cards keep a readable width.
+- At most 14 cards, then a link to the whole plan.
+- "Planned days" counts days with at least one activity over the whole trip, not only the visible ones.
+- All dates are local. Do not use `new Date('yyyy-MM-dd')` or `toISOString()` here; both work in UTC and move the day.
 
-### 2. Quick Stats Row (3 cards)
-| Card | Color Token | Icon | Value |
-|------|-------------|------|-------|
-| Total Trips | `primary` | `luggage` | `totalTrips()` |
-| Upcoming | `secondary` | `schedule` | `upcomingCount()` |
-| In Progress | `tertiary` | `flight_takeoff` | `inProgressCount()` |
+### Choosing a day
 
-### 3. Next Trip Countdown (conditional)
-Shown only when `nextTrip()` exists. Displays trip name, destination, date, and a large "X days to go" number.
+A click on a day keeps the user on the home page and zooms the map in on that day. A second click, or "Whole trip", goes back.
 
-### 4. Recent Trips Grid (up to 4 cards)
-Each card shows:
-- Status badge (tonal: `bg-{color}/10 text-{color}`)
-- Trip name
-- Destination
-- Date range
-- Budget (if set, formatted as EUR)
-- Clickable → navigates to `/trips/:id`
+- `HomePageComponent.selectedDay` holds the choice together with the trip id, so it is forgotten when the next trip changes.
+- The button on the card becomes "Open day" and links to `/trips/:id?day=<id>`. A day without a day record keeps "Open plan".
+- A day with nothing on the map keeps the whole trip in view, with a short note on the map.
+- Below `lg` the map may be off the screen at that moment, so `NextTripComponent.revealMap()` scrolls it back.
 
-### 5. Plan a New Trip CTA
-Primary-colored button linking to `/trips/new` (currently redirects to `/home`).
+## Translation keys
 
-## Trip Status Styling
+Under `HOME`: `GREETING_*`, `CREATE_NEW_TRIP`, `OPEN_PLAN`, `OPEN_DAY`, `OTHER_TRIPS`, `VIEW_ALL`, `DAY_PLAN.*`, `ALL_COMPLETED.*`, `EMPTY.*`, `STATUS.*`, `DAYS_TO_GO`, `DAYS_TO_GO_ONE`, `ERROR_LOADING_TRIPS`, `RETRY`.
 
-| Status | Color | Icon |
-|--------|-------|------|
-| PLANNING | `primary` | `edit_note` |
-| UPCOMING | `secondary` | `schedule` |
-| IN_PROGRESS | `tertiary` | `flight_takeoff` |
-| COMPLETED | `on-surface-variant` | `check_circle` |
+## Tests
 
-## Models
-
-### TripResponse
-```typescript
-interface TripResponse {
-  id: number;
-  name: string;
-  description: string;
-  destination: string;
-  startDate: string;    // ISO "YYYY-MM-DD"
-  endDate: string;
-  status: TripStatus;   // 'PLANNING' | 'UPCOMING' | 'IN_PROGRESS' | 'COMPLETED'
-  budget: number;
-  interests: Interest[];
-  createdAt: string;    // ISO instant
-  updatedAt: string;
-}
-```
-
-## Translation Keys
-
-All under the `HOME` namespace:
-
-| Key | Purpose | Example (EN) |
-|-----|---------|--------------|
-| `GREETING_MORNING` | Morning greeting | "Good morning, {{name}}!" |
-| `GREETING_AFTERNOON` | Afternoon greeting | "Good afternoon, {{name}}!" |
-| `GREETING_EVENING` | Evening greeting | "Good evening, {{name}}!" |
-| `SUBTITLE` | Dashboard subtitle | "Here's what's happening with your travels." |
-| `STATS.TOTAL` | Stats card label | "Total Trips" |
-| `STATS.UPCOMING` | Stats card label | "Upcoming" |
-| `STATS.IN_PROGRESS` | Stats card label | "In Progress" |
-| `NEXT_TRIP` | Countdown label | "Your next adventure" |
-| `DAYS_UNTIL` | Countdown suffix | "days to go" |
-| `RECENT_TRIPS` | Section title | "Recent Trips" |
-| `PLAN_NEW_TRIP` | CTA button | "Plan a new trip" |
-| `STATUS.*` | Status badge text | "Planning", "Upcoming", etc. |
-| `EMPTY.TITLE` | Empty state title | "No trips yet" |
-| `EMPTY.DESCRIPTION` | Empty state text | "Start planning your first adventure..." |
-| `EMPTY.CTA` | Empty state button | "Plan your first trip" |
-| `ERROR_LOADING_TRIPS` | Error message | "Failed to load your trips." |
-| `RETRY` | Retry button | "Try again" |
-
-## Routes
-
-```
-/           → redirects to /home
-/home       → DashboardLayout > HomePageComponent
-/trips/new  → redirects to /home (placeholder)
-/trips/:id  → redirects to /home (placeholder)
-```
-
-All routes under the dashboard layout are protected by `authGuard`.
+- `day-plan/day-plan.spec.ts`: dates, merging, trip in progress, 14-day limit, planned days.
+- `home-page.component.spec.ts`: the states above, order of trips, choosing a day, retry, change of the next trip. The `@defer` block is in manual mode, so no map loads.

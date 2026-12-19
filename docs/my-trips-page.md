@@ -31,7 +31,7 @@ Cilj: napraviti pravu stranicu za pregled svih tripova po fazi, čime se rješav
 ```
 DashboardLayoutComponent (dohvaća user, renderira navbar + router-outlet)
 ├── NavbarComponent              (My Trips link → /my-trips)
-├── HomePageComponent (/home)    (stanjen: stats + preview 3 + "Prikaži sve" link)
+├── HomePageComponent (/home)    (sljedeće putovanje + do 4 ostala, vidi dashboard.md)
 └── MyTripsPageComponent (/my-trips)   ← NOVA
         ├── Header (naslov + Create gumb)
         ├── Tab traka (Sve / Nadolazeći / U tijeku / Završeni, s brojačima)
@@ -122,6 +122,8 @@ export class MyTripsPageComponent implements OnInit {
 
 ## 6. Izmjena home stranice
 
+> Zastarjelo: početna je u međuvremenu nanovo napravljena. Trenutno stanje je u `dashboard.md`.
+
 **Datoteke:** `src/app/home-page/home-page.component.ts` + `.html`
 
 - **Ukloniti** paginaciju: `showAllTrips` signal, `toggleShowAll()`, `hasMoreTrips`, `displayedTrips`.
@@ -174,7 +176,7 @@ Novi `MY_TRIPS` namespace (umetnut nakon `HOME` bloka):
 | `MY_TRIPS.EMPTY_IN_PROGRESS` | No trips in progress. | Nema putovanja u tijeku. |
 | `MY_TRIPS.EMPTY_COMPLETED` | No completed trips yet. | Još nema završenih putovanja. |
 
-**Reuse postojećih** (ne dupliciramo): `HOME.STATUS.*`, `HOME.DAYS_TO_GO`, `HOME.NO_IMAGE` (koristi `TripCardComponent`), `HOME.CREATE_NEW_TRIP`, `HOME.RETRY`, `HOME.VIEW_ALL`, `HOME.EMPTY.*`, `HOME.ERROR_LOADING_TRIPS`.
+**Reuse postojećih** (ne dupliciramo): `HOME.STATUS.*`, `HOME.DAYS_TO_GO`, `HOME.DAYS_TO_GO_ONE`, `HOME.NO_IMAGE` (koristi `TripCardComponent`), `HOME.CREATE_NEW_TRIP`, `HOME.RETRY`, `HOME.VIEW_ALL`, `HOME.EMPTY.*`, `HOME.ERROR_LOADING_TRIPS`.
 
 ## 10. Reuse vs novo
 

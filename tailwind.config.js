@@ -3,6 +3,8 @@ module.exports = {
   content: [
     "./src/**/*.{html,ts}",
   ],
+  // Built in code as 'ph-image-' + tone, so Tailwind cannot find the names by itself.
+  safelist: ["ph-image-sky", "ph-image-earth", "ph-image-sunset"],
   darkMode: "class",
   theme: {
     extend: {

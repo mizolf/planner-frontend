@@ -21,6 +21,12 @@ The current branch ships Phase 1. Phase 2 is documented below in detail so the r
 
 The detail page is a child of `DashboardLayoutComponent` so it inherits the auth guard and navbar but renders its own full-bleed content (no sidebar). Invalid id (`/trips/abc`) does not crash — the component skips the HTTP call and the user sees a static blank state until they navigate away. Backend 4xx maps to in-page error blocks (see Error Handling).
 
+### Opening a chosen day
+
+`/trips/:id?day=<dayId>` opens the trip on that day. `dayId` is `TripDayResponse.id`, not the day number. If the value is missing, invalid or not a day of this trip, the first day opens.
+
+The parameter is read only when the trip loads. Choosing another day on the page does not change the URL, and a link to another trip does not carry the day over.
+
 ## Authorization Model
 
 The backend already enforces role-based access. The frontend reflects this by only showing UI affordances the user can act on. The current user's role for the trip is derived from the `members` list in `TripDetailResponse` — match `userId` against `UserService.currentUser()`.
@@ -73,6 +79,18 @@ The map fills everything below the navbar on every screen size, and the plan flo
 - With `prefers-reduced-motion` it changes position without animation.
 - The effect in the directive must not track the current position. If it does, it cancels every animation as soon as it starts.
 
+## Budget
+
+`TripBudgetComponent` (`features/trips/trip-budget/`) adds up the activity costs of a `TripDetailResponse`. It stands outside `trip-detail/` so that other pages can use it too.
+
+| Trip | Shown |
+|------|-------|
+| Has a budget | Progress bar, spent / budget, percentage. Red with a warning when over budget. |
+| No budget, some costs | Only the spent amount |
+| No budget, no costs | Nothing |
+
+No currency sign, because the app does not store a currency. The component has no margins and its host is inline, so the parent sets `class="block"` and the spacing.
+
 ## Activity list
 
 `TripDayCardComponent` shows the selected day as a list. One activity can be open at a time.
@@ -93,7 +111,8 @@ TripDetailPageComponent (route)
 └── Loaded
     ├── TripMapComponent (fills the stage)
     ├── Plan: panel on the left (lg and up) or BottomSheetDirective (below lg)
-    │   ├── TripDetailHeaderComponent (back, actions, cover, name, dates, budget)
+    │   ├── TripDetailHeaderComponent (back, actions, cover, name, dates)
+    │   │   └── TripBudgetComponent (spent / budget)
     │   ├── TripDayPickerComponent (day strip)
     │   ├── TripDayCardComponent (selected day, list of activities)
     │   └── Interests; below lg also the overview card with the cover
@@ -169,6 +188,7 @@ Mirrors the existing `_trips / _loading / _error` triplet:
 | `detailError` | `TripDetailErrorKind \| null` | Error kind from last load. |
 
 Methods:
+- `getTripDetail(id)` — the same GET as an `Observable`, without touching the signals. For pages that show a trip outside this screen.
 - `loadTripDetail(id)` — GET `/trips/{id}`, populates signals, maps HTTP status → `TripDetailErrorKind` (401/403/404/other).
 - `clearTripDetail()` — resets all three signals; called from page `ngOnDestroy`.
 

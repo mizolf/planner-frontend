@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TranslateModule } from '@ngx-translate/core';
@@ -6,6 +6,7 @@ import { finalize } from 'rxjs';
 import { TripService } from '../../../core/services/trip.service';
 import { ToastService } from '../../../shared/services/toast.service';
 import { validateImageFile } from '../../../shared/utils/image-file';
+import { coverTone } from '../../../shared/utils/trip-cover';
 
 @Component({
   selector: 'app-trip-cover',
@@ -26,17 +27,8 @@ export class TripCoverComponent {
   readonly deleting = signal(false);
   readonly confirmingDelete = signal(false);
 
-  /**
-   * Presentational only: same id-hash as trip-card's tone(), so the hero and
-   * the trip's card share the gradient colour.
-   */
-  tone(): 'sky' | 'earth' | 'sunset' {
-    const tones = ['sky', 'earth', 'sunset'] as const;
-    const key = String(this.tripId());
-    let sum = 0;
-    for (let i = 0; i < key.length; i++) sum += key.charCodeAt(i);
-    return tones[sum % tones.length];
-  }
+  /** Same tone as on the trip's card. */
+  readonly tone = computed(() => coverTone(this.tripId()));
 
   coverLabel(): string {
     const letters = this.tripName().replace(/[^a-zA-ZÀ-ſ]/g, '');

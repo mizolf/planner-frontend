@@ -1,16 +1,17 @@
-import { Component, computed, input, output, signal } from '@angular/core';
-import { DecimalPipe, NgClass } from '@angular/common';
+import { Component, input, output, signal } from '@angular/core';
+import { NgClass } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { TripDetailResponse } from '../../../core/models/trip.model';
 import { getTripStatusColor } from '../../../shared/utils/trip-status-color';
+import { TripBudgetComponent } from '../trip-budget/trip-budget.component';
 import { TripCoverComponent } from './trip-cover.component';
 import { LocalizedDatePipe } from '../../../shared/pipes/localized-date.pipe';
 
 @Component({
   selector: 'app-trip-detail-header',
   standalone: true,
-  imports: [LocalizedDatePipe, DecimalPipe, NgClass, RouterLink, TranslateModule, TripCoverComponent],
+  imports: [LocalizedDatePipe, NgClass, RouterLink, TranslateModule, TripBudgetComponent, TripCoverComponent],
   templateUrl: './trip-detail-header.component.html',
 })
 export class TripDetailHeaderComponent {
@@ -26,30 +27,6 @@ export class TripDetailHeaderComponent {
   readonly toggleVisibility = output<void>();
 
   readonly menuOpen = signal(false);
-
-  readonly totalSpent = computed(() =>
-    this.trip().days.reduce(
-      (sum, d) => sum + d.activities.reduce((s, a) => s + (a.cost ?? 0), 0),
-      0,
-    ),
-  );
-  readonly hasSpent = computed(() => this.totalSpent() > 0);
-  readonly hasBudget = computed(() => {
-    const b = this.trip().budget;
-    return b != null && b > 0;
-  });
-  readonly overBudget = computed(() => {
-    const b = this.trip().budget;
-    return b != null && this.totalSpent() > b;
-  });
-  /** Spent as a % of budget (can exceed 100 when over budget). */
-  readonly spentPercent = computed(() => {
-    const b = this.trip().budget;
-    if (b == null || b <= 0) return 0;
-    return Math.round((this.totalSpent() / b) * 100);
-  });
-  /** Bar fill width, capped at 100% even when over budget. */
-  readonly barWidth = computed(() => Math.min(100, this.spentPercent()));
 
   getStatusColor = (): string => getTripStatusColor(this.trip().status);
 

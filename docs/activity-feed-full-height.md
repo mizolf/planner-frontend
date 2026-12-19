@@ -1,5 +1,7 @@
 # Activity feed — full-height sticky sidebar
 
+> Vrijedi još samo za profil. Na početnoj je feed sada u kartici fiksne visine, vidi `dashboard.md`.
+
 ## Cilj
 
 Activity feed na home page treba zauzimati visinu od navbara do footera i ostati
