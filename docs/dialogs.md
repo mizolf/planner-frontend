@@ -31,6 +31,8 @@ Every dialog still opens and closes by itself with a signal and `@if`. The direc
 
 A question (`role="alertdialog"`) has one `.dialog-message` in place of the header and the body. `.dialog-body` is the part that scrolls.
 
+`.dialog-panel` sets the font (Manrope). The shared form fields set none, and the app has no default, so without it they would use the system font.
+
 ## Focus
 
 When a dialog opens, the focus goes to the first of these that exists:

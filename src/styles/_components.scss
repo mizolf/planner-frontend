@@ -98,7 +98,7 @@
   // On a phone a sheet at the bottom, close to the thumb. From sm up a window.
   .dialog-panel {
     --dialog-closed: translateY(100%);
-    @apply flex w-full flex-col overflow-hidden rounded-t-card bg-surface-container-lowest outline-none sm:rounded-card;
+    @apply flex w-full flex-col overflow-hidden rounded-t-card bg-surface-container-lowest font-body outline-none sm:rounded-card;
     max-height: calc(100dvh - 2.5rem);
     box-shadow: 0 24px 64px rgba(0, 15, 33, 0.28);
 
