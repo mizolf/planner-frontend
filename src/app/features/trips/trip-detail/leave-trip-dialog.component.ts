@@ -5,11 +5,12 @@ import { TranslateModule } from '@ngx-translate/core';
 import { TripDetailResponse } from '../../../core/models/trip.model';
 import { TripService } from '../../../core/services/trip.service';
 import { ToastService } from '../../../shared/services/toast.service';
+import { DialogDirective } from '../../../shared/directives/dialog.directive';
 
 @Component({
   selector: 'app-leave-trip-dialog',
   standalone: true,
-  imports: [TranslateModule],
+  imports: [DialogDirective, TranslateModule],
   templateUrl: './leave-trip-dialog.component.html',
 })
 export class LeaveTripDialogComponent {

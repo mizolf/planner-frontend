@@ -10,6 +10,7 @@ import { FormFieldComponent } from '../../../shared/components/form-field/form-f
 import { BodyScrollLockService } from '../../../shared/services/body-scroll-lock.service';
 import { dateNotInPast } from '../../../shared/validators/trip.validators';
 import { LocalizedDatePipe } from '../../../shared/pipes/localized-date.pipe';
+import { DialogDirective } from '../../../shared/directives/dialog.directive';
 
 interface CloneDialogOpenArgs {
   tripId: number;
@@ -20,7 +21,7 @@ interface CloneDialogOpenArgs {
 @Component({
   selector: 'app-clone-trip-dialog',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslateModule, LocalizedDatePipe, FormFieldComponent],
+  imports: [DialogDirective, ReactiveFormsModule, TranslateModule, LocalizedDatePipe, FormFieldComponent],
   templateUrl: './clone-trip-dialog.component.html',
 })
 export class CloneTripDialogComponent {

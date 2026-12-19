@@ -699,7 +699,6 @@
       "CTA": "Pozovi člana",
       "TITLE": "Pozovi člana",
       "SUBTITLE": "Pošalji poziv emailom — primatelj ga prihvaća u svojim obavijestima.",
-      "CLOSE": "Zatvori",
       "EMAIL_LABEL": "Email",
       "EMAIL_PLACEHOLDER": "ime@primjer.com",
       "EMAIL_REQUIRED": "Email je obavezan.",
@@ -843,6 +842,9 @@
     "A4": "Na stranici za prijavu koristi EN | HR prekidač u podnožju. Unutar aplikacije otvori dropdown na ikoni profila i odaberi jezik.",
     "Q5": "Kako obrišem svoj račun?",
     "A5": "Odi u Postavke → Brisanje računa i potvrdi lozinkom. Brisanje je trajno i uklanja tvoje podatke."
+  },
+  "DIALOG": {
+    "CLOSE": "Zatvori"
   },
   "DESTINATION_AUTOCOMPLETE": {
     "SEARCHING": "Pretraživanje…",

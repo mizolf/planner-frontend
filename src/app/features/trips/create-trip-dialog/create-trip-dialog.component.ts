@@ -14,12 +14,13 @@ import { TextareaFieldComponent } from '../../../shared/components/textarea-fiel
 import { InterestChipsComponent } from '../../../shared/components/interest-chips/interest-chips.component';
 import { CoverImagePickerComponent } from '../../../shared/components/cover-image-picker/cover-image-picker.component';
 import { endDateAfterStartDate, budgetMaxDigits } from '../../../shared/validators/trip.validators';
+import { DialogDirective } from '../../../shared/directives/dialog.directive';
 
 @Component({
   selector: 'app-create-trip-dialog',
   standalone: true,
   imports: [
-    ReactiveFormsModule,
+    DialogDirective, ReactiveFormsModule,
     TranslateModule,
     FormFieldComponent,
     DestinationAutocompleteComponent,

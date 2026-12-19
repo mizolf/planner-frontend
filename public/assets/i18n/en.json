@@ -699,7 +699,6 @@
       "CTA": "Invite member",
       "TITLE": "Invite a member",
       "SUBTITLE": "Send an invite by email — they'll accept it in their notifications.",
-      "CLOSE": "Close",
       "EMAIL_LABEL": "Email",
       "EMAIL_PLACEHOLDER": "name@example.com",
       "EMAIL_REQUIRED": "Email is required.",
@@ -843,6 +842,9 @@
     "A4": "On the login page, use the EN | HR switcher in the footer. Inside the app, open the profile icon dropdown and pick your language.",
     "Q5": "How do I delete my account?",
     "A5": "Go to Settings → Delete account and confirm with your password. Deletion is permanent and removes your data."
+  },
+  "DIALOG": {
+    "CLOSE": "Close"
   },
   "DESTINATION_AUTOCOMPLETE": {
     "SEARCHING": "Searching…",

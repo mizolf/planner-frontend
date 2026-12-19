@@ -4,11 +4,12 @@ import { TranslateModule } from "@ngx-translate/core";
 import { ChatMessageResponse } from "../../../core/models/chat.model";
 import { ChatService } from "../../../core/services/chat.service";
 import { ToastService } from "../../../shared/services/toast.service";
+import { DialogDirective } from "../../../shared/directives/dialog.directive";
 
 @Component({
   selector: "app-delete-message-dialog",
   standalone: true,
-  imports: [TranslateModule],
+  imports: [DialogDirective, TranslateModule],
   templateUrl: "./delete-message-dialog.component.html",
 })
 export class DeleteMessageDialogComponent {

@@ -1,25 +1,26 @@
 @if (isOpen()) {
   <div
     (click)="close()"
-    class="fixed inset-0 bg-inverse-surface/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    class="dialog-scrim">
 
     <div
+      appDialog
       (click)="$event.stopPropagation()"
-      class="bg-surface-container-lowest rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col"
-      style="box-shadow: 0 20px 60px rgba(32, 48, 68, 0.15);"
+      class="dialog-panel sm:max-w-3xl"
       role="dialog"
-      aria-modal="true">
+      aria-modal="true"
+      aria-labelledby="style-preview-dialog-title">
 
       <!-- Header -->
-      <div class="flex items-start justify-between px-6 py-4 border-b border-outline-variant/10 shrink-0 gap-4">
+      <div class="dialog-header">
         <div class="min-w-0">
           @if (style(); as s) {
-            <h2 class="text-xl font-bold font-headline text-on-surface truncate">{{ s.name }}</h2>
+            <h2 id="style-preview-dialog-title" class="dialog-title truncate">{{ s.name }}</h2>
             @if (s.description) {
-              <p class="text-sm text-on-surface-variant font-body mt-0.5">{{ s.description }}</p>
+              <p class="dialog-subtitle">{{ s.description }}</p>
             }
           } @else {
-            <h2 class="text-xl font-bold font-headline text-on-surface">
+            <h2 id="style-preview-dialog-title" class="dialog-title">
               {{ 'EXPLORE.LOADING' | translate }}
             </h2>
           }
@@ -27,13 +28,14 @@
         <button
           type="button"
           (click)="close()"
-          class="p-1.5 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors shrink-0">
-          <span class="material-symbols-outlined text-[20px]">close</span>
+          [attr.aria-label]="'DIALOG.CLOSE' | translate"
+          class="dialog-close">
+          <span aria-hidden="true" class="material-symbols-outlined text-[20px]">close</span>
         </button>
       </div>
 
       <!-- Body -->
-      <div class="px-6 py-6 overflow-y-auto flex-1">
+      <div class="dialog-body">
 
         <!-- Loading -->
         @if (loading()) {
@@ -52,7 +54,7 @@
             <button
               type="button"
               (click)="retry()"
-              class="px-5 py-2 bg-primary text-on-primary rounded-lg font-label text-sm font-semibold hover:bg-primary-dim transition-colors">
+              class="dialog-button dialog-button-primary">
               {{ 'EXPLORE.RETRY' | translate }}
             </button>
           </div>

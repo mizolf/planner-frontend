@@ -42,7 +42,7 @@ Reorder dana, move activity i activity kategorije ostaju **izvan opsega** (backe
 
 ## Konvencije koje slijedimo
 
-- Sve mutacije = standalone **dialog** (`isOpen` signal, reactive form, footer Odustani/Spremi, escape handler, fokus management). Referenca: `add-day-dialog`, `edit-activity-dialog`, `cancel-invite-dialog`.
+- Sve mutacije = standalone **dialog** (`isOpen` signal, reactive form, footer Odustani/Spremi, escape handler, fokus management). Referenca: `add-day-dialog`, `edit-activity-dialog`, `cancel-invite-dialog`. Izgled, fokus i animacija: [`dialogs.md`](dialogs.md).
 - Destruktivne akcije = `role="alertdialog"` confirm dialog (`delete-day-dialog`, `cancel-invite-dialog`).
 - `TripService` radi **optimistični update** `_tripDetail` signala kroz `tap()`; dialog samo zove servis, prikaže toast, zatvori se.
 - Moderne Angular API: `input()`, `output()`, `inject()`, signali. Fetch-on-input ide u `ngOnInit`, **ne** u `effect()` (NG0600).

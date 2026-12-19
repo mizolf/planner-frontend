@@ -87,6 +87,8 @@ Server poruka (engleski) ide u `console.warn` za debug, korisnik vidi lokalizira
 
 ## 3. Nema focus trap-a, autofocusa, ni `aria-labelledby`
 
+> **Djelomično riješeno:** autofocus, povratak fokusa i `aria-labelledby` rade u svim dijalozima (vidi [`dialogs.md`](dialogs.md)). Focus trap još nedostaje.
+
 **Datoteke:** sva tri dijaloga (`style-preview-dialog`, `template-preview-dialog`, `apply-template-dialog`)
 
 ### Sto ne valja

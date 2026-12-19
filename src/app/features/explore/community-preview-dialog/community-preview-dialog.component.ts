@@ -5,11 +5,12 @@ import { PublicTripDetailResponse } from '../../../core/models/community.model';
 import { BodyScrollLockService } from '../../../shared/services/body-scroll-lock.service';
 import { formatTime } from '../../../shared/utils/format-time';
 import { initialsOf } from '../../../shared/utils/initials';
+import { DialogDirective } from '../../../shared/directives/dialog.directive';
 
 @Component({
   selector: 'app-community-preview-dialog',
   standalone: true,
-  imports: [TranslateModule],
+  imports: [DialogDirective, TranslateModule],
   templateUrl: './community-preview-dialog.component.html',
 })
 export class CommunityPreviewDialogComponent {
