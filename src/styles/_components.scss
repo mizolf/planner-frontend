@@ -1,6 +1,7 @@
 // Ethereal Navigator — reusable surface treatments.
-// Kept as @layer components (not Tailwind utilities) so utilities still win on
-// specificity, and so the tonal `.ph-image-*` names survive Tailwind's content purge.
+// Kept as @layer components so that utilities still win over them. Tailwind removes
+// classes of this layer whose full name appears nowhere in the source. `.ph-image-*`
+// names are built in code, so they are in the safelist in tailwind.config.js.
 @layer components {
   // Tonal gradient cover placeholders — used for trip / template covers in place of
   // a real image. Soft tonal wash, never a flat grey box.
