@@ -313,9 +313,9 @@
       "VISIBILITY": {
         "PUBLIC": "Public",
         "PRIVATE": "Private",
-        "MAKE_PUBLIC": "Make this trip public",
+        "MAKE_PUBLIC": "Make this trip public. Others will see the plan and the budget.",
         "MAKE_PRIVATE": "Make this trip private",
-        "PUBLISHED_TOAST": "Trip is now public — anyone can find and clone it.",
+        "PUBLISHED_TOAST": "Trip is now public. Anyone can find it, see its plan and budget, and copy it.",
         "UNPUBLISHED_TOAST": "Trip is now private.",
         "ERROR": "Failed to change visibility. Please try again."
       },

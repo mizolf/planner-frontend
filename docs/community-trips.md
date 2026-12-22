@@ -23,7 +23,7 @@ novi. Jedini stvarno nov obrazac u aplikaciji je **infinite scroll**.
 
 **Zaključane odluke:**
 - Clone preslikava `applyTemplate` semantiku (korisnik bira datum u dijalogu, dani se pomaknu).
-- Clone **NE kopira budžet** izvora (kopija počinje s `budget=null` — budžet je u javnom pregledu skriven).
+- Clone **NE kopira budžet** izvora (kopija počinje s `budget=null` — to je iznos druge grupe).
 - Cover slika = placeholder (gradijent + ikona + destinacija); **bez uploada**.
 - UI = **tab na `/explore`** (ne zasebna stranica) + deep-link ruta.
 - Popis javnih putovanja = **numerirana paginacija** (ne infinite scroll) — leži na postojećem `PageResponse<T>`.
@@ -92,8 +92,8 @@ CloneTripRequest           { startDate: string, name?: string }
 
 - Dan N → `startDate + (N-1)` dana; `endDate = startDate + (durationDays - 1)`.
 - `startTime`/`endTime` aktivnosti su vremena u danu → **kopiraju se nepromijenjeno** (NE pomiču se).
-- `interests` se kopiraju; **`budget` izvora se NE kopira** (kopija dobiva `budget=null` — financijski
-  podatak je u javnom pregledu skriven, pa ga ne prenosimo). `cost` po aktivnosti se također NE kopira.
+- `interests` se kopiraju; **`budget` izvora se NE kopira** (kopija dobiva `budget=null` — to je iznos
+  druge grupe). `cost` po aktivnosti se također NE kopira.
 - Nova kopija je `visibility=PRIVATE`, owner = pozivatelj (korisnik koji klikne Clone), jedini član.
 
 ### 2.5 Privatnost (što izlazi vs skriva)
@@ -104,7 +104,8 @@ CloneTripRequest           { startDate: string, name?: string }
 | Lista članova / emailovi | samo `memberCount` | samo `memberCount` | bez per-člana podataka |
 | Owner ime | izloženo | izloženo | samo display name |
 | Itinerar (dani/aktivnosti/koordinate) | n/a | izloženo | sama svrha |
-| Budžet / cijena aktivnosti | skriveno | skriveno | financijski podatak, privatan |
+| Ukupni budžet | izloženo | izloženo | od prosinca 2026.; `null` ako ga vlasnik nije upisao. Pri objavi to piše u opisu gumba i u poruci |
+| Cijena aktivnosti | skriveno | skriveno | financijski podatak, privatan |
 | Privatna putovanja | isključena | 404 | nisu nabrojiva |
 
 ---
@@ -243,7 +244,7 @@ MAKE_PUBLIC, MAKE_PRIVATE, PUBLISHED_TOAST, UNPUBLISHED_TOAST, ERROR}`. Ukloniti
 5. **Kloniranje vlastitog javnog tripa** — dopušteno (svjež PRIVATE kopija), bez specijalnog slučaja.
 6. **Stanja liste** — skeleton / error+retry / empty / empty-search; paginator sakriven dok je ≤1 stranica.
 7. **Teardown** — nema sentinela/observera; servis state preživi promjenu taba (cache), nova pretraga refetcha.
-8. **Curenje privatnosti** — FE zove `/trips/public/{id}` (nikad member-gated `/trips/{id}`); DTO bez `members`/`cost`/`budget`.
+8. **Curenje privatnosti** — FE zove `/trips/public/{id}` (nikad member-gated `/trips/{id}`); DTO bez `members`/`cost`.
 9. **Pomak datuma** — server je izvor istine (dan N → start+(N-1)); `endDate` u dijalogu je samo display, mora pratiti istu formulu kao apply dijalog.
 10. **404 vs 403** — javni endpointi vraćaju 404 za privatno/nepostojeće.
 11. **Authorizacija toggle-a** — toggle se renderira samo za `isOwner()` (UX gating); backend i dalje enforce-a owner-only (sigurnost).

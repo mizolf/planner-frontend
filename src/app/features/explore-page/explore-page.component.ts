@@ -1,4 +1,4 @@
-import { Location } from '@angular/common';
+import { DecimalPipe, Location } from '@angular/common';
 import {
   Component,
   ElementRef,
@@ -45,6 +45,7 @@ interface Mood {
   selector: 'app-explore-page',
   standalone: true,
   imports: [
+    DecimalPipe,
     TranslateModule,
     PluralPipe,
     PaginatorComponent,

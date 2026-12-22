@@ -313,9 +313,9 @@
       "VISIBILITY": {
         "PUBLIC": "Javno",
         "PRIVATE": "Privatno",
-        "MAKE_PUBLIC": "Učini putovanje javnim",
+        "MAKE_PUBLIC": "Učini putovanje javnim. Drugi će vidjeti plan i budžet.",
         "MAKE_PRIVATE": "Učini putovanje privatnim",
-        "PUBLISHED_TOAST": "Putovanje je sada javno — svatko ga može pronaći i klonirati.",
+        "PUBLISHED_TOAST": "Putovanje je sada javno. Svatko ga može pronaći, vidjeti plan i budžet te ga kopirati.",
         "UNPUBLISHED_TOAST": "Putovanje je sada privatno.",
         "ERROR": "Promjena vidljivosti nije uspjela. Pokušaj ponovno."
       },

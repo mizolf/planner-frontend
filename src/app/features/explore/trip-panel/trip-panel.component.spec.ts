@@ -186,6 +186,19 @@ describe('TripPanelComponent', () => {
     });
   }
 
+  it('shows the budget of a community trip only when there is one', () => {
+    const withBudget = (budget: number | null) =>
+      ({ kind: 'community', trip: { ...community.trip, budget } }) as ExploreItem;
+    open(withBudget(900));
+    expect(one('[data-caption]').textContent).toContain('900\u00a0€');
+    escape();
+    open(withBudget(null));
+    expect(one('[data-caption]').textContent).not.toContain('€');
+    escape();
+    open(withBudget(0));
+    expect(one('[data-caption]').textContent).not.toContain('€');
+  });
+
   it('offers days and tells when the trip ends', () => {
     open(template);
     click('[data-start]');

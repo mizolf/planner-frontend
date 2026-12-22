@@ -2,7 +2,7 @@ import { ActivityCategory, Interest } from './trip.model';
 
 // Public, privacy-stripped views of a trip published to the Community tab.
 // Owner email and per-member data are never present here — only ownerDisplayName
-// and memberCount. Budget / activity cost are also omitted (financial, private).
+// and memberCount. Of the money only the planned budget is public, not the activity costs.
 
 // GET /trips/public → one card per public trip.
 export interface PublicTripSummaryResponse {
@@ -16,6 +16,7 @@ export interface PublicTripSummaryResponse {
   interests: Interest[];
   ownerDisplayName: string;
   memberCount: number;
+  budget: number | null;
   imageUrl: string | null;
 }
 
@@ -33,6 +34,7 @@ export interface PublicTripDetailResponse {
   interests: Interest[];
   ownerDisplayName: string;
   memberCount: number;
+  budget: number | null;
   imageUrl: string | null;
   days: PublicTripDayResponse[];
 }

@@ -220,6 +220,18 @@ describe('ExplorePageComponent', () => {
     expect(one('[data-show-all]')).toBeNull();
   });
 
+  it('shows the budget of a community trip only when there is one', async () => {
+    await create();
+    http.expectOne(templatesUrl).flush(templates);
+    const budgets = [1200.5, null, 0];
+    communityRequest().flush(page(budgets.map((budget, i) => ({ ...communityTrips[i], budget }))));
+    await update();
+    const cards = all('[data-community-trip]').map((card) => card.textContent!.replace(/\u00a0/g, ' '));
+    expect(cards[0]).toContain('EXPLORE.BUDGET_ABOUT 1,200.5 €');
+    expect(cards[1]).not.toContain('€');
+    expect(cards[2]).not.toContain('€');
+  });
+
   it('opens a trip from both lists out of its picture', async () => {
     await render();
     const open = spyOn(child(TripPanelComponent), 'open');

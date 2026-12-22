@@ -115,6 +115,10 @@ export class TripPanelComponent {
         : this.publicTripsService.detail();
     return detail?.id === item.trip.id ? detail : null;
   });
+  readonly budget = computed(() => {
+    const item = this.item();
+    return item?.kind === 'template' ? item.trip.estimatedBudget : item?.trip.budget;
+  });
   readonly days = computed(() => this.detail()?.days ?? null);
   readonly loadError = computed(() =>
     this.item()?.kind === 'template'

@@ -24,8 +24,9 @@
           {{ item.trip.destination }} · {{ item.trip.durationDays | plural:'EXPLORE.COUNT.DAYS' }}
           @if (item.kind === 'community') {
             · {{ item.trip.memberCount | plural:'EXPLORE.COUNT.TRAVELERS' }}
-          } @else if (item.trip.estimatedBudget !== null) {
-            · <span class="whitespace-nowrap">{{ 'EXPLORE.BUDGET_ABOUT' | translate }} {{ item.trip.estimatedBudget | number:'1.0-2' }}&nbsp;€</span>
+          }
+          @if (budget(); as amount) {
+            · <span class="whitespace-nowrap">{{ 'EXPLORE.BUDGET_ABOUT' | translate }} {{ amount | number:'1.0-2' }}&nbsp;€</span>
           }
         </p>
       </div>
