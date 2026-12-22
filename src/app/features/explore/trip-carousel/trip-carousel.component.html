@@ -1,0 +1,108 @@
+<!-- Hidden and not removed when there are no trips: the listeners stay on the same elements. -->
+<div [hidden]="templates().length === 0">
+  <div class="stage">
+    <div
+      #rail
+      data-rail
+      tabindex="0"
+      role="region"
+      aria-roledescription="carousel"
+      [attr.aria-label]="'EXPLORE.CAROUSEL.LABEL' | translate"
+      class="rail outline-none">
+      @for (frame of frames(); track $index) {
+        <article
+          #slide
+          data-slide
+          [hidden]="!frame"
+          [class.is-middle]="frame?.position === middle()"
+          [attr.aria-hidden]="frame?.position === middle() ? null : 'true'"
+          class="slide rounded-hero overflow-hidden bg-surface-container shadow-floating">
+          @if (frame) {
+            <div data-photo class="absolute inset-y-0 -inset-x-[8%]">
+              <app-trip-photo [trip]="frame.template" class="!absolute inset-0 text-7xl" [showLabel]="true" />
+            </div>
+            <div class="slide-shade absolute inset-0"></div>
+            <div data-caption class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 sm:p-9 text-white">
+              <div class="min-w-0">
+                @if (frame.liked.length > 0) {
+                  <p class="mb-2.5 w-fit rounded-full bg-surface-container-lowest px-3 py-1 font-label text-sm font-bold text-on-surface">
+                    @if (frame.liked.length > 1) {
+                      {{ 'EXPLORE.REASON.TWO' | translate:{ first: likedKey(frame.liked[0]) | translate, second: likedKey(frame.liked[1]) | translate } }}
+                    } @else {
+                      {{ 'EXPLORE.REASON.ONE' | translate:{ first: likedKey(frame.liked[0]) | translate } }}
+                    }
+                  </p>
+                }
+                <h2 class="text-balance break-words font-headline text-3xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
+                  {{ frame.template.name }}
+                </h2>
+                <p class="mt-2 font-body font-semibold">
+                  {{ frame.template.destination }} · {{ frame.template.durationDays | plural:'EXPLORE.COUNT.DAYS' }}
+                  @if (frame.template.estimatedBudget !== null) {
+                    · <span class="whitespace-nowrap">{{ 'EXPLORE.BUDGET_ABOUT' | translate }} {{ frame.template.estimatedBudget | number:'1.0-2' }}&nbsp;€</span>
+                  }
+                </p>
+              </div>
+              <button
+                type="button"
+                [tabIndex]="frame.position === middle() ? 0 : -1"
+                [attr.aria-label]="('EXPLORE.CAROUSEL.OPEN' | translate) + ': ' + frame.template.name"
+                class="press inline-flex size-[52px] shrink-0 items-center justify-center gap-2 rounded-full bg-surface-container-lowest font-label font-bold text-on-surface sm:h-12 sm:w-auto sm:rounded-xl sm:px-6 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary-container">
+                <span class="hidden sm:inline">{{ 'EXPLORE.CAROUSEL.OPEN' | translate }}</span>
+                <span aria-hidden="true" class="material-symbols-outlined text-[22px]">chevron_right</span>
+              </button>
+            </div>
+          }
+        </article>
+      }
+    </div>
+  </div>
+
+  <div class="mx-auto grid max-w-7xl gap-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:px-6 lg:px-10">
+    <div #strip class="strip flex items-start gap-3 overflow-x-auto px-6 py-1.5 sm:px-1.5">
+      @for (template of templates(); track template.id; let i = $index) {
+        <button
+          #thumb
+          type="button"
+          data-thumb
+          (click)="goToTrip(i)"
+          [attr.aria-current]="template === active() ? 'true' : null"
+          class="thumb press group rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <app-trip-photo
+            [trip]="template"
+            class="aspect-[16/10] rounded-xl transition-[opacity,box-shadow] duration-200"
+            [class.opacity-70]="template !== active()"
+            [class.is-active]="template === active()" />
+          <span class="mt-2.5 block font-headline text-sm font-bold leading-tight text-on-surface">{{ template.name }}</span>
+          <span class="mt-0.5 block font-body text-[13px] leading-snug text-on-surface-variant">
+            {{ template.durationDays | plural:'EXPLORE.COUNT.DAYS' }}
+            @if (template.estimatedBudget !== null) {
+              · <span class="whitespace-nowrap">{{ template.estimatedBudget | number:'1.0-2' }}&nbsp;€</span>
+            }
+          </span>
+        </button>
+      }
+    </div>
+    <div class="hidden gap-2 sm:flex">
+      <button
+        type="button"
+        data-prev
+        (click)="move(-1)"
+        [disabled]="templates().length < 2"
+        [attr.aria-label]="'EXPLORE.CAROUSEL.PREV' | translate"
+        class="arrow press">
+        <span aria-hidden="true" class="material-symbols-outlined">chevron_left</span>
+      </button>
+      <button
+        type="button"
+        data-next
+        (click)="move(1)"
+        [disabled]="templates().length < 2"
+        [attr.aria-label]="'EXPLORE.CAROUSEL.NEXT' | translate"
+        class="arrow press">
+        <span aria-hidden="true" class="material-symbols-outlined">chevron_right</span>
+      </button>
+    </div>
+  </div>
+</div>
+<p class="sr-only" role="status">{{ announcement() }}</p>

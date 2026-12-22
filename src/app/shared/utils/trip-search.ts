@@ -43,7 +43,7 @@ export function searchTrips(trips: TripResponse[], query: string, lang: string):
 }
 
 /** Lower case, without diacritics: "Čakovec, Hrvatska" → ["cakovec", "hrvatska"]. */
-function toWords(text: string): string[] {
+export function toWords(text: string): string[] {
   return text
     .toLowerCase()
     .normalize('NFD')

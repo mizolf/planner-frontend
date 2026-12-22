@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, tap } from 'rxjs';
+import { Observable, Subscription, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { PageResponse } from '../models/activity.model';
 import {
@@ -25,31 +25,28 @@ export class PublicTripsService {
   private readonly _error = signal<string | null>(null);
   private readonly _page = signal(0);
   private readonly _totalPages = signal(0);
-  // Guard so the tab fetches once on first entry, not on every tab switch.
-  private readonly _initialized = signal(false);
 
   readonly trips = this._trips.asReadonly();
   readonly loading = this._loading.asReadonly();
   readonly error = this._error.asReadonly();
   readonly page = this._page.asReadonly();
   readonly totalPages = this._totalPages.asReadonly();
-  readonly initialized = this._initialized.asReadonly();
 
   // Latest requested search term; used to discard stale responses.
   private currentSearch = '';
 
-  // --- Detail (for the preview dialog) ---
+  // --- Detail (for the trip panel) ---
   private readonly _detail = signal<PublicTripDetailResponse | null>(null);
   private readonly _detailLoading = signal(false);
   private readonly _detailError = signal<string | null>(null);
+  private detailRequest?: Subscription;
 
   readonly detail = this._detail.asReadonly();
   readonly detailLoading = this._detailLoading.asReadonly();
   readonly detailError = this._detailError.asReadonly();
 
-  // First entry into the tab + every search change (resets to page 0).
+  // Opening the page + every search change (resets to page 0).
   loadFirstPage(search = ''): void {
-    this._initialized.set(true);
     this.currentSearch = search;
     this.fetchPage(0);
   }
@@ -97,11 +94,13 @@ export class PublicTripsService {
   }
 
   loadPublicTrip(id: number): void {
+    // A late answer must not replace the trip that was opened after it
+    this.detailRequest?.unsubscribe();
     this._detail.set(null);
     this._detailError.set(null);
     this._detailLoading.set(true);
 
-    this.http.get<PublicTripDetailResponse>(`${this.apiUrl}/public/${id}`).subscribe({
+    this.detailRequest = this.http.get<PublicTripDetailResponse>(`${this.apiUrl}/public/${id}`).subscribe({
       next: (detail) => {
         this._detail.set(detail);
         this._detailLoading.set(false);
@@ -118,6 +117,7 @@ export class PublicTripsService {
   }
 
   clearDetail(): void {
+    this.detailRequest?.unsubscribe();
     this._detail.set(null);
     this._detailError.set(null);
     this._detailLoading.set(false);

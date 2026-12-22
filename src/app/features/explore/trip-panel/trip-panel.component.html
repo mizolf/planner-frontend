@@ -1,0 +1,180 @@
+@if (item(); as item) {
+  <!-- While it closes, a click already goes to the page: it may be for the next trip -->
+  <div #scrim data-scrim (click)="close()" [style.pointer-events]="isOpen() ? null : 'none'" class="scrim fixed inset-0 z-50"></div>
+
+  <div
+    #panel
+    role="dialog"
+    [attr.aria-modal]="isOpen() ? 'true' : null"
+    [attr.aria-hidden]="isOpen() ? null : 'true'"
+    aria-labelledby="trip-panel-title"
+    tabindex="-1"
+    class="panel fixed left-0 top-0 z-50 overflow-hidden bg-surface-container-lowest font-body text-on-surface outline-none">
+
+    <!-- The photo that was pressed. Pulling it down closes the window. -->
+    <div #hero data-hero class="hero relative overflow-hidden text-white">
+      <app-trip-photo [trip]="item.trip" class="!absolute inset-0 text-7xl" [showLabel]="true" />
+      <div data-shade class="hero-shade absolute inset-0"></div>
+      <i data-late aria-hidden="true" class="absolute left-1/2 top-2 h-[5px] w-10 -translate-x-1/2 rounded-full bg-white/90"></i>
+      <div data-caption class="absolute inset-x-0 bottom-0 p-5 sm:p-9">
+        <h2 id="trip-panel-title" class="text-balance break-words font-headline text-3xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
+          {{ item.trip.name }}
+        </h2>
+        <p class="mt-2 font-semibold">
+          {{ item.trip.destination }} · {{ item.trip.durationDays | plural:'EXPLORE.COUNT.DAYS' }}
+          @if (item.kind === 'community') {
+            · {{ item.trip.memberCount | plural:'EXPLORE.COUNT.TRAVELERS' }}
+          }
+          @if (budget(); as amount) {
+            · <span class="whitespace-nowrap">{{ 'EXPLORE.BUDGET_ABOUT' | translate }} {{ amount | number:'1.0-2' }}&nbsp;€</span>
+          }
+        </p>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      data-close
+      data-late
+      (click)="close()"
+      [disabled]="saving()"
+      [attr.aria-label]="'DIALOG.CLOSE' | translate"
+      class="absolute right-3.5 top-3.5 z-10 grid size-11 place-items-center rounded-full bg-surface-container-lowest/90 text-on-surface focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary-container">
+      <span aria-hidden="true" class="material-symbols-outlined text-[22px]">close</span>
+    </button>
+
+    <div #content data-late [inert]="!isOpen()" class="absolute bottom-0 left-1/2 flex -translate-x-1/2 flex-col bg-surface-container-lowest">
+      <div
+        #scroller
+        tabindex="0"
+        role="group"
+        [attr.aria-label]="'EXPLORE.ITINERARY_TITLE' | translate"
+        class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-6 sm:px-9 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
+        @if (item.kind === 'community') {
+          <p class="max-w-prose text-lg leading-relaxed">{{ 'EXPLORE.PANEL.SHARED_BY' | translate:{ name: item.trip.ownerDisplayName } }}</p>
+        } @else {
+          @if (item.trip.description) {
+            <p class="max-w-prose text-lg leading-relaxed">{{ item.trip.description }}</p>
+          }
+          <p class="mt-3 text-on-surface-variant">
+            {{ 'EXPLORE.PANEL.BEST_TIME' | translate }}
+            <b class="text-on-surface">{{ 'EXPLORE.SEASON.' + item.trip.recommendedSeason | translate }}</b>
+          </p>
+        }
+
+        @if (loadError(); as message) {
+          <div class="py-10 text-center">
+            <p class="mb-4 font-label text-sm text-error">{{ message | translate }}</p>
+            <button type="button" data-retry (click)="load()" class="dialog-button dialog-button-primary">
+              {{ 'EXPLORE.RETRY' | translate }}
+            </button>
+          </div>
+        } @else if (days()) {
+          @for (day of days()!; track day.dayNumber) {
+            <section data-day class="grid gap-x-5 gap-y-1 pt-7 sm:grid-cols-[6rem_minmax(0,1fr)]">
+              <h3 class="font-headline text-lg font-extrabold tracking-tight">{{ 'EXPLORE.DAY_LABEL' | translate:{ day: day.dayNumber } }}</h3>
+              <div class="min-w-0">
+                @if (day.notes) {
+                  <p class="mb-2 text-sm leading-relaxed text-on-surface-variant sm:mt-1">{{ day.notes }}</p>
+                }
+                <ul class="space-y-2">
+                  @for (activity of day.activities; track $index) {
+                    <li class="grid grid-cols-[3.25rem_minmax(0,1fr)] gap-2">
+                      <span class="tabular-nums text-on-surface-variant">{{ formatTime(activity.startTime) }}</span>
+                      <div class="min-w-0">
+                        <p class="font-semibold">{{ activity.name }}</p>
+                        @if (activity.location) {
+                          <p class="text-sm text-on-surface-variant">{{ activity.location }}</p>
+                        }
+                        @if (activity.description) {
+                          <p class="text-sm text-on-surface-variant">{{ activity.description }}</p>
+                        }
+                      </div>
+                    </li>
+                  }
+                </ul>
+              </div>
+            </section>
+          } @empty {
+            <p class="py-10 text-center text-on-surface-variant">{{ 'EXPLORE.EMPTY_DAYS' | translate }}</p>
+          }
+        } @else {
+          <div aria-hidden="true" class="animate-pulse space-y-4 pt-7">
+            @for (_ of [1, 2, 3]; track $index) {
+              <div class="h-20 rounded-xl bg-surface-container-low"></div>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="foot px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3.5 sm:px-9">
+        @if (step() === 'plan') {
+          <button
+            type="button"
+            data-start
+            (click)="showDate()"
+            [disabled]="cannotStart()"
+            class="press [--press-scale:0.98] h-[54px] w-full rounded-xl bg-primary font-label text-lg font-bold text-on-primary transition-colors hover:bg-primary-dim disabled:opacity-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary-container">
+            {{ 'EXPLORE.PANEL.START' | translate }}
+          </button>
+        } @else {
+          <form (submit)="$event.preventDefault(); save()" novalidate class="date-step">
+            <label for="trip-start-date" class="font-headline text-xl font-extrabold tracking-tight">{{ 'EXPLORE.PANEL.DATE_LABEL' | translate }}</label>
+            <div class="my-3 flex flex-wrap gap-2">
+              @for (option of dateOptions(); track option.date) {
+                <button
+                  type="button"
+                  data-date-option
+                  (click)="startDate.setValue(option.date)"
+                  [disabled]="saving()"
+                  [attr.aria-pressed]="option.date === startDateValue()"
+                  [ngClass]="option.date === startDateValue() ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-on-surface'"
+                  class="h-11 rounded-full px-4 font-label text-[15px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  {{ option.labelKey | translate }}
+                </button>
+              }
+            </div>
+            <input
+              id="trip-start-date"
+              type="date"
+              [formControl]="startDate"
+              [min]="today"
+              [attr.aria-invalid]="problem() ? 'true' : null"
+              aria-describedby="trip-start-hint"
+              class="h-[50px] w-full rounded-xl bg-surface-container-low px-3.5 font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary" />
+            <p
+              id="trip-start-hint"
+              role="status"
+              class="my-2.5 min-h-6"
+              [ngClass]="problem() ? 'font-semibold text-error' : 'text-on-surface-variant'">
+              @if (problem(); as message) {
+                {{ message | translate }}
+              } @else if (returnDate()) {
+                {{ 'EXPLORE.PANEL.RETURN' | translate:{ date: (returnDate() | localizedDate:'fullDate') } }}
+              } @else {
+                {{ 'EXPLORE.PANEL.DATE_HINT' | translate }}
+              }
+            </p>
+            <div class="grid grid-cols-[auto_minmax(0,1fr)] gap-2">
+              <button
+                type="button"
+                data-back
+                (click)="showPlan()"
+                [disabled]="saving()"
+                class="h-[54px] rounded-xl px-5 font-label font-bold text-primary transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                {{ 'EXPLORE.PANEL.BACK' | translate }}
+              </button>
+              <button
+                type="submit"
+                data-save
+                [attr.aria-disabled]="saving()"
+                class="press [--press-scale:0.98] h-[54px] rounded-xl bg-primary font-label text-lg font-bold text-on-primary transition-colors hover:bg-primary-dim aria-disabled:opacity-60 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary-container">
+                {{ (saving() ? 'EXPLORE.PANEL.SAVING' : 'EXPLORE.PANEL.SAVE') | translate }}
+              </button>
+            </div>
+          </form>
+        }
+      </div>
+    </div>
+  </div>
+}

@@ -1,229 +1,220 @@
+import { DecimalPipe, Location } from '@angular/common';
 import {
   Component,
   ElementRef,
-  OnDestroy,
+  Injector,
   OnInit,
+  afterNextRender,
   computed,
+  effect,
   inject,
   signal,
   viewChild,
 } from '@angular/core';
-import { toObservable } from '@angular/core/rxjs-interop';
-import { Location, NgClass } from '@angular/common';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { debounceTime, distinctUntilChanged, skip } from 'rxjs/operators';
-import { TranslateModule } from '@ngx-translate/core';
+import { PublicTripSummaryResponse } from '../../core/models/community.model';
+import { FeaturedTemplateResponse } from '../../core/models/explore.model';
 import { ExploreService } from '../../core/services/explore.service';
 import { PublicTripsService } from '../../core/services/public-trips.service';
-import {
-  FeaturedTemplateResponse,
-  TripTemplateDetailResponse,
-} from '../../core/models/explore.model';
-import {
-  PublicTripDetailResponse,
-  PublicTripSummaryResponse,
-} from '../../core/models/community.model';
-import { TripResponse } from '../../core/models/trip.model';
-import { ToastService } from '../../shared/services/toast.service';
+import { UserService } from '../../core/services/user.service';
 import { PaginatorComponent } from '../../shared/components/paginator/paginator.component';
-import { TemplateCardComponent } from '../explore/template-card/template-card.component';
-import { TemplatePreviewDialogComponent } from '../explore/template-preview-dialog/template-preview-dialog.component';
-import { ApplyTemplateDialogComponent } from '../explore/apply-template-dialog/apply-template-dialog.component';
-import { PublicTripCardComponent } from '../explore/public-trip-card/public-trip-card.component';
-import { CommunityPreviewDialogComponent } from '../explore/community-preview-dialog/community-preview-dialog.component';
-import { CloneTripDialogComponent } from '../explore/clone-trip-dialog/clone-trip-dialog.component';
+import { PluralPipe } from '../../shared/pipes/plural.pipe';
+import { filterTemplates, orderForUser, styleTint } from '../explore/explore-ideas';
+import { TripCarouselComponent } from '../explore/trip-carousel/trip-carousel.component';
+import { TripPanelComponent } from '../explore/trip-panel/trip-panel.component';
+import { TripPhotoComponent } from '../my-trips/trip-photo/trip-photo.component';
 
-type ExploreTab = 'TEMPLATES' | 'COMMUNITY';
+const SEARCH_DEBOUNCE_MS = 300;
+/** Community trips that are visible before "Show all". */
+const COMMUNITY_PREVIEW = 3;
+/** A surprise among fewer trips than this is not one. */
+const ENOUGH_FOR_SURPRISE = 4;
 
-const COMMUNITY_SEARCH_DEBOUNCE_MS = 300;
+interface Mood {
+  slug: string;
+  /** From the server, for a style that has no translation yet. */
+  name: string;
+  examples: FeaturedTemplateResponse[];
+}
 
+/** Trip ideas to browse, and below them the trips that other travelers share. */
 @Component({
   selector: 'app-explore-page',
   standalone: true,
   imports: [
-    NgClass,
+    DecimalPipe,
     TranslateModule,
+    PluralPipe,
     PaginatorComponent,
-    TemplateCardComponent,
-    TemplatePreviewDialogComponent,
-    ApplyTemplateDialogComponent,
-    PublicTripCardComponent,
-    CommunityPreviewDialogComponent,
-    CloneTripDialogComponent,
+    TripPhotoComponent,
+    TripCarouselComponent,
+    TripPanelComponent,
   ],
   templateUrl: './explore-page.component.html',
+  styleUrl: './explore-page.component.scss',
 })
-export class ExplorePageComponent implements OnInit, OnDestroy {
-  private exploreService = inject(ExploreService);
-  private publicTripsService = inject(PublicTripsService);
-  private toastService = inject(ToastService);
-  private route = inject(ActivatedRoute);
-  private location = inject(Location);
+export class ExplorePageComponent implements OnInit {
+  private readonly exploreService = inject(ExploreService);
+  private readonly publicTripsService = inject(PublicTripsService);
+  private readonly userService = inject(UserService);
+  private readonly translate = inject(TranslateService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly location = inject(Location);
+  private readonly injector = inject(Injector);
 
-  readonly templateDialog = viewChild.required(TemplatePreviewDialogComponent);
-  readonly applyDialog = viewChild.required(ApplyTemplateDialogComponent);
-  readonly communityPreviewDialog = viewChild.required(CommunityPreviewDialogComponent);
-  readonly cloneDialog = viewChild.required(CloneTripDialogComponent);
-  readonly communityTop = viewChild<ElementRef<HTMLElement>>('communityTop');
+  private readonly carousel = viewChild(TripCarouselComponent);
+  private readonly panel = viewChild.required(TripPanelComponent);
+  private readonly community = viewChild.required<ElementRef<HTMLElement>>('community');
 
-  readonly activeTab = signal<ExploreTab>('TEMPLATES');
+  readonly searchTerm = signal('');
+  readonly searching = computed(() => this.searchTerm().trim().length > 0);
+  readonly mood = signal<string | null>(null);
 
-  // --- Templates (client-side filter, unchanged) ---
+  // --- Trip ideas: all are loaded, so they are filtered here ---
   readonly templates = this.exploreService.featuredTemplates;
   readonly loading = this.exploreService.featuredTemplatesLoading;
   readonly error = this.exploreService.featuredTemplatesError;
 
-  // --- Community (server-side pagination) ---
-  readonly communityTrips = this.publicTripsService.trips;
+  readonly interests = computed(() => this.userService.currentUser()?.preferredInterests ?? []);
+  private readonly ordered = computed(() => orderForUser(this.templates(), this.interests()));
+  private readonly language = toSignal(this.translate.onLangChange);
+
+  readonly visibleTemplates = computed(() => {
+    this.language(); // the words that `describe` returns follow it
+    return filterTemplates(this.ordered(), {
+      style: this.mood(),
+      query: this.searchTerm(),
+      describe: (template) => this.describe(template),
+    });
+  });
+
+  readonly moods = computed(() => {
+    const moods = new Map<string, Mood>();
+    for (const template of this.templates()) {
+      const { styleSlug: slug, styleName: name } = template;
+      const mood = moods.get(slug) ?? { slug, name, examples: [] };
+      if (mood.examples.length < 2) mood.examples.push(template);
+      moods.set(slug, mood);
+    }
+    return [...moods.values()];
+  });
+
+  readonly active = signal<FeaturedTemplateResponse | null>(null);
+  readonly tint = computed(() => styleTint(this.active()?.styleSlug ?? ''));
+
+  // --- Community: the server searches and splits it into pages ---
   readonly communityLoading = this.publicTripsService.loading;
   readonly communityError = this.publicTripsService.error;
   readonly communityPage = this.publicTripsService.page;
   readonly communityTotalPages = this.publicTripsService.totalPages;
+  readonly showAllCommunity = signal(this.route.snapshot.data['tab'] === 'COMMUNITY');
 
-  readonly searchTerm = signal('');
-
-  // Drives community (server-side) reloads off the shared search box, debounced.
-  private readonly searchDebounced = toObservable(this.searchTerm).pipe(
-    skip(1),
-    debounceTime(COMMUNITY_SEARCH_DEBOUNCE_MS),
-    distinctUntilChanged(),
+  readonly visibleCommunityTrips = computed(() => {
+    const trips = this.publicTripsService.trips();
+    return this.showAllCommunity() || this.searching() ? trips : trips.slice(0, COMMUNITY_PREVIEW);
+  });
+  readonly canToggleCommunity = computed(
+    () =>
+      !this.searching() &&
+      (this.publicTripsService.trips().length > COMMUNITY_PREVIEW ||
+        this.communityTotalPages() > 1),
   );
-  private searchSub?: Subscription;
 
-  // Distinct styles present in the loaded templates (preserve backend order).
-  readonly availableStyles = computed(() => {
-    const seen = new Set<string>();
-    const result: { slug: string; name: string }[] = [];
-    for (const t of this.templates()) {
-      if (!seen.has(t.styleSlug)) {
-        seen.add(t.styleSlug);
-        result.push({ slug: t.styleSlug, name: t.styleName });
-      }
-    }
-    return result;
-  });
+  constructor() {
+    toObservable(this.searchTerm)
+      .pipe(
+        skip(1),
+        debounceTime(SEARCH_DEBOUNCE_MS),
+        distinctUntilChanged(),
+        takeUntilDestroyed(),
+      )
+      .subscribe((term) => this.publicTripsService.loadFirstPage(term));
 
-  // Multi-select style filter, keyed by styleSlug. Empty set = show all.
-  readonly selectedStyles = signal<ReadonlySet<string>>(new Set());
-
-  // Client-side filter: selected styles (OR) AND search (name + destination + style).
-  readonly filteredTemplates = computed(() => {
-    const term = this.searchTerm().trim().toLowerCase();
-    const styles = this.selectedStyles();
-    return this.templates().filter(t => {
-      if (styles.size > 0 && !styles.has(t.styleSlug)) {
-        return false;
-      }
-      if (!term) {
-        return true;
-      }
-      return (
-        t.name.toLowerCase().includes(term) ||
-        t.destination.toLowerCase().includes(term) ||
-        t.styleName.toLowerCase().includes(term)
-      );
+    // /explore/community opens the page at that part, once nothing above it can move it any more
+    let waiting = this.showAllCommunity();
+    effect(() => {
+      if (this.loading() || this.communityLoading() || !waiting) return;
+      waiting = false;
+      this.afterRender(() => this.scrollToCommunity('auto'));
     });
-  });
-
-  // True when the empty community list is the result of a search, not a bare tab.
-  readonly hasCommunitySearch = computed(() => this.searchTerm().trim().length > 0);
+  }
 
   ngOnInit(): void {
-    if (this.templates().length === 0) {
-      this.exploreService.loadFeaturedTemplates();
-    }
-
-    // Deep-link: /explore/community lands straight on the Community tab.
-    if (this.route.snapshot.data['tab'] === 'COMMUNITY') {
-      this.setTab('COMMUNITY');
-    }
-
-    // Once Community is initialized, every search change re-queries it (server-side),
-    // regardless of the active tab — so switching tabs keeps the list in sync.
-    this.searchSub = this.searchDebounced.subscribe(term => {
-      if (this.publicTripsService.initialized()) {
-        this.publicTripsService.loadFirstPage(term);
-      }
-    });
+    if (this.templates().length === 0) this.exploreService.loadFeaturedTemplates();
+    this.publicTripsService.loadFirstPage();
   }
 
-  ngOnDestroy(): void {
-    this.searchSub?.unsubscribe();
+  moodName({ slug, name }: Pick<Mood, 'slug' | 'name'>): string {
+    const key = `EXPLORE.MOOD.STYLE.${slug}`;
+    const translated = this.translate.instant(key);
+    return translated === key ? name : translated;
   }
 
-  /** Presentational only: tonal pill classes for the active/inactive tab. */
-  tabClasses(tab: ExploreTab): string {
-    return this.activeTab() === tab
-      ? 'bg-surface-container-lowest text-primary shadow-ambient'
-      : 'text-on-surface-variant hover:text-on-surface';
+  /** The same mood again turns it off. */
+  setMood(slug: string | null): void {
+    this.mood.update((current) => (current === slug ? null : slug));
+    this.afterRender(() => this.carousel()?.enter());
   }
 
-  setTab(tab: ExploreTab): void {
-    if (this.activeTab() === tab) return;
-    this.activeTab.set(tab);
-    this.location.replaceState(tab === 'COMMUNITY' ? '/explore/community' : '/explore');
-    if (tab === 'COMMUNITY' && !this.publicTripsService.initialized()) {
-      this.publicTripsService.loadFirstPage(this.searchTerm());
+  clearFilters(): void {
+    this.mood.set(null);
+    this.searchTerm.set('');
+    this.afterRender(() => this.carousel()?.enter());
+  }
+
+  surprise(): void {
+    if (this.visibleTemplates().length < ENOUGH_FOR_SURPRISE) {
+      this.mood.set(null);
+      this.searchTerm.set('');
     }
+    // Only once the carousel has the new list
+    this.afterRender(() => this.carousel()?.spin());
   }
 
   retry(): void {
     this.exploreService.loadFeaturedTemplates();
   }
 
+  openTemplate(trip: FeaturedTemplateResponse, source: HTMLElement): void {
+    this.panel().open({ kind: 'template', trip }, source);
+  }
+
   retryCommunity(): void {
     this.publicTripsService.loadFirstPage(this.searchTerm());
   }
 
-  toggleStyle(slug: string): void {
-    const next = new Set(this.selectedStyles());
-    if (next.has(slug)) {
-      next.delete(slug);
-    } else {
-      next.add(slug);
-    }
-    this.selectedStyles.set(next);
+  toggleCommunity(): void {
+    this.showAllCommunity.update((all) => !all);
+    if (!this.showAllCommunity()) this.publicTripsService.goToPage(0);
+    this.location.replaceState(this.showAllCommunity() ? '/explore/community' : '/explore');
   }
 
-  clearStyleFilter(): void {
-    this.selectedStyles.set(new Set());
-  }
-
-  // --- Templates flow (unchanged) ---
-  onTemplateClick(template: FeaturedTemplateResponse): void {
-    this.templateDialog().open(template.styleSlug, template.slug);
-  }
-
-  onApplyClicked(event: { styleSlug: string; template: TripTemplateDetailResponse }): void {
-    this.applyDialog().open(event.styleSlug, event.template);
-  }
-
-  onTripCreated(_trip: TripResponse): void {
-    this.templateDialog().close();
-    this.toastService.show({ message: 'EXPLORE.APPLY.SUCCESS', type: 'success' });
-  }
-
-  // --- Community flow ---
-  onCommunityCardClick(trip: PublicTripSummaryResponse): void {
-    this.communityPreviewDialog().open(trip.id);
-  }
-
-  onCloneClicked(detail: PublicTripDetailResponse): void {
-    this.cloneDialog().open({
-      tripId: detail.id,
-      tripName: detail.name,
-      durationDays: detail.durationDays,
-    });
-  }
-
-  onCloneSuccess(_trip: TripResponse): void {
-    this.communityPreviewDialog().close();
-    this.toastService.show({ message: 'EXPLORE.COMMUNITY.CLONE.SUCCESS', type: 'success' });
+  openCommunityTrip(trip: PublicTripSummaryResponse, source: HTMLElement): void {
+    this.panel().open({ kind: 'community', trip }, source);
   }
 
   onPageChange(page: number): void {
     this.publicTripsService.goToPage(page);
-    this.communityTop()?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    this.scrollToCommunity('smooth');
+  }
+
+  private describe({ styleSlug, styleName, recommendedSeason }: FeaturedTemplateResponse): string {
+    const season = this.translate.instant(`EXPLORE.SEASON.${recommendedSeason}`);
+    return `${this.moodName({ slug: styleSlug, name: styleName })} ${season}`;
+  }
+
+  private scrollToCommunity(behavior: ScrollBehavior): void {
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.community().nativeElement.scrollIntoView({
+      behavior: still ? 'auto' : behavior,
+      block: 'start',
+    });
+  }
+
+  private afterRender(action: () => void): void {
+    afterNextRender(action, { injector: this.injector });
   }
 }

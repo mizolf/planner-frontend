@@ -2,12 +2,14 @@
 
 ## Overview
 
-All 20 dialogs (`aria-modal="true"`) share one look and one behavior:
+All 19 dialogs (`aria-modal="true"`) but one share one look and one behavior:
 
 - the classes `.dialog-*` in `src/styles/_components.scss`,
 - `DialogDirective` (`appDialog`) in `src/app/shared/directives/dialog.directive.ts`.
 
 Every dialog still opens and closes by itself with a signal and `@if`. The directive only needs to be inside that `@if`.
+
+The exception is `trip-panel` on the explore page. It grows out of a photo, follows the finger and can be caught while it closes, which the directive cannot do. The focus follows the rules below, and Tab stays inside it.
 
 ## Markup
 

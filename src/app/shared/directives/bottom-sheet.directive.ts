@@ -15,13 +15,12 @@ import {
   FULL_TOP,
   SheetDetent,
   SheetPositions,
-  Spring,
   nearestDetent,
-  project,
   sheetOwnsMove,
   sheetPositions,
   softClamp,
 } from "./bottom-sheet-physics";
+import { Spring, project } from "../utils/spring";
 
 /** Movement before a touch counts as a drag and not as a tap. */
 const DRAG_THRESHOLD = 8;

@@ -1,0 +1,78 @@
+:host {
+  display: block;
+}
+
+.stage {
+  container-type: inline-size;
+}
+
+.rail {
+  --slide-width: min(1160px, 100cqw - 48px);
+  --slide-height: clamp(380px, 58svh, 520px);
+  position: relative;
+  height: calc(var(--slide-height) + 32px);
+  overflow-x: clip;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y; // sideways is ours, up and down scrolls the page
+
+  @media (min-width: 640px) {
+    --slide-height: clamp(340px, 54vh, 540px);
+  }
+
+  &.is-dragged {
+    cursor: grabbing;
+  }
+
+  &:focus-visible .is-middle {
+    outline: 3px solid theme("colors.primary-container");
+    outline-offset: -3px;
+  }
+}
+
+.slide {
+  position: absolute;
+  top: 6px;
+  left: calc(50% - var(--slide-width) / 2);
+  width: var(--slide-width);
+  height: var(--slide-height);
+  will-change: transform;
+
+  // `display` of the class would win over the attribute
+  &[hidden] {
+    display: none;
+  }
+}
+
+// Behind white text: dark enough at the bottom for any photo.
+.slide-shade {
+  background: linear-gradient(rgba(0, 15, 33, 0) 38%, rgba(0, 15, 33, 0.8));
+}
+
+.strip {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.thumb {
+  flex: 1 0 128px;
+  max-width: 190px;
+
+  @media (min-width: 640px) {
+    flex-basis: 108px;
+  }
+}
+
+.is-active {
+  box-shadow:
+    0 0 0 2px theme("colors.surface"),
+    0 0 0 5px theme("colors.primary");
+}
+
+.arrow {
+  @apply grid size-12 place-items-center rounded-full bg-surface-container-lowest text-on-surface shadow-ambient;
+  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-default disabled:opacity-40;
+}

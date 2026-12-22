@@ -313,9 +313,9 @@
       "VISIBILITY": {
         "PUBLIC": "Public",
         "PRIVATE": "Private",
-        "MAKE_PUBLIC": "Make this trip public",
+        "MAKE_PUBLIC": "Make this trip public. Others will see the plan and the budget.",
         "MAKE_PRIVATE": "Make this trip private",
-        "PUBLISHED_TOAST": "Trip is now public — anyone can find and clone it.",
+        "PUBLISHED_TOAST": "Trip is now public. Anyone can find it, see its plan and budget, and copy it.",
         "UNPUBLISHED_TOAST": "Trip is now private.",
         "ERROR": "Failed to change visibility. Please try again."
       },
@@ -633,62 +633,95 @@
       "ERROR_NOT_FOUND": "This template is no longer available.",
       "ERROR_GENERIC": "Failed to apply template. Please try again."
     },
-    "PAGE": {
-      "TITLE": "Explore",
-      "SUBTITLE": "Discover curated trip ideas and start planning in one tap.",
-      "BROWSE_BY_STYLE": "Browse by style",
-      "ALL_TEMPLATES": "Trip templates"
-    },
-    "SEARCH_PLACEHOLDER": "Search trips...",
-    "RESULTS": {
-      "STYLES_EMPTY_SEARCH": "No styles match your search.",
-      "TEMPLATES_EMPTY_SEARCH": "No trips match your search."
-    },
-    "FILTER": {
-      "ALL": "All"
-    },
-    "TEMPLATES": {
-      "TAB": "Templates"
-    },
     "COMMUNITY": {
-      "TAB": "Community",
-      "HEADING": "Community trips",
-      "SUBTITLE": "Public itineraries shared by other travelers. Clone any of them into your own private trip.",
       "EMPTY": "No public trips yet. Be the first to share one!",
       "EMPTY_SEARCH": "No public trips match your search.",
       "ERROR_LOADING": "Failed to load community trips. Please try again.",
       "ERROR_NOT_FOUND": "This trip is no longer public.",
-      "MEMBER_COUNT": "{{count}} members",
-      "BY_OWNER": "by {{name}}",
-      "CLONE_BUTTON": "Clone to my trips",
-      "CLONE": {
-        "TITLE": "Clone trip",
-        "SUBTITLE": "Create your own private copy from this itinerary",
-        "START_DATE_LABEL": "Start Date",
-        "START_DATE_REQUIRED": "Start date is required.",
-        "START_DATE_PAST": "Start date must be today or later.",
-        "END_DATE_HINT": "Trip will end {{date}}",
-        "NAME_LABEL": "Trip Name (Optional)",
-        "NAME_PLACEHOLDER": "Override the default name...",
-        "SUBMIT": "Clone",
-        "CANCEL": "Cancel",
-        "SUCCESS": "Trip cloned to your trips!",
-        "ERROR_VALIDATION": "Please check your input and try again.",
-        "ERROR_UNAUTHORIZED": "Your session has expired. Please log in again.",
-        "ERROR_NOT_FOUND": "This trip is no longer public.",
-        "ERROR_GENERIC": "Failed to clone trip. Please try again."
-      }
+      "TITLE": "Trips by other travelers",
+      "SHOW_ALL": "Show all",
+      "SHOW_LESS": "Show less"
     },
     "PAGINATION": {
       "ARIA": "Pagination",
       "PREV": "Previous page",
       "NEXT": "Next page"
     },
-    "COMING_SOON": {
-      "HEADING": "More ways to explore",
-      "BADGE": "Coming soon",
-      "DESTINATIONS_TITLE": "Destinations",
-      "DESTINATIONS_DESC": "Discover places to go, things to do, and local highlights for your next trip."
+    "HERO": {
+      "TITLE": "What kind of trip do you want?",
+      "SEARCH_PLACEHOLDER": "Where to?",
+      "SEARCH_LABEL": "Search trips",
+      "SURPRISE": "Surprise me",
+      "NO_RESULTS": "No trips match.",
+      "SHOW_ALL_TRIPS": "Show all trips"
+    },
+    "MOOD": {
+      "LABEL": "Mood",
+      "ALL": "All",
+      "STYLE": {
+        "nightlife": "Nightlife",
+        "relax": "Relax",
+        "weekend-escape": "Weekend",
+        "adventure": "Adventure"
+      }
+    },
+    "REASON": {
+      "ONE": "Because you like {{first}}",
+      "TWO": "Because you like {{first}} and {{second}}",
+      "INTEREST": {
+        "CULTURE": "culture",
+        "FOOD": "food",
+        "ADVENTURE": "adventure",
+        "NATURE": "nature",
+        "NIGHTLIFE": "nightlife",
+        "SHOPPING": "shopping",
+        "RELAXATION": "relaxation",
+        "HISTORY": "history"
+      }
+    },
+    "COUNT": {
+      "DAYS": {
+        "ONE": "{{count}} day",
+        "FEW": "{{count}} days",
+        "OTHER": "{{count}} days"
+      },
+      "TRAVELERS": {
+        "ONE": "{{count}} traveler",
+        "FEW": "{{count}} travelers",
+        "OTHER": "{{count}} travelers"
+      }
+    },
+    "BUDGET_ABOUT": "budget about",
+    "CAROUSEL": {
+      "LABEL": "Trip ideas. Browse with the left and right arrow keys. After the last one comes the first.",
+      "PREV": "Previous trip",
+      "NEXT": "Next trip",
+      "POSITION": "{{name}}, {{index}} of {{total}}",
+      "OPEN": "View plan"
+    },
+    "PANEL": {
+      "BEST_TIME": "Best time:",
+      "SHARED_BY": "{{name}} shares this plan. You get your own copy to change as you like.",
+      "START": "Go on this trip",
+      "DATE_LABEL": "When do you leave?",
+      "DATE_HINT": "Pick the first day of the trip.",
+      "NEXT_FRIDAY": "Next Friday",
+      "IN_A_MONTH": "In a month",
+      "SEASON_START": {
+        "SPRING": "Start of spring",
+        "SUMMER": "Start of summer",
+        "AUTUMN": "Start of autumn",
+        "WINTER": "Start of winter"
+      },
+      "RETURN": "Return: {{date}}",
+      "BACK": "Back",
+      "SAVE": "Save trip",
+      "SAVING": "Saving…",
+      "SAVED": "Trip saved.",
+      "DATE_REQUIRED": "Pick the day you leave.",
+      "DATE_PAST": "The date must be today or later.",
+      "ERROR_NOT_FOUND": "This trip is no longer available.",
+      "ERROR_GENERIC": "The trip could not be saved. Try again."
     }
   },
   "INVITES": {

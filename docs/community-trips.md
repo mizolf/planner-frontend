@@ -1,5 +1,8 @@
 # Zajednica — Javna putovanja (Faza 2A)
 
+> **Ažuriranje (prosinac 2026.):** tab, kartica i dva dijaloga iz ovog plana više ne postoje. Kako
+> stranica danas radi piše u [`explore-page.md`](explore-page.md). Backend ugovor (odjeljak 2) vrijedi.
+>
 > **Status:** spec za implementaciju. Ovo je razrada **Faze 2A** iz `docs/explore-page.md` (§6).
 > Pokriva **frontend + backend ugovor** (backend je zaseban Spring Boot servis — ovdje je
 > definiran samo ugovor: endpointi, DTO oblici, DB promjena; ne Java kod).
@@ -20,7 +23,7 @@ novi. Jedini stvarno nov obrazac u aplikaciji je **infinite scroll**.
 
 **Zaključane odluke:**
 - Clone preslikava `applyTemplate` semantiku (korisnik bira datum u dijalogu, dani se pomaknu).
-- Clone **NE kopira budžet** izvora (kopija počinje s `budget=null` — budžet je u javnom pregledu skriven).
+- Clone **NE kopira budžet** izvora (kopija počinje s `budget=null` — to je iznos druge grupe).
 - Cover slika = placeholder (gradijent + ikona + destinacija); **bez uploada**.
 - UI = **tab na `/explore`** (ne zasebna stranica) + deep-link ruta.
 - Popis javnih putovanja = **numerirana paginacija** (ne infinite scroll) — leži na postojećem `PageResponse<T>`.
@@ -89,8 +92,8 @@ CloneTripRequest           { startDate: string, name?: string }
 
 - Dan N → `startDate + (N-1)` dana; `endDate = startDate + (durationDays - 1)`.
 - `startTime`/`endTime` aktivnosti su vremena u danu → **kopiraju se nepromijenjeno** (NE pomiču se).
-- `interests` se kopiraju; **`budget` izvora se NE kopira** (kopija dobiva `budget=null` — financijski
-  podatak je u javnom pregledu skriven, pa ga ne prenosimo). `cost` po aktivnosti se također NE kopira.
+- `interests` se kopiraju; **`budget` izvora se NE kopira** (kopija dobiva `budget=null` — to je iznos
+  druge grupe). `cost` po aktivnosti se također NE kopira.
 - Nova kopija je `visibility=PRIVATE`, owner = pozivatelj (korisnik koji klikne Clone), jedini član.
 
 ### 2.5 Privatnost (što izlazi vs skriva)
@@ -101,7 +104,8 @@ CloneTripRequest           { startDate: string, name?: string }
 | Lista članova / emailovi | samo `memberCount` | samo `memberCount` | bez per-člana podataka |
 | Owner ime | izloženo | izloženo | samo display name |
 | Itinerar (dani/aktivnosti/koordinate) | n/a | izloženo | sama svrha |
-| Budžet / cijena aktivnosti | skriveno | skriveno | financijski podatak, privatan |
+| Ukupni budžet | izloženo | izloženo | od prosinca 2026.; `null` ako ga vlasnik nije upisao. Pri objavi to piše u opisu gumba i u poruci |
+| Cijena aktivnosti | skriveno | skriveno | financijski podatak, privatan |
 | Privatna putovanja | isključena | 404 | nisu nabrojiva |
 
 ---
@@ -168,47 +172,9 @@ export class PaginatorComponent {
 Render: « prev | windowed brojevi stranica | next », disabled na rubovima,
 **sakriven kad `totalPages <= 1`**. Explore-page nakon `pageChange` zove `goToPage(p)` + scroll na vrh grida.
 
-### 3.4 `PublicTripCardComponent` — CREATE `features/explore/public-trip-card/`
-Preslika `template-card` layouta (slika lijevo / sadržaj desno). `input.required<PublicTripSummaryResponse>()`
-+ `output cardClick`. Modern API (`input()`/`output()`/`inject()`).
-- **Placeholder cover** (bez `imageUrl`): uvijek gradijent `bg-gradient-to-br from-primary/15 to-tertiary/15`
-  + `material-symbols` ikona + destinacija (obrazac `@else` fallbacka s template kartica).
-- Badge-evi: dani (`EXPLORE.DAYS`), interest pillovi (`TRIPS.INTERESTS.*`), **member-count pill**
-  (`groups` ikona + `EXPLORE.COMMUNITY.MEMBER_COUNT`).
-- Owner red: mali avatar (`initialsOf(ownerDisplayName)`) + ime.
-
-### 3.5 `CommunityPreviewDialogComponent` — CREATE `features/explore/community-preview-dialog/`
-**Duplikat `template-preview-dialog`** (originale NE diramo — lokalna duplikacija umjesto izmjene
-postojeće komponente). Razlike:
-- Čita `publicTripsService.detail / detailLoading / detailError`.
-- `open(id)` → `loadPublicTrip(id)`; `close()` → `clearDetail()`.
-- Dodaje **owner + member-count** red iznad itinerara (template verzija toga nema).
-- Itinerar render **identičan** (imena polja se poklapaju).
-- CTA `EXPLORE.COMMUNITY.CLONE_BUTTON` → `output cloneClicked`, disabled kad nema dana.
-
-### 3.6 `CloneTripDialogComponent` — CREATE `features/explore/clone-trip-dialog/`
-**Duplikat `apply-template-dialog`**. Razlike:
-- Forma: `startDate` (required, `dateNotInPast`) + `name` (maxLength 255) — **bez budget polja**
-  (clone body je `{ startDate, name? }`).
-- Reuse `endDate` computed: `toSignal(startDate.valueChanges)` + `date.setDate(getDate() + (durationDays-1))`
-  (`apply-template-dialog.component.ts:52-60`), `FormFieldComponent`, `BodyScrollLockService`,
-  `dateNotInPast` validator.
-- `onSubmit` zove `publicTripsService.clone(...)`, mapira greške po statusu (400 / 401-403 / 404 /
-  generic), emit `tripCreated`.
-
-### 3.7 Tab na explore-page — MODIFY `explore-page.component.{ts,html}`
-- `.ts`: `activeTab = signal<'TEMPLATES'|'COMMUNITY'>('TEMPLATES')`; `inject(PublicTripsService)`;
-  `setTab(tab)` lazy-loada Zajednicu na prvi ulazak (guard `if (!publicTripsService.initialized())
-  loadFirstPage(searchTerm())`). Zajednički `searchTerm` vozi oba taba — za Zajednicu **debounce ~300ms**
-  → `loadFirstPage(term)` (server-side), za Templates ostaje client-side `filteredTemplates`. Dodati
-  `viewChild` za dva nova dijaloga + handlere `onCommunityCardClick / onCloneClicked / onCloneSuccess / onPageChange`.
-  U `ngOnInit` pročitati rutu (`route.snapshot.data['tab']`) i postaviti početni tab.
-- `.html`: tab bar (obrazac `my-trips-page.component.html:67-100`, `border-b-2` aktivni underline)
-  iznad sadržaja; postojeći templates `<section>` u `@if (activeTab()==='TEMPLATES')`; nova Zajednica
-  sekcija s gridom `app-public-trip-card`, skeleton/error+retry/empty/empty-search stanjima i
-  **`app-paginator` ispod grida**. **Style-filter čipovi vidljivi samo na Templates tabu** (community
-  pretraga je samo name/destination). **Ukloniti Community teaser** karticu; Destinacije teaser
-  **ostaje** (još je vizija) — grid u 1 kolonu. Dodati dva nova dijaloga uz postojeće.
+### 3.4–3.7 Prikaz na stranici Explore
+Kartica, pregled, kloniranje i tab iz prve izvedbe više ne postoje. Zamijenili su ih odjeljak
+„Putovanja drugih putnika” i prozor `trip-panel`. Opis je u [`explore-page.md`](explore-page.md).
 
 ### 3.8 Ruta — MODIFY `app.routes.ts`
 Dodati sibling deep-link koji učita **istu** komponentu:
@@ -278,7 +244,7 @@ MAKE_PUBLIC, MAKE_PRIVATE, PUBLISHED_TOAST, UNPUBLISHED_TOAST, ERROR}`. Ukloniti
 5. **Kloniranje vlastitog javnog tripa** — dopušteno (svjež PRIVATE kopija), bez specijalnog slučaja.
 6. **Stanja liste** — skeleton / error+retry / empty / empty-search; paginator sakriven dok je ≤1 stranica.
 7. **Teardown** — nema sentinela/observera; servis state preživi promjenu taba (cache), nova pretraga refetcha.
-8. **Curenje privatnosti** — FE zove `/trips/public/{id}` (nikad member-gated `/trips/{id}`); DTO bez `members`/`cost`/`budget`.
+8. **Curenje privatnosti** — FE zove `/trips/public/{id}` (nikad member-gated `/trips/{id}`); DTO bez `members`/`cost`.
 9. **Pomak datuma** — server je izvor istine (dan N → start+(N-1)); `endDate` u dijalogu je samo display, mora pratiti istu formulu kao apply dijalog.
 10. **404 vs 403** — javni endpointi vraćaju 404 za privatno/nepostojeće.
 11. **Authorizacija toggle-a** — toggle se renderira samo za `isOwner()` (UX gating); backend i dalje enforce-a owner-only (sigurnost).

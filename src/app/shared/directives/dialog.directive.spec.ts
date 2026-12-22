@@ -15,12 +15,11 @@ import {
   TripMemberResponse,
 } from "../../core/models/trip.model";
 import { ChatMessageResponse } from "../../core/models/chat.model";
-import { TripTemplateDetailResponse } from "../../core/models/explore.model";
+import { FeaturedTemplateResponse, TripTemplateDetailResponse } from "../../core/models/explore.model";
 import { ApplyTemplateDialogComponent } from "../../features/explore/apply-template-dialog/apply-template-dialog.component";
-import { CloneTripDialogComponent } from "../../features/explore/clone-trip-dialog/clone-trip-dialog.component";
-import { CommunityPreviewDialogComponent } from "../../features/explore/community-preview-dialog/community-preview-dialog.component";
 import { StylePreviewDialogComponent } from "../../features/explore/style-preview-dialog/style-preview-dialog.component";
 import { TemplatePreviewDialogComponent } from "../../features/explore/template-preview-dialog/template-preview-dialog.component";
+import { TripPanelComponent } from "../../features/explore/trip-panel/trip-panel.component";
 import { DeclineInviteDialogComponent } from "../../features/invites/decline-invite-dialog.component";
 import { DeleteAccountDialogComponent } from "../../features/settings-page/delete-account-dialog.component";
 import { CreateTripDialogComponent } from "../../features/trips/create-trip-dialog/create-trip-dialog.component";
@@ -102,11 +101,16 @@ const dialogs: DialogCase[] = [
   dialog(AddActivityDialogComponent, (d) => d.open(1, 1, null), "#name"),
   dialog(EditActivityDialogComponent, (d) => d.open(1, 1, { id: 1, name: "Museum" } as ActivityResponse, null), "#name"),
   dialog(ApplyTemplateDialogComponent, (d) => d.open("city", { slug: "rome", name: "Rome", durationDays: 2 } as TripTemplateDetailResponse), "#startDate"),
-  dialog(CloneTripDialogComponent, (d) => d.open({ tripId: 1, tripName: "Rome", durationDays: 2 }), "#startDate"),
 
   dialog(StylePreviewDialogComponent, (d) => d.open("city")),
   dialog(TemplatePreviewDialogComponent, (d) => d.open("city", "rome")),
-  dialog(CommunityPreviewDialogComponent, (d) => d.open(1)),
+  // Not with the directive: it moves by itself, but the focus follows the same rules.
+  dialog(TripPanelComponent, (d) =>
+    d.open(
+      { kind: "template", trip: { id: 1, slug: "rome", styleSlug: "city", name: "Rome", durationDays: 2 } as FeaturedTemplateResponse },
+      document.createElement("div"),
+    ),
+  ),
 ];
 
 /**
