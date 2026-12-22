@@ -59,7 +59,7 @@ describe('NavbarComponent', () => {
     TestBed.flushEffects();
 
     expect(openWindow()).not.toBeNull();
-    expect(openWindow()!.closest('nav')).toBeNull();
+    expect(openWindow()!.closest('header, [data-tabs]')).toBeNull();
     expect(bell().getAttribute('aria-expanded')).toBe('true');
     expect(openWindow()!.contains(document.activeElement)).toBeTrue();
 
@@ -67,6 +67,18 @@ describe('NavbarComponent', () => {
     fixture.detectChanges();
     expect(openWindow()).toBeNull();
     expect(document.activeElement).toBe(bell());
+  });
+
+  // On a small screen the window covers them, so the focus would be out of sight
+  it('takes the tabs out of reach while the notifications are open', () => {
+    const tabs = host.querySelector('[data-tabs]')!;
+    expect(tabs.hasAttribute('inert')).toBeFalse();
+    bell().click();
+    fixture.detectChanges();
+    expect(tabs.hasAttribute('inert')).toBeTrue();
+    bell().click();
+    fixture.detectChanges();
+    expect(tabs.hasAttribute('inert')).toBeFalse();
   });
 
   it('closes the notifications for the profile menu, without a focus on the bell', () => {

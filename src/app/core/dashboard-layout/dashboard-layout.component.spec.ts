@@ -56,6 +56,8 @@ describe('DashboardLayoutComponent', () => {
       await harness.navigateByUrl('/trips/1');
       harness.detectChanges();
       expect(inert(harness)).toBeTrue();
+      const tabs = harness.routeNativeElement!.querySelector<HTMLElement>('[data-tabs]')!;
+      expect(tabs.style.transform).toContain('translateY');
 
       await harness.navigateByUrl('/home');
       harness.detectChanges();

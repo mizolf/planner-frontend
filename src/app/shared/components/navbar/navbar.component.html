@@ -54,10 +54,11 @@
   </div>
 </header>
 
-<!-- The same links on a small screen. On a full-screen page they slide out of the way. -->
+<!-- The same links on a small screen. On a full-screen page they slide out of the way. The
+     notifications window covers them, so the focus must not get there either. -->
 <div
   data-tabs
-  [attr.inert]="hideTabs() ? '' : null"
+  [attr.inert]="hideTabs() || notificationsOpen() ? '' : null"
   [style.transform]="hideTabs() ? 'translateY(110px)' : null"
   class="glass-bar fixed inset-x-4 bottom-4 z-40 rounded-[34px] p-1.5 transition-transform duration-[380ms] ease-[cubic-bezier(.2,.9,.3,1)] [--glass-shadow:0_0_0_1px_rgba(32,48,68,.06),0_10px_32px_rgba(32,48,68,.12)] motion-reduce:transition-none md:hidden">
   <app-nav-links [section]="section()" [tabs]="true" />

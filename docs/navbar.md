@@ -35,17 +35,19 @@ The mark slides to the new link in 380 ms. Without an active link it fades out w
 
 - 64 px high on every screen. The trip page, the chat and the notifications window rely on that (`4rem`, `top-16`).
 - The glass appears when the page has scrolled more than 4 px.
-- The colour behind the transparent bar comes from `DashboardLayoutComponent`, because `<body>` has none. On Explore the coloured background starts 4rem higher, so that its edge does not show under the bar.
+- The colour behind the transparent bar is that of `<body>` (`index.html`). iOS Safari shows it behind its own bars too. On Explore the coloured background starts 4rem higher, so that its edge does not show under the bar.
 
 ## Tabs
 
 - 16 px from the edges, 68 px high. The footer has more room at the bottom below `md`, so that they cover nothing.
 - On a full-screen page (route `data: { fullScreen: true }`, the trip) they slide down and are `inert`, so the keyboard cannot reach them. The layout decides that with `[hideTabs]`.
+- They are `inert` while the notifications window is open too, because it covers them.
 
 ## Profile menu
 
 - Name and email, My Profile, Settings, language, Logout. Name and email are missing until the user has loaded.
 - It closes with Escape (the focus returns to the avatar), a click outside, when the focus leaves it, and when the page changes. A change of the language leaves it open.
+- On a low screen (a phone held sideways) it scrolls, so that Logout stays within reach.
 - It is a plain list of links and buttons, not a `role="menu"`, because that would promise arrow keys.
 - `focusout` without a target does not close it: Safari does not focus a button on click.
 

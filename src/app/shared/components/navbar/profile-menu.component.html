@@ -19,9 +19,10 @@
 @if (open()) {
   <div data-backdrop (click)="close()" class="fixed inset-0 z-40"></div>
 
+  <!-- The bar does not scroll with the page, so on a low screen the menu itself has to -->
   <div
     id="profile-menu"
-    class="absolute right-0 top-full z-50 mt-2 w-[272px] rounded-card bg-surface-container-lowest p-2 font-label text-[15px] font-medium text-on-surface shadow-[0_0_0_1px_rgba(32,48,68,.05),0_16px_48px_rgba(32,48,68,.16)] origin-top-right animate-popover motion-reduce:animate-none">
+    class="thin-scrollbar absolute right-0 top-full z-50 mt-2 max-h-[calc(100dvh-4.5rem)] w-[272px] overflow-y-auto overscroll-contain rounded-card bg-surface-container-lowest p-2 font-label text-[15px] font-medium text-on-surface shadow-[0_0_0_1px_rgba(32,48,68,.05),0_16px_48px_rgba(32,48,68,.16)] origin-top-right animate-popover motion-reduce:animate-none">
     @if (user(); as user) {
       <div data-identity class="px-3 pb-3 pt-2">
         <p class="truncate font-bold">{{ user.fullName }}</p>
