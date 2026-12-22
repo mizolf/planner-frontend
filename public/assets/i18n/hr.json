@@ -207,6 +207,7 @@
   "MY_TRIPS": {
     "TITLE": "Moja putovanja",
     "SUBTITLE": "Sva vaša putovanja na jednom mjestu.",
+    "DAY_OF": "Dan {{day}} od {{total}}",
     "TABS": {
       "ALL": "Sva",
       "UPCOMING": "Nadolazeća",

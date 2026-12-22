@@ -207,6 +207,7 @@
   "MY_TRIPS": {
     "TITLE": "My Trips",
     "SUBTITLE": "All your trips in one place.",
+    "DAY_OF": "Day {{day}} of {{total}}",
     "TABS": {
       "ALL": "All",
       "UPCOMING": "Upcoming",
