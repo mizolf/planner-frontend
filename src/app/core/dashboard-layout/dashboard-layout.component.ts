@@ -15,6 +15,8 @@ import { InviteService } from '../services/invite.service';
   standalone: true,
   imports: [RouterOutlet, TranslateModule, NavbarComponent, ToastComponent, FooterComponent],
   templateUrl: './dashboard-layout.component.html',
+  // The bar is transparent at the top of a page, and <body> has no colour of its own
+  host: { class: 'block bg-surface' },
 })
 export class DashboardLayoutComponent implements OnInit {
   userService = inject(UserService);

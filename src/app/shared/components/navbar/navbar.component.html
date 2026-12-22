@@ -1,22 +1,26 @@
-<!-- Top Navbar -->
-<nav class="bg-surface-container-lowest shadow-ambient sticky top-0 z-50">
-  <!-- max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -->
-   <!-- px-6 lg:px-10 -->
-  <div class="px-6 lg:px-10">
-    <div class="relative flex items-center justify-between h-16">
+<!-- No filter and no transform on the bar itself: they would trap position: fixed elements
+     inside of it. So the glass is a layer of its own behind the content. -->
+<header class="sticky top-0 z-50">
+  <div
+    data-glass
+    aria-hidden="true"
+    class="glass-bar absolute inset-0 transition-opacity duration-200 [--glass-shadow:0_1px_0_rgba(32,48,68,.06),0_8px_28px_rgba(32,48,68,.07)]"
+    [class]="scrolled() ? 'opacity-100' : 'opacity-0'"></div>
 
-      <!-- Left: Logo -->
-      <a routerLink="/home" class="text-primary font-headline text-2xl font-bold tracking-tighter">
+  <div class="relative px-6 lg:px-10">
+    <div class="grid h-16 grid-cols-[1fr_auto_1fr] items-center">
+
+      <a
+        routerLink="/home"
+        class="press flex h-11 items-center justify-self-start rounded-lg font-headline text-2xl font-bold tracking-tighter text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
         plannr.
       </a>
 
       <!-- Center: Nav links (desktop) -->
-      <app-nav-links
-        [section]="section()"
-        class="hidden lg:block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />
+      <app-nav-links [section]="section()" class="hidden lg:block" />
 
-      <!-- Right: Bell + Avatar + Hamburger -->
-      <div class="flex items-center gap-2">
+      <!-- Right: Bell + Avatar + Hamburger. The column is given, because the links can be hidden. -->
+      <div class="col-start-3 flex items-center gap-1 justify-self-end">
         <!-- Notification bell -->
         <button
           #bell
@@ -25,21 +29,21 @@
           aria-haspopup="dialog"
           [attr.aria-expanded]="notificationsOpen()"
           [attr.aria-label]="(hasNewActivity() ? 'NAVBAR.NOTIFICATIONS_ARIA_NEW' : 'NAVBAR.NOTIFICATIONS_ARIA') | translate:{ count: pendingCount() }"
-          class="relative inline-flex items-center justify-center p-2 rounded-lg text-on-surface hover:text-primary hover:bg-primary/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          class="press relative inline-flex size-11 items-center justify-center rounded-full text-on-surface hover:bg-primary/[.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
-          <span class="material-symbols-outlined text-[22px] leading-none">notifications</span>
+          <span aria-hidden="true" class="material-symbols-outlined text-[23px] leading-none">notifications</span>
           @if (pendingCount() > 0) {
             <span
               role="status"
               aria-live="polite"
-              class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-error text-on-error text-[10px] font-label font-bold flex items-center justify-center leading-none">
+              class="absolute right-0.5 top-[3px] min-w-[18px] h-[18px] px-1 rounded-full bg-error text-on-error text-[10px] font-label font-bold flex items-center justify-center leading-none">
               {{ pendingCount() }}
             </span>
           }
           @if (hasNewActivity()) {
             <span
               data-new-activity
-              class="absolute bottom-1 right-1 size-2 rounded-full bg-primary ring-2 ring-surface-container-lowest"></span>
+              class="absolute bottom-2 right-2 size-2 rounded-full bg-primary ring-2 ring-surface"></span>
           }
         </button>
 
@@ -58,9 +62,9 @@
 
     </div>
   </div>
-</nav>
+</header>
 
-<!-- Outside <nav> on purpose: a filter or backdrop-filter on the bar would trap the
+<!-- Outside <header> on purpose: a filter or backdrop-filter on the bar would trap the
      window and its dialogs, because they are position: fixed. -->
 @if (notificationsOpen()) {
   <app-notifications-window (closed)="closeNotifications()" />

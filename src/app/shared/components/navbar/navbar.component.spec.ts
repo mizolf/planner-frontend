@@ -79,6 +79,42 @@ describe('NavbarComponent', () => {
     expect(document.activeElement).not.toBe(bell());
   });
 
+  describe('glass', () => {
+    beforeEach(() => (document.body.style.minHeight = '3000px'));
+    afterEach(() => {
+      window.scrollTo(0, 0);
+      document.body.style.minHeight = '';
+    });
+
+    const scrollTo = (top: number) => {
+      window.scrollTo(0, top);
+      window.dispatchEvent(new Event('scroll'));
+      fixture.detectChanges();
+    };
+    const glass = () => fixture.nativeElement.querySelector('[data-glass]') as HTMLElement;
+
+    it('appears when the page scrolls', () => {
+      expect(glass()).toHaveClass('opacity-0');
+      scrollTo(100);
+      expect(glass()).toHaveClass('opacity-100');
+      expect(glass()).not.toHaveClass('opacity-0');
+      scrollTo(0);
+      expect(glass()).toHaveClass('opacity-0');
+    });
+
+    it('is there from the start on a page that is already scrolled', () => {
+      window.scrollTo(0, 100);
+      fixture = TestBed.createComponent(NavbarComponent);
+      fixture.detectChanges();
+      expect(glass()).toHaveClass('opacity-100');
+    });
+
+    // Its backdrop-filter would trap position: fixed elements inside of it
+    it('contains nothing', () => {
+      expect(glass().childElementCount).toBe(0);
+    });
+  });
+
   it('follows the address', async () => {
     const router = TestBed.inject(Router);
     await router.navigateByUrl('/trips/1?day=4');

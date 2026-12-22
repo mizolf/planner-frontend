@@ -1,4 +1,4 @@
-import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, NgZone, computed, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -11,6 +11,9 @@ import { NotificationsWindowComponent } from '../../../features/notifications/no
 import { NavLinksComponent } from './nav-links.component';
 import { isAccountPage, navSection } from './nav-section';
 import { ProfileMenuComponent } from './profile-menu.component';
+
+/** Up to this many pixels the page counts as not scrolled. */
+const TOP = 4;
 
 @Component({
   selector: 'app-navbar',
@@ -47,8 +50,22 @@ export class NavbarComponent {
   readonly section = computed(() => navSection(this.url()));
   readonly accountPage = computed(() => isAccountPage(this.url()));
 
+  /** Content is under the bar, so the bar needs a background. */
+  readonly scrolled = signal(window.scrollY > TOP);
+
   private readonly bell = viewChild.required<ElementRef<HTMLElement>>('bell');
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
+
+  constructor() {
+    // Outside of the zone: the page needs an update only when the limit is crossed
+    const zone = inject(NgZone);
+    const onScroll = () => {
+      const scrolled = window.scrollY > TOP;
+      if (scrolled !== this.scrolled()) zone.run(() => this.scrolled.set(scrolled));
+    };
+    zone.runOutsideAngular(() => window.addEventListener('scroll', onScroll, { passive: true }));
+    inject(DestroyRef).onDestroy(() => window.removeEventListener('scroll', onScroll));
+  }
 
   toggleNotifications(): void {
     if (this.notificationsOpen()) {
