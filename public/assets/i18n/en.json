@@ -82,6 +82,7 @@
     "LANGUAGE": "Language"
   },
   "NAVBAR": {
+    "USER_MENU_ARIA": "User menu",
     "NOTIFICATIONS_ARIA": "Notifications, pending invites: {{count}}",
     "NOTIFICATIONS_ARIA_NEW": "Notifications, pending invites: {{count}}, new activity"
   },

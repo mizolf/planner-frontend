@@ -1,0 +1,79 @@
+<!-- The circle is smaller than the button. It carries the mark of an account page, the
+     button the focus ring, so that both can be seen at the same time. -->
+<button
+  #avatar
+  data-avatar
+  type="button"
+  (click)="toggle()"
+  [attr.aria-expanded]="open()"
+  [attr.aria-controls]="open() ? 'profile-menu' : null"
+  [attr.aria-label]="'NAVBAR.USER_MENU_ARIA' | translate"
+  class="press group flex size-11 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+  <span
+    class="flex size-9 items-center justify-center rounded-full bg-primary font-label text-sm font-bold text-on-primary transition-colors group-hover:bg-primary-dim"
+    [class]="accountPage() ? 'ring-2 ring-primary ring-offset-2 ring-offset-surface' : ''">
+    {{ initials() }}
+  </span>
+</button>
+
+@if (open()) {
+  <div data-backdrop (click)="close()" class="fixed inset-0 z-40"></div>
+
+  <div
+    id="profile-menu"
+    class="absolute right-0 top-full z-50 mt-2 w-[272px] rounded-card bg-surface-container-lowest p-2 font-label text-[15px] font-medium text-on-surface shadow-[0_0_0_1px_rgba(32,48,68,.05),0_16px_48px_rgba(32,48,68,.16)] origin-top-right animate-popover motion-reduce:animate-none">
+    @if (user(); as user) {
+      <div data-identity class="px-3 pb-3 pt-2">
+        <p class="truncate font-bold">{{ user.fullName }}</p>
+        <p class="truncate text-[13px] text-on-surface-variant">{{ user.email }}</p>
+      </div>
+    }
+
+    <a
+      routerLink="/profile"
+      class="press flex h-12 items-center gap-3 rounded-xl px-3 hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:h-11">
+      <span aria-hidden="true" class="material-symbols-outlined text-[20px]">person</span>
+      {{ 'NAV.MY_PROFILE' | translate }}
+    </a>
+    <a
+      routerLink="/settings"
+      class="press flex h-12 items-center gap-3 rounded-xl px-3 hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:h-11">
+      <span aria-hidden="true" class="material-symbols-outlined text-[20px]">settings</span>
+      {{ 'NAV.SETTINGS' | translate }}
+    </a>
+
+    <div class="flex min-h-[50px] items-center justify-between pl-3 pr-1">
+      <span id="profile-menu-language" class="flex items-center gap-3">
+        <span aria-hidden="true" class="material-symbols-outlined text-[20px]">language</span>
+        {{ 'NAV.LANGUAGE' | translate }}
+      </span>
+      <div
+        role="group"
+        aria-labelledby="profile-menu-language"
+        class="relative flex rounded-xl bg-surface-container-low p-[3px]">
+        <span
+          aria-hidden="true"
+          class="absolute left-[3px] top-[3px] h-9 w-11 rounded-[9px] bg-surface-container-lowest shadow-[0_1px_4px_rgba(32,48,68,.16)] transition-transform duration-[380ms] ease-[cubic-bezier(.2,.9,.3,1)] motion-reduce:transition-none"
+          [style.transform]="'translateX(' + 100 * languages.indexOf(currentLang()) + '%)'"></span>
+        @for (lang of languages; track lang) {
+          <button
+            type="button"
+            (click)="setLang(lang)"
+            [attr.aria-pressed]="currentLang() === lang"
+            class="press relative h-9 w-11 rounded-[9px] text-[13px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            [class]="currentLang() === lang ? 'text-primary' : 'text-on-surface-variant'">
+            {{ lang.toUpperCase() }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <button
+      type="button"
+      (click)="onLogout()"
+      class="press flex h-12 w-full items-center gap-3 rounded-xl px-3 text-left text-error hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:h-11">
+      <span aria-hidden="true" class="material-symbols-outlined text-[20px]">logout</span>
+      {{ 'NAV.LOGOUT' | translate }}
+    </button>
+  </div>
+}

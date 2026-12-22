@@ -69,6 +69,16 @@ describe('NavbarComponent', () => {
     expect(document.activeElement).toBe(bell());
   });
 
+  it('closes the notifications for the profile menu, without a focus on the bell', () => {
+    bell().click();
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('[data-avatar]')!.click();
+    fixture.detectChanges();
+    expect(openWindow()).toBeNull();
+    expect(host.querySelector('#profile-menu')).not.toBeNull();
+    expect(document.activeElement).not.toBe(bell());
+  });
+
   it('follows the address', async () => {
     const router = TestBed.inject(Router);
     await router.navigateByUrl('/trips/1?day=4');

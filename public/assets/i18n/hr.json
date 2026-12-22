@@ -82,6 +82,7 @@
     "LANGUAGE": "Jezik"
   },
   "NAVBAR": {
+    "USER_MENU_ARIA": "Korisnički izbornik",
     "NOTIFICATIONS_ARIA": "Obavijesti, poziva na čekanju: {{count}}",
     "NOTIFICATIONS_ARIA_NEW": "Obavijesti, poziva na čekanju: {{count}}, ima novih aktivnosti"
   },
