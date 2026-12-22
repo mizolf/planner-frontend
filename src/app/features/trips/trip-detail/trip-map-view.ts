@@ -10,10 +10,30 @@ const MAX_ZOOM_DAY = 16;
 export const WORLD_CENTER: L.LatLngTuple = [20, 0];
 export const WORLD_ZOOM = 2;
 
-/** Pixels of the map that are hidden behind the plan: a side panel or a bottom sheet. */
+/** Muted, so the route reads as a connector and not as a competing colour. */
+export const ROUTE_LINE: L.PolylineOptions = {
+  color: "#68788f",
+  weight: 3,
+  opacity: 0.6,
+  dashArray: "6 8",
+};
+
+/** Numbered circle, styled by `.trip-pin` in _components.scss. */
+export function buildPinIcon(index: number): L.DivIcon {
+  return L.divIcon({
+    className: "trip-pin",
+    html: `<span>${index + 1}</span>`,
+    iconSize: [30, 30],
+    iconAnchor: [15, 15],
+    popupAnchor: [0, -18],
+  });
+}
+
+/** Pixels of the map that are covered: by the plan, a card or a column of buttons. */
 export interface MapInsets {
   left: number;
   bottom: number;
+  right?: number;
 }
 
 /**
@@ -67,7 +87,7 @@ function frame(
   const edgeY = Math.min(EDGE, Math.max(0, freeHeight * MAX_EDGE_SHARE));
   map.fitBounds(L.latLngBounds(points), {
     paddingTopLeft: [insets.left + EDGE, edgeY],
-    paddingBottomRight: [EDGE, insets.bottom + edgeY],
+    paddingBottomRight: [(insets.right ?? 0) + EDGE, insets.bottom + edgeY],
     maxZoom,
     animate,
   });

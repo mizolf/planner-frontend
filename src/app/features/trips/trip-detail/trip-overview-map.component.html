@@ -1,0 +1,36 @@
+<!-- relative + z-0 keeps Leaflet's high internal z-indexes below the page content. -->
+<div class="relative z-0 h-full">
+  <!-- Its own z-0 keeps Leaflet's panes below the buttons that follow. -->
+  <div #mapEl class="relative z-0 h-full w-full bg-surface-container-low"></div>
+
+  <!-- CONTROLS_SPACE in the component must match the width and the margin here. -->
+  <div class="absolute top-3 right-3 flex flex-col gap-2">
+    <div class="flex flex-col rounded-xl bg-surface-container-lowest shadow-floating">
+      <button
+        #zoomInButton
+        type="button"
+        (click)="zoomBy(1)"
+        [attr.aria-label]="'TRIPS.DETAIL.MAP.ZOOM_IN' | translate"
+        class="grid place-items-center size-10 rounded-t-xl text-on-surface hover:bg-surface-container-low transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
+        <span aria-hidden="true" class="material-symbols-outlined text-[20px]">add</span>
+      </button>
+      <button
+        type="button"
+        (click)="zoomBy(-1)"
+        [attr.aria-label]="'TRIPS.DETAIL.MAP.ZOOM_OUT' | translate"
+        class="grid place-items-center size-10 rounded-b-xl text-on-surface hover:bg-surface-container-low transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
+        <span aria-hidden="true" class="material-symbols-outlined text-[20px]">remove</span>
+      </button>
+    </div>
+    @if (moved()) {
+      <button
+        type="button"
+        (click)="resetView()"
+        [attr.aria-label]="'TRIPS.DETAIL.MAP.RESET_VIEW' | translate"
+        [title]="'TRIPS.DETAIL.MAP.RESET_VIEW' | translate"
+        class="grid place-items-center size-10 rounded-xl bg-surface-container-lowest shadow-floating text-primary hover:bg-surface-container-low transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
+        <span aria-hidden="true" class="material-symbols-outlined text-[20px]">fit_screen</span>
+      </button>
+    }
+  </div>
+</div>

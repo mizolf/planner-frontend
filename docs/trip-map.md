@@ -92,7 +92,7 @@ selectActivity = output<number>()   // emitira id aktivnosti kad se klikne pin
 > Prihvatljivo jer su popupi prolazni.
 
 ## Pregledna karta: `TripOverviewMapComponent`
-Lokacija: `src/app/features/trips/trip-detail/trip-overview-map.component.ts`. Mirna slika cijelog
+Lokacija: `src/app/features/trips/trip-detail/trip-overview-map.component.ts`. Karta cijelog
 putovanja za početnu stranicu. `TripMapComponent` je za jedan dan i za rad s kartom, zato su odvojene.
 Koristi je `NextTripComponent` (vidi `dashboard.md`), unutar `@defer` bloka.
 
@@ -104,19 +104,28 @@ focusDate = input<string | null>(null)   // yyyy-MM-dd odabranog dana; null = ci
 leftInset = input(0)                     // širina (px) koju lijevo pokriva kartica
 ```
 
-- **Pinovi:** sve aktivnosti s koordinatama, iz svih dana, kao točke (`L.circleMarker`). Nema brojeva,
-  popupa ni rute.
-- **Odabrani dan:** karta se približi na njegove pinove, a ostali pinovi posive. Dan bez pinova ne
-  mijenja kadar. Pomak je animiran, osim uz `prefers-reduced-motion`.
+- **Cijelo putovanje:** sve aktivnosti s koordinatama su točke (`L.circleMarker`). Tanka isprekidana
+  linija spaja točke istog dana po `startTime`. Linija nikad ne spaja dva dana. Nema brojeva ni popupa.
+- **Odabrani dan:** karta se približi na njegove aktivnosti. One dobiju numerirane pinove i liniju kao
+  na ekranu putovanja (`buildPinIcon`, `ROUTE_LINE` iz `trip-map-view.ts`). Ostali dani su sive točke
+  bez linija. Dan bez pinova ne mijenja kadar. Pomak je animiran, osim uz `prefers-reduced-motion`.
+- **Više zapisa na isti datum:** svaki ima svoju liniju i brojeve od 1, kao na ekranu putovanja.
 - **Kadar:** iste funkcije kao na ekranu putovanja (`frameDay`, `frameDestination`), inače bez animacije.
-  Bez pinova pokaže odredište, a bez odredišta svijet.
-- **Bez interakcije:** povlačenje, zoom, dodir i tipkovnica su isključeni. Stranica se zato normalno
-  lista preko karte, a karta nije na putu tipke Tab. Poveznice u atribuciji ostaju dostupne.
+  Bez pinova pokaže odredište, a bez odredišta svijet. `CONTROLS_SPACE` čuva mjesto za gumbe desno.
+- **Kretanje:** miš povlači kartu, dva prsta je pomiču i zumiraju, a gumbi + i − zumiraju oko sredine
+  vidljivog dijela. Kotačić i jedan prst listaju stranicu. Povlačenje je zato uključeno samo uz
+  `(pointer: fine)`: inače Leaflet postavi `touch-action: none` i stranica se ne lista.
+- **`moved`:** true nakon što korisnik pomakne kartu. Tada se pojavi gumb za povratak, a promjena
+  veličine više ne mijenja kadar. Odabir dana i novi podaci to ponište.
+- **Brza promjena dana:** Leaflet zanemari novi prikaz dok traje zoom. Zato se kadar ponovno postavi
+  na `zoomend`, ako korisnik nije pomaknuo kartu.
+- **Tipkovnica:** karta i pinovi nisu na putu tipke Tab, a gumbi jesu.
 - **Veličina:** određuje je roditelj (npr. `class="block absolute inset-0"`). `ResizeObserver` javi
   svaku promjenu i karta ponovno namjesti kadar. Dok nema veličinu, pokazuje svijet, jer Leaflet ne
   može izračunati kadar za prazan prostor.
 - **Z-index:** `relative z-0` na elementu karte, kao i kod `TripMapComponent`.
-- Pravila za `app-trip-map` u `_components.scss` ovdje ne trebaju: nema panela odozdo ni zoom gumba.
+- Pravila za `app-trip-map` u `_components.scss` ovdje ne trebaju: nema panela odozdo, a gumbi su u
+  predlošku komponente (Leafletovi natpisi nisu prevedeni).
 - Testovi: `trip-overview-map.component.spec.ts`. Pločice su u njima zamijenjene praznim slikama, pa
   ne trebaju mrežu.
 
@@ -162,6 +171,7 @@ Podloga je mirna, siva karta, da pinovi i ruta budu u prvom planu.
 ### i18n (`public/assets/i18n/en.json` + `hr.json`)
 - `TRIPS.DETAIL.MAP.NO_LOCATIONS`
 - `TRIPS.DETAIL.MAP.HIDDEN_COUNT` (`{{count}}`)
+- `TRIPS.DETAIL.MAP.ZOOM_IN`, `ZOOM_OUT`, `RESET_VIEW` (pregledna karta)
 
 ## Dependencies
 - `leaflet`, `@types/leaflet` (dev).

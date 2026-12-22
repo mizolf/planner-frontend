@@ -60,6 +60,7 @@ nextTripDetail, nextTripDetailFailed
 - **From `lg` up** the card is in the normal flow and the map lies behind it, so the card decides the height. The glass is a separate layer behind the content. `CARD_SPACE` in `next-trip.component.ts` must match the card's width and margin in the template.
 - **Below `lg`** the map is a strip and the card is under it.
 - The map (`TripOverviewMapComponent`, see `trip-map.md`) is in a `@defer` block, so Leaflet and MapLibre are not in the code of the home page.
+- The user can move the map, but the wheel and one finger still scroll the page. See `trip-map.md`.
 - The budget needs the trip details. A trip with a budget keeps space for it, so the card does not jump.
 - **Below `lg`** the image is only a thumbnail and the status chip is on the map. This keeps the map and the days close enough to see both.
 - The button says "Open plan", not "Continue planning", because a `VIEWER` cannot edit.
@@ -78,7 +79,7 @@ nextTripDetail, nextTripDetailFailed
 
 ### Choosing a day
 
-A click on a day keeps the user on the home page and zooms the map in on that day. A second click, or "Whole trip", goes back.
+A click on a day keeps the user on the home page and zooms the map in on that day. Its activities get numbered pins, joined by a line in the order of their start times. A second click, or "Whole trip", goes back.
 
 - `HomePageComponent.selectedDay` holds the choice together with the trip id, so it is forgotten when the next trip changes.
 - The button on the card becomes "Open day" and links to `/trips/:id?day=<id>`. A day without a day record keeps "Open plan".

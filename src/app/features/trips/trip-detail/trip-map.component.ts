@@ -21,17 +21,16 @@ import { formatTime } from "../../../shared/utils/format-time";
 import { addBaseLayer } from "./trip-map-base-layer";
 import {
   MapInsets,
+  ROUTE_LINE,
   WORLD_CENTER,
   WORLD_ZOOM,
+  buildPinIcon,
   frameDay,
   frameDestination,
   pinPadding,
   popupPadding,
 } from "./trip-map-view";
 import { locatedActivities } from "./trip-pins";
-
-/** Muted route line so it reads as a connector, not a competing colour. */
-const ROUTE_COLOR = "#68788f";
 
 @Component({
   selector: "app-trip-map",
@@ -216,12 +215,7 @@ export class TripMapComponent implements OnDestroy {
     });
 
     if (located.length >= 2) {
-      this.routeLine = L.polyline(latlngs, {
-        color: ROUTE_COLOR,
-        weight: 3,
-        opacity: 0.6,
-        dashArray: "6 8",
-      }).addTo(map);
+      this.routeLine = L.polyline(latlngs, ROUTE_LINE).addTo(map);
     }
 
     this.updatePopupPadding();
@@ -267,15 +261,4 @@ function appendLine(parent: HTMLElement, text: string, className: string): void 
   p.className = className;
   p.textContent = text;
   parent.appendChild(p);
-}
-
-/** Numbered circle, styled by `.trip-pin` in _components.scss. */
-function buildPinIcon(index: number): L.DivIcon {
-  return L.divIcon({
-    className: "trip-pin",
-    html: `<span>${index + 1}</span>`,
-    iconSize: [30, 30],
-    iconAnchor: [15, 15],
-    popupAnchor: [0, -18],
-  });
 }
