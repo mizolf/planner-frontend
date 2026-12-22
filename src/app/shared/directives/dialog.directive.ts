@@ -36,7 +36,9 @@ export class DialogDirective {
   private readonly panel: HTMLElement = inject(ElementRef).nativeElement;
   private readonly opener = document.activeElement as HTMLElement | null;
   /** For when the opener disappears: the cancelled invite takes its button along. */
-  private readonly around = this.opener?.closest<HTMLElement>("[role=dialog]");
+  private readonly around = this.opener?.closest<HTMLElement>(
+    "[role=dialog], [data-focus-fallback]",
+  );
 
   private entering: Animation[] = [];
   /** How the closed panel is placed. The CSS decides, as it depends on the screen. */

@@ -54,4 +54,26 @@ describe('FeaturedTripComponent', () => {
     expect(dayMarks('IN_PROGRESS', '2026-12-10', '2026-12-31')).toEqual([]);
     expect(dayMarks('UPCOMING', '2027-01-12', '2027-01-14')).toEqual([]);
   });
+
+  it('has no empty paragraph without a description', () => {
+    const description = (text: string | null) => {
+      const fixture = TestBed.createComponent(FeaturedTripComponent);
+      fixture.componentRef.setInput('trip', {
+        id: 1,
+        name: 'Trip 1',
+        destination: 'Oslo, Norway',
+        status: 'UPCOMING',
+        startDate: '2027-01-12',
+        endDate: '2027-01-14',
+        description: text,
+        imageUrl: null,
+      } as TripResponse);
+      fixture.detectChanges();
+      return fixture.nativeElement.querySelector('[data-description]')?.textContent.trim();
+    };
+
+    expect(description('Snow and sauna')).toBe('Snow and sauna');
+    expect(description('')).toBeUndefined();
+    expect(description(null)).toBeUndefined();
+  });
 });

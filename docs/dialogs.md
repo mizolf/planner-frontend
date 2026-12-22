@@ -45,7 +45,7 @@ When a dialog opens, the focus goes to the first of these that exists:
 2. the first field of the form,
 3. the dialog itself (the previews, whose content is still loading).
 
-When it closes, the focus returns to the button that opened it. If that button is gone, it goes to the window (`role="dialog"`) around it. Example: a cancelled invite disappears together with its button, so the focus goes to the members window.
+When it closes, the focus returns to the button that opened it. If that button is gone, it goes to the window (`role="dialog"`) around it. Example: a cancelled invite disappears together with its button, so the focus goes to the members window. A part of a page can do the same with `data-focus-fallback` and `tabindex="-1"`. Example: on the timeline of My Trips, a planned free time disappears together with its button.
 
 If neither exists any more, the focus is lost. This happens for example after a day is deleted.
 

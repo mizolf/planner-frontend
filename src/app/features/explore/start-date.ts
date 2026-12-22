@@ -1,5 +1,5 @@
 import { Season } from '../../core/models/explore.model';
-import { parseLocalDate } from '../../shared/utils/parse-local-date';
+import { toIsoDate } from '../../shared/utils/iso-date';
 
 export interface StartDateOption {
   labelKey: string;
@@ -39,16 +39,4 @@ export function startDateOptions(season: Season | null, today = new Date()): Sta
   return options.filter(
     (option, i) => options.findIndex((other) => other.date === option.date) === i,
   );
-}
-
-export function addDays(date: string, days: number): string {
-  const result = parseLocalDate(date);
-  result.setDate(result.getDate() + days);
-  return toIsoDate(result);
-}
-
-/** In local time; toISOString() would give the day before east of Greenwich. */
-export function toIsoDate(date: Date): string {
-  const two = (value: number) => String(value).padStart(2, '0');
-  return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
 }

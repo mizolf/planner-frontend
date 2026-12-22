@@ -1,0 +1,88 @@
+<!-- The line and its dots. The line of every item touches the next one. -->
+<ng-template #dot let-color>
+  <div aria-hidden="true" class="relative flex justify-center">
+    <span class="absolute inset-y-0 w-0.5 bg-surface-dim"></span>
+    <span class="relative mt-7 size-4 rounded-full ring-4 ring-surface" [class]="color"></span>
+  </div>
+</ng-template>
+
+<ng-template #todayLabel>
+  <p class="font-label font-bold text-on-surface">{{ 'MY_TRIPS.TIMELINE.TODAY' | translate }}</p>
+  <p class="font-body text-sm text-on-surface-variant">{{ today | localizedDate }}</p>
+</ng-template>
+
+<!-- A planned free time disappears together with its button, so the focus comes here -->
+<section data-focus-fallback tabindex="-1" aria-labelledby="timeline-heading" class="outline-none">
+  <h2 id="timeline-heading" class="sr-only">{{ 'MY_TRIPS.TIMELINE.HEADING' | translate }}</h2>
+  <ol>
+    @if (!isTravelling()) {
+      <li class="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-4 sm:grid-cols-[6.5rem_1.25rem_minmax(0,1fr)] sm:gap-x-5">
+        <div class="hidden pt-5 text-right sm:block"><ng-container [ngTemplateOutlet]="todayLabel" /></div>
+        <ng-container [ngTemplateOutlet]="dot" [ngTemplateOutletContext]="{ $implicit: 'bg-on-surface' }" />
+        <div class="min-h-[4.5rem] pt-5"><div class="sm:hidden"><ng-container [ngTemplateOutlet]="todayLabel" /></div></div>
+      </li>
+    }
+
+    @for (item of items(); track item.kind === 'trip' ? item.trip.id : item.from) {
+      <li class="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-4 sm:grid-cols-[6.5rem_1.25rem_minmax(0,1fr)] sm:gap-x-5">
+        @if (item.kind === 'trip') {
+          <!-- On a phone there is no room for this column; the dates are on the card too -->
+          <div class="hidden pt-5 text-right sm:block">
+            @if (item.trip === firstTrip() && isTravelling()) {
+              <ng-container [ngTemplateOutlet]="todayLabel" />
+            } @else {
+              <p class="font-headline text-2xl font-extrabold leading-none text-on-surface first-letter:uppercase">
+                {{ item.trip.startDate | localizedDate:'monthShort' }}
+              </p>
+              @if (item.year) {
+                <p class="mt-1 font-mono text-sm text-on-surface-variant">{{ item.year }}</p>
+              }
+            }
+          </div>
+          <ng-container
+            [ngTemplateOutlet]="dot"
+            [ngTemplateOutletContext]="{ $implicit: item.trip.status === 'IN_PROGRESS' ? 'bg-tertiary' : 'bg-primary' }" />
+          <div class="min-w-0 py-2.5">
+            @if (item.trip === firstTrip()) {
+              <app-featured-trip [trip]="item.trip" />
+            } @else {
+              <app-trip-row [trip]="item.trip" />
+            }
+          </div>
+        } @else {
+          <div class="hidden sm:block"></div>
+          <ng-container [ngTemplateOutlet]="dot" [ngTemplateOutletContext]="{ $implicit: 'bg-surface-dim' }" />
+          <div class="min-w-0 py-2.5">
+            <button
+              type="button"
+              (click)="plan.emit(item.from)"
+              class="flex min-h-[4.5rem] w-full flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-card border-2 border-dashed border-surface-dim px-5 py-3 text-left transition-colors hover:border-primary hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span>
+                <span class="block font-headline font-bold text-on-surface">
+                  @if (item.days; as days) {
+                    @if (freeLength(days); as length) {
+                      {{ length.count | plural:length.key }}
+                    }
+                  } @else {
+                    {{ 'MY_TRIPS.TIMELINE.NO_MORE_PLANS' | translate }}
+                  }
+                </span>
+                <span class="mt-0.5 block font-body text-sm text-on-surface-variant">
+                  @if (item.to; as to) {
+                    {{ item.from | localizedDateRange:to }}
+                  } @else {
+                    {{ 'MY_TRIPS.TIMELINE.FROM' | translate:{ date: item.from | localizedDate } }}
+                  }
+                </span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-label text-sm font-semibold text-primary">
+                <span aria-hidden="true" class="material-symbols-outlined text-[20px]">add</span>
+                {{ 'MY_TRIPS.TIMELINE.PLAN' | translate }}
+              </span>
+            </button>
+          </div>
+        }
+      </li>
+    }
+  </ol>
+</section>

@@ -1,6 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { TripResponse } from '../../../core/models/trip.model';
 import { LocalizedDateRangePipe } from '../../../shared/pipes/localized-date-range.pipe';
 import { currentTripDay, TripTimingPipe } from '../../../shared/pipes/trip-timing.pipe';
@@ -15,7 +16,7 @@ type DayMark = 'past' | 'today' | 'future';
 @Component({
   selector: 'app-featured-trip',
   standalone: true,
-  imports: [NgClass, RouterLink, LocalizedDateRangePipe, TripTimingPipe, TripPhotoComponent],
+  imports: [NgClass, RouterLink, TranslateModule, LocalizedDateRangePipe, TripTimingPipe, TripPhotoComponent],
   templateUrl: './featured-trip.component.html',
 })
 export class FeaturedTripComponent {

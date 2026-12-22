@@ -62,8 +62,9 @@ export class CreateTripDialogComponent {
     if (this.isOpen()) this.close();
   }
 
-  open(): void {
-    this.form.reset();
+  /** @param startDate yyyy-MM-dd to fill in; the end is never guessed. */
+  open(startDate = ''): void {
+    this.form.reset({ startDate });
     this.coords.set(null);
     this.errorMessage.set(null);
     this.isOpen.set(true);

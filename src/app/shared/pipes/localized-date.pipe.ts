@@ -6,6 +6,7 @@ type LocalizedDateFormat =
   | 'mediumDate'
   | 'fullDate'
   | 'monthYear'
+  | 'monthShort'
   | 'shortTime'
   | 'weekdayShort'
   | 'dayOfMonth';
@@ -14,6 +15,7 @@ const FORMATS: Record<LocalizedDateFormat, Intl.DateTimeFormatOptions> = {
   mediumDate: { year: 'numeric', month: 'short', day: 'numeric' },
   fullDate: { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' },
   monthYear: { year: 'numeric', month: 'long' },
+  monthShort: { month: 'short' },
   shortTime: { hour: 'numeric', minute: '2-digit' },
   weekdayShort: { weekday: 'short' },
   dayOfMonth: { day: 'numeric' },

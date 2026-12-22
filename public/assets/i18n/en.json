@@ -210,15 +210,27 @@
     "TITLE": "My Trips",
     "SUBTITLE": "All your trips in one place.",
     "DAY_OF": "Day {{day}} of {{total}}",
-    "NOW": "Now",
-    "NEXT": "Next",
-    "UPCOMING": "Upcoming",
-    "AFTER_THAT": "After that",
     "COMPLETED": "Completed",
-    "NO_MORE_PLANS": "Nothing else planned.",
     "SUMMARY": {
       "RETURN": "You return {{when}}.",
       "DEPARTURE": "Next departure: {{when}}."
+    },
+    "TIMELINE": {
+      "HEADING": "Trips and free time",
+      "TODAY": "Today",
+      "FREE_DAYS": {
+        "ONE": "{{count}} free day",
+        "FEW": "{{count}} free days",
+        "OTHER": "{{count}} free days"
+      },
+      "FREE_WEEKS": {
+        "ONE": "{{count}} free week",
+        "FEW": "{{count}} free weeks",
+        "OTHER": "{{count}} free weeks"
+      },
+      "NO_MORE_PLANS": "Nothing planned after that",
+      "FROM": "from {{date}}",
+      "PLAN": "Plan a trip"
     },
     "SEARCH_PLACEHOLDER": "Name, place or month",
     "SEARCH_LABEL": "Search trips",

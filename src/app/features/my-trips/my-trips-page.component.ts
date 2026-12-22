@@ -8,8 +8,8 @@ import { groupTrips } from '../../shared/utils/trip-groups';
 import { searchTrips } from '../../shared/utils/trip-search';
 import { CreateTripDialogComponent } from '../trips/create-trip-dialog/create-trip-dialog.component';
 import { CompletedTripComponent } from './completed-trip/completed-trip.component';
-import { FeaturedTripComponent } from './featured-trip/featured-trip.component';
 import { TripRowComponent } from './trip-row/trip-row.component';
+import { TripTimelineComponent } from './trip-timeline/trip-timeline.component';
 
 @Component({
   selector: 'app-my-trips-page',
@@ -17,7 +17,7 @@ import { TripRowComponent } from './trip-row/trip-row.component';
   imports: [
     TranslateModule,
     CreateTripDialogComponent,
-    FeaturedTripComponent,
+    TripTimelineComponent,
     TripRowComponent,
     CompletedTripComponent,
   ],
@@ -36,6 +36,10 @@ export class MyTripsPageComponent implements OnInit {
 
   readonly hasTrips = computed(() => this.trips().length > 0);
   readonly groups = computed(() => groupTrips(this.trips()));
+  readonly activeTrips = computed(() => {
+    const { featured, upcoming } = this.groups();
+    return featured ? [featured, ...upcoming] : [];
+  });
   readonly isTravelling = computed(() => this.groups().featured?.status === 'IN_PROGRESS');
 
   /** When the running trip ends, in words; null when no trip is running. */
@@ -46,8 +50,7 @@ export class MyTripsPageComponent implements OnInit {
 
   /** When the first upcoming trip starts, in words; null when there is none. */
   readonly departureTime = computed(() => {
-    const { featured, upcoming } = this.groups();
-    const trip = [featured, ...upcoming].find((t) => t?.status === 'UPCOMING');
+    const trip = this.activeTrips().find((t) => t.status === 'UPCOMING');
     return trip ? this.timeUntil(trip.startDate) : null;
   });
 
@@ -61,8 +64,8 @@ export class MyTripsPageComponent implements OnInit {
     this.tripService.loadTrips();
   }
 
-  openCreateTripDialog(): void {
-    this.dialog.open();
+  openCreateTripDialog(startDate?: string): void {
+    this.dialog.open(startDate);
   }
 
   retryLoadTrips(): void {

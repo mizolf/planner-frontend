@@ -46,15 +46,14 @@
     }
   </div>
 
-  <!-- Loading: the shape of the large card and the list next to it -->
+  <!-- Loading: the shape of the timeline, the large card and two rows -->
   @if (tripsLoading()) {
-    <div class="animate-pulse grid gap-8 lg:grid-cols-[7fr_5fr]">
-      <div class="h-96 rounded-hero bg-surface-container-low"></div>
-      <div class="space-y-3">
-        @for (_ of [1, 2, 3]; track $index) {
-          <div class="h-24 rounded-card bg-surface-container-low"></div>
-        }
-      </div>
+    <div class="animate-pulse space-y-5 pl-9 sm:pl-[10.25rem]">
+      <div class="h-[4.5rem] rounded-card bg-surface-container-low"></div>
+      <div class="h-96 lg:h-80 rounded-hero bg-surface-container-low"></div>
+      @for (_ of [1, 2]; track $index) {
+        <div class="h-24 rounded-card bg-surface-container-low"></div>
+      }
     </div>
   }
 
@@ -126,31 +125,8 @@
       }
     } @else {
       <div class="space-y-12">
-        @if (groups().featured; as trip) {
-          <div class="grid gap-8 lg:grid-cols-[7fr_5fr]">
-            <section class="flex flex-col min-w-0">
-              <h2 class="mb-4 text-xl font-bold font-headline tracking-tight text-on-surface">
-                {{ (isTravelling() ? 'MY_TRIPS.NOW' : 'MY_TRIPS.NEXT') | translate }}
-              </h2>
-              <!-- As tall as the list next to it, but a long list must not stretch the image forever -->
-              <app-featured-trip class="flex grow lg:max-h-[34rem]" [trip]="trip" />
-            </section>
-
-            <section class="min-w-0">
-              <h2 class="mb-4 text-xl font-bold font-headline tracking-tight text-on-surface">
-                {{ (isTravelling() ? 'MY_TRIPS.UPCOMING' : 'MY_TRIPS.AFTER_THAT') | translate }}
-              </h2>
-              @if (groups().upcoming.length > 0) {
-                <ul class="space-y-3">
-                  @for (trip of groups().upcoming; track trip.id) {
-                    <li><app-trip-row [trip]="trip" /></li>
-                  }
-                </ul>
-              } @else {
-                <p class="font-body text-on-surface-variant">{{ 'MY_TRIPS.NO_MORE_PLANS' | translate }}</p>
-              }
-            </section>
-          </div>
+        @if (activeTrips().length > 0) {
+          <app-trip-timeline [trips]="activeTrips()" (plan)="openCreateTripDialog($event)" />
         } @else {
           <!-- Every trip is completed -->
           <section class="flex flex-col items-center justify-center min-h-80 px-6 py-12 text-center rounded-hero bg-surface-container-lowest shadow-ambient">

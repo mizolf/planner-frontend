@@ -57,7 +57,6 @@ describe('MyTripsPageComponent', () => {
 
     expect(links('app-featured-trip')).toEqual(['/trips/3']);
     expect(links('app-trip-row')).toEqual(['/trips/4', '/trips/2']);
-    expect(host.textContent).toContain('MY_TRIPS.NOW');
     expect(host.textContent).toContain('MY_TRIPS.SUMMARY.RETURN');
     expect(host.textContent).toContain('MY_TRIPS.SUMMARY.DEPARTURE');
   });
@@ -70,25 +69,55 @@ describe('MyTripsPageComponent', () => {
     );
 
     expect(links('app-completed-trip')).toEqual(['/trips/3', '/trips/1']);
-    expect(host.textContent).toContain('MY_TRIPS.NEXT');
     expect(host.textContent).not.toContain('MY_TRIPS.SUMMARY.RETURN');
   });
 
   it('invites to a new trip when all are completed', () => {
     loadTrips(trip(1, 'COMPLETED', '2025-01-10'));
 
-    expect(query('app-featured-trip')).toBeNull();
+    expect(query('app-trip-timeline')).toBeNull();
     expect(host.textContent).toContain('HOME.ALL_COMPLETED.TITLE');
     expect(host.textContent).toContain('MY_TRIPS.SUBTITLE');
     expect(links('app-completed-trip')).toEqual(['/trips/1']);
   });
 
-  it('says so when nothing else is planned', () => {
+  it('shows a single running trip', () => {
     loadTrips(trip(1, 'IN_PROGRESS', '2026-12-18'));
 
-    expect(host.textContent).toContain('MY_TRIPS.NO_MORE_PLANS');
+    expect(links('app-featured-trip')).toEqual(['/trips/1']);
+    expect(query('app-trip-row')).toBeNull();
+    expect(host.textContent).toContain('MY_TRIPS.TIMELINE.NO_MORE_PLANS');
     expect(host.textContent).not.toContain('MY_TRIPS.SUMMARY.DEPARTURE');
     expect(host.textContent).not.toContain('MY_TRIPS.COMPLETED');
+  });
+
+  it('opens a new trip that starts on the first free day', () => {
+    loadTrips(trip(1, 'UPCOMING', '2099-02-11', '2099-02-14'));
+
+    button('MY_TRIPS.TIMELINE.NO_MORE_PLANS')!.click();
+    fixture.detectChanges();
+    expect((query('#startDate') as HTMLInputElement).value).toBe('2099-02-15');
+    expect((query('#endDate') as HTMLInputElement).value).toBe('');
+    fixture.componentInstance.dialog.close();
+  });
+
+  it('keeps the focus on the timeline when the planned free time is gone', () => {
+    loadTrips(trip(1, 'UPCOMING', '2099-02-11', '2099-02-14'));
+    const free = button('MY_TRIPS.TIMELINE.NO_MORE_PLANS')!;
+    free.focus();
+    free.click();
+    fixture.detectChanges();
+
+    const { dialog } = fixture.componentInstance;
+    dialog.form.patchValue({ name: 'Rome', destination: 'Rome, Italy', endDate: '2099-02-20' });
+    dialog.onSubmit();
+    http
+      .expectOne({ method: 'POST', url: `${environment.apiUrl}/trips` })
+      .flush(trip(2, 'UPCOMING', '2099-02-15', '2099-02-20'));
+    fixture.detectChanges();
+
+    expect(free.isConnected).toBeFalse();
+    expect(document.activeElement).toBe(query('app-trip-timeline section'));
   });
 
   it('invites to the first trip when there are none', () => {
@@ -125,7 +154,7 @@ describe('MyTripsPageComponent', () => {
       search('vienna');
 
       expect(links('app-trip-row')).toEqual(['/trips/2']);
-      expect(query('app-featured-trip')).toBeNull();
+      expect(query('app-trip-timeline')).toBeNull();
       expect(query('app-completed-trip')).toBeNull();
       expect(query('[role="status"]')!.textContent).toContain('MY_TRIPS.RESULTS');
     });
