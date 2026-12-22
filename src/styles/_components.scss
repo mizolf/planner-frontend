@@ -270,3 +270,23 @@ app-trip-map .leaflet-top.leaflet-right {
   position: absolute;
   overflow: hidden;
 }
+
+/* The answer to a press comes at once, letting go is softer. */
+.press {
+  transition:
+    transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1),
+    background-color 200ms;
+
+  &:active:not(:disabled) {
+    transform: scale(var(--press-scale, 0.96));
+    transition-duration: 60ms, 200ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:active:not(:disabled) {
+      transform: none;
+    }
+  }
+}

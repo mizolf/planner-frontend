@@ -1,5 +1,8 @@
 # Zajednica — Javna putovanja (Faza 2A)
 
+> **Ažuriranje (prosinac 2026.):** tab, kartica i dva dijaloga iz ovog plana više ne postoje. Kako
+> stranica danas radi piše u [`explore-page.md`](explore-page.md). Backend ugovor (odjeljak 2) vrijedi.
+>
 > **Status:** spec za implementaciju. Ovo je razrada **Faze 2A** iz `docs/explore-page.md` (§6).
 > Pokriva **frontend + backend ugovor** (backend je zaseban Spring Boot servis — ovdje je
 > definiran samo ugovor: endpointi, DTO oblici, DB promjena; ne Java kod).
@@ -168,47 +171,9 @@ export class PaginatorComponent {
 Render: « prev | windowed brojevi stranica | next », disabled na rubovima,
 **sakriven kad `totalPages <= 1`**. Explore-page nakon `pageChange` zove `goToPage(p)` + scroll na vrh grida.
 
-### 3.4 `PublicTripCardComponent` — CREATE `features/explore/public-trip-card/`
-Preslika `template-card` layouta (slika lijevo / sadržaj desno). `input.required<PublicTripSummaryResponse>()`
-+ `output cardClick`. Modern API (`input()`/`output()`/`inject()`).
-- **Placeholder cover** (bez `imageUrl`): uvijek gradijent `bg-gradient-to-br from-primary/15 to-tertiary/15`
-  + `material-symbols` ikona + destinacija (obrazac `@else` fallbacka s template kartica).
-- Badge-evi: dani (`EXPLORE.DAYS`), interest pillovi (`TRIPS.INTERESTS.*`), **member-count pill**
-  (`groups` ikona + `EXPLORE.COMMUNITY.MEMBER_COUNT`).
-- Owner red: mali avatar (`initialsOf(ownerDisplayName)`) + ime.
-
-### 3.5 `CommunityPreviewDialogComponent` — CREATE `features/explore/community-preview-dialog/`
-**Duplikat `template-preview-dialog`** (originale NE diramo — lokalna duplikacija umjesto izmjene
-postojeće komponente). Razlike:
-- Čita `publicTripsService.detail / detailLoading / detailError`.
-- `open(id)` → `loadPublicTrip(id)`; `close()` → `clearDetail()`.
-- Dodaje **owner + member-count** red iznad itinerara (template verzija toga nema).
-- Itinerar render **identičan** (imena polja se poklapaju).
-- CTA `EXPLORE.COMMUNITY.CLONE_BUTTON` → `output cloneClicked`, disabled kad nema dana.
-
-### 3.6 `CloneTripDialogComponent` — CREATE `features/explore/clone-trip-dialog/`
-**Duplikat `apply-template-dialog`**. Razlike:
-- Forma: `startDate` (required, `dateNotInPast`) + `name` (maxLength 255) — **bez budget polja**
-  (clone body je `{ startDate, name? }`).
-- Reuse `endDate` computed: `toSignal(startDate.valueChanges)` + `date.setDate(getDate() + (durationDays-1))`
-  (`apply-template-dialog.component.ts:52-60`), `FormFieldComponent`, `BodyScrollLockService`,
-  `dateNotInPast` validator.
-- `onSubmit` zove `publicTripsService.clone(...)`, mapira greške po statusu (400 / 401-403 / 404 /
-  generic), emit `tripCreated`.
-
-### 3.7 Tab na explore-page — MODIFY `explore-page.component.{ts,html}`
-- `.ts`: `activeTab = signal<'TEMPLATES'|'COMMUNITY'>('TEMPLATES')`; `inject(PublicTripsService)`;
-  `setTab(tab)` lazy-loada Zajednicu na prvi ulazak (guard `if (!publicTripsService.initialized())
-  loadFirstPage(searchTerm())`). Zajednički `searchTerm` vozi oba taba — za Zajednicu **debounce ~300ms**
-  → `loadFirstPage(term)` (server-side), za Templates ostaje client-side `filteredTemplates`. Dodati
-  `viewChild` za dva nova dijaloga + handlere `onCommunityCardClick / onCloneClicked / onCloneSuccess / onPageChange`.
-  U `ngOnInit` pročitati rutu (`route.snapshot.data['tab']`) i postaviti početni tab.
-- `.html`: tab bar (obrazac `my-trips-page.component.html:67-100`, `border-b-2` aktivni underline)
-  iznad sadržaja; postojeći templates `<section>` u `@if (activeTab()==='TEMPLATES')`; nova Zajednica
-  sekcija s gridom `app-public-trip-card`, skeleton/error+retry/empty/empty-search stanjima i
-  **`app-paginator` ispod grida**. **Style-filter čipovi vidljivi samo na Templates tabu** (community
-  pretraga je samo name/destination). **Ukloniti Community teaser** karticu; Destinacije teaser
-  **ostaje** (još je vizija) — grid u 1 kolonu. Dodati dva nova dijaloga uz postojeće.
+### 3.4–3.7 Prikaz na stranici Explore
+Kartica, pregled, kloniranje i tab iz prve izvedbe više ne postoje. Zamijenili su ih odjeljak
+„Putovanja drugih putnika” i prozor `trip-panel`. Opis je u [`explore-page.md`](explore-page.md).
 
 ### 3.8 Ruta — MODIFY `app.routes.ts`
 Dodati sibling deep-link koji učita **istu** komponentu:

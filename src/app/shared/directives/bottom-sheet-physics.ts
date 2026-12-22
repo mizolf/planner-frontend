@@ -37,12 +37,6 @@ export function sheetOwnsMove(
   return dy > 0 ? scrollTop <= 0 : !atFull;
 }
 
-/** Where a flick would come to rest, like a scroll that is slowing down. */
-export function project(position: number, velocity: number): number {
-  const deceleration = 0.996;
-  return position + ((velocity / 1000) * deceleration) / (1 - deceleration);
-}
-
 export function nearestDetent(
   position: number,
   positions: SheetPositions,
@@ -65,46 +59,4 @@ export function softClamp(value: number, min: number, max: number): number {
 function resist(overshoot: number): number {
   const limit = 120;
   return (overshoot * limit * 0.55) / (limit + 0.55 * overshoot);
-}
-
-/** A spring that always continues from its current position and speed. */
-export class Spring {
-  velocity = 0;
-  private target: number;
-  private damping = 1;
-
-  constructor(public value: number) {
-    this.target = value;
-  }
-
-  /** `velocity` in px/s. A real flick gets a small bounce, everything else none. */
-  animateTo(target: number, velocity = this.velocity): void {
-    this.target = target;
-    this.velocity = velocity;
-    this.damping = Math.abs(velocity) > 250 ? 0.8 : 1;
-  }
-
-  jumpTo(value: number): void {
-    this.value = this.target = value;
-    this.velocity = 0;
-  }
-
-  /** Advances by `seconds` and returns true once the spring has come to rest. */
-  step(seconds: number): boolean {
-    const stiffness = (2 * Math.PI) / 0.35;
-    const steps = Math.ceil(seconds / 0.004);
-    const dt = seconds / steps;
-    for (let i = 0; i < steps; i++) {
-      this.velocity +=
-        (-stiffness * stiffness * (this.value - this.target) -
-          2 * this.damping * stiffness * this.velocity) *
-        dt;
-      this.value += this.velocity * dt;
-    }
-    if (Math.abs(this.value - this.target) < 0.5 && Math.abs(this.velocity) < 5) {
-      this.jumpTo(this.target);
-      return true;
-    }
-    return false;
-  }
 }

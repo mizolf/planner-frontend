@@ -12,7 +12,7 @@ import { coverLabel, coverTone } from '../../../shared/utils/trip-cover';
   host: { class: 'relative block overflow-hidden' },
 })
 export class TripPhotoComponent {
-  readonly trip = input.required<TripResponse>();
+  readonly trip = input.required<Pick<TripResponse, 'id' | 'destination' | 'imageUrl'>>();
   /** Writes a short place name on the gradient; too small to read on a thumbnail. */
   readonly showLabel = input(false);
 

@@ -1,12 +1,11 @@
 import {
   FULL_TOP,
-  Spring,
   nearestDetent,
-  project,
   sheetOwnsMove,
   sheetPositions,
   softClamp,
 } from "./bottom-sheet-physics";
+import { project } from "../utils/spring";
 
 describe("bottom sheet physics", () => {
   const positions = sheetPositions(780, 150);
@@ -49,35 +48,5 @@ describe("bottom sheet physics", () => {
     const pulled = softClamp(72 - 100, 72, 630);
     expect(pulled).toBeLessThan(72);
     expect(pulled).toBeGreaterThan(72 - 100);
-  });
-
-  describe("Spring", () => {
-    const settle = (spring: Spring) => {
-      const seen: number[] = [];
-      for (let i = 0; i < 300 && !spring.step(1 / 60); i++) seen.push(spring.value);
-      return seen;
-    };
-
-    it("comes to rest on its target without overshooting", () => {
-      const spring = new Spring(630);
-      spring.animateTo(390);
-      const seen = settle(spring);
-
-      expect(spring.value).toBe(390);
-      expect(Math.min(...seen)).toBeGreaterThan(389);
-    });
-
-    it("turns around from where it is, without a jump", () => {
-      const spring = new Spring(630);
-      spring.animateTo(72);
-      for (let i = 0; i < 6; i++) spring.step(1 / 60);
-      const before = spring.value;
-      spring.animateTo(630);
-      spring.step(1 / 600);
-
-      expect(Math.abs(spring.value - before)).toBeLessThan(10);
-      settle(spring);
-      expect(spring.value).toBe(630);
-    });
   });
 });

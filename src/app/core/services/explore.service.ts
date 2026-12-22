@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, tap, throwError } from 'rxjs';
+import { Observable, Subscription, tap, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import {
@@ -41,6 +41,7 @@ export class ExploreService {
 
   private readonly styleCache = new Map<string, TripStyleDetailResponse>();
   private readonly templateCache = new Map<string, TripTemplateDetailResponse>();
+  private templateRequest?: Subscription;
 
   readonly styles = this._styles.asReadonly();
   readonly stylesLoading = this._stylesLoading.asReadonly();
@@ -139,6 +140,8 @@ export class ExploreService {
   }
 
   loadTemplate(styleSlug: string, templateSlug: string): void {
+    // A late answer must not replace the template that was opened after it
+    this.templateRequest?.unsubscribe();
     this._currentTemplateError.set(null);
 
     const key = `${styleSlug}/${templateSlug}`;
@@ -152,7 +155,7 @@ export class ExploreService {
     this._currentTemplate.set(null);
     this._currentTemplateLoading.set(true);
 
-    this.http
+    this.templateRequest = this.http
       .get<TripTemplateDetailResponse>(`${this.apiUrl}/styles/${styleSlug}/templates/${templateSlug}`)
       .subscribe({
         next: (template) => {
@@ -194,6 +197,8 @@ export class ExploreService {
   }
 
   clearCurrentTemplate(): void {
+    this.templateRequest?.unsubscribe();
+    this._currentTemplateLoading.set(false);
     this._currentTemplate.set(null);
     this._currentTemplateError.set(null);
   }

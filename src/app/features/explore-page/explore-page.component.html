@@ -1,206 +1,168 @@
-<div class="px-6 lg:px-10 py-8 max-w-7xl mx-auto">
+<section class="relative isolate pb-7 pt-6 sm:pt-9" [attr.aria-label]="'EXPLORE.HERO.TITLE' | translate">
+  <div aria-hidden="true" class="tint absolute inset-0 -z-10" [style.background-color]="tint()"></div>
 
-  <!-- Hero / intro header + search -->
-  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
-    <!-- Title -->
-    <div class="flex items-start gap-4">
-      <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-        <span class="material-symbols-outlined text-primary text-[26px]">explore</span>
+  <div class="mx-auto max-w-7xl px-6 lg:px-10">
+    <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3.5 lg:grid-cols-[minmax(0,1fr)_17rem_auto]">
+      <h1 class="col-span-2 text-balance font-headline text-4xl font-extrabold leading-[1.05] tracking-tighter text-on-surface sm:text-5xl lg:col-span-1">
+        {{ 'EXPLORE.HERO.TITLE' | translate }}
+      </h1>
+      <div class="relative">
+        <span aria-hidden="true" class="material-symbols-outlined pointer-events-none absolute left-3.5 top-3 text-on-surface-variant">search</span>
+        <input
+          #searchInput
+          type="search"
+          autocomplete="off"
+          [value]="searchTerm()"
+          (input)="searchTerm.set(searchInput.value)"
+          [placeholder]="'EXPLORE.HERO.SEARCH_PLACEHOLDER' | translate"
+          [attr.aria-label]="'EXPLORE.HERO.SEARCH_LABEL' | translate"
+          class="h-12 w-full rounded-xl bg-surface-container-lowest pl-11 pr-3.5 font-body text-on-surface shadow-sm placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary" />
       </div>
-      <div>
-        <h1 class="text-4xl sm:text-5xl font-extrabold font-headline tracking-tighter text-on-surface">
-          {{ 'EXPLORE.PAGE.TITLE' | translate }}
-        </h1>
-        <p class="text-lg text-on-surface-variant font-body mt-2">
-          {{ 'EXPLORE.PAGE.SUBTITLE' | translate }}
-        </p>
-      </div>
-    </div>
-
-    <!-- Search bar -->
-    <div class="relative w-full sm:w-72 shrink-0">
-      <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant/60 text-[20px] pointer-events-none">
-        search
-      </span>
-      <input
-        #searchInput
-        type="text"
-        [value]="searchTerm()"
-        (input)="searchTerm.set(searchInput.value)"
-        [placeholder]="'EXPLORE.SEARCH_PLACEHOLDER' | translate"
-        class="w-full pl-11 pr-4 py-2.5 bg-surface-container-lowest rounded-md shadow-sm font-body text-sm text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary-container transition" />
+      <button
+        type="button"
+        data-surprise
+        (click)="surprise()"
+        [disabled]="templates().length < 2"
+        class="press inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-xl bg-primary px-5 font-label font-bold text-on-primary hover:bg-primary-dim disabled:opacity-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary-container">
+        <span aria-hidden="true" class="material-symbols-outlined text-[22px]">casino</span>
+        {{ 'EXPLORE.HERO.SURPRISE' | translate }}
+      </button>
     </div>
   </div>
 
-  <!-- Tab bar (tonal pill group) -->
-  <div class="inline-flex flex-wrap items-center gap-1 bg-surface-container-low rounded-full p-1 mb-6">
-    <button type="button" (click)="setTab('TEMPLATES')"
-      class="px-4 py-2 rounded-full font-label text-sm font-semibold transition-colors"
-      [ngClass]="tabClasses('TEMPLATES')">
-      {{ 'EXPLORE.TEMPLATES.TAB' | translate }}
-    </button>
-    <button type="button" (click)="setTab('COMMUNITY')"
-      class="px-4 py-2 rounded-full font-label text-sm font-semibold transition-colors"
-      [ngClass]="tabClasses('COMMUNITY')">
-      {{ 'EXPLORE.COMMUNITY.TAB' | translate }}
-    </button>
-  </div>
-
-  <!-- ============ TEMPLATES TAB ============ -->
-  @if (activeTab() === 'TEMPLATES') {
-    <section class="mb-12">
-      <h2 class="text-2xl font-bold font-headline text-on-surface mb-4">
-        {{ 'EXPLORE.PAGE.ALL_TEMPLATES' | translate }}
-      </h2>
-
-      <!-- Style filter chips (multi-select; empty = all) -->
-      @if (templates().length > 0) {
-        <div class="flex flex-wrap gap-2 mb-6">
-          <button type="button" (click)="clearStyleFilter()"
-            class="px-4 py-1.5 rounded-full font-label text-sm font-semibold transition-all"
-            [class.bg-primary]="selectedStyles().size === 0"
-            [class.text-on-primary]="selectedStyles().size === 0"
-            [class.shadow-ambient]="selectedStyles().size === 0"
-            [class.bg-surface-container-low]="selectedStyles().size > 0"
-            [class.text-on-surface-variant]="selectedStyles().size > 0">
-            {{ 'EXPLORE.FILTER.ALL' | translate }}
-          </button>
-          @for (style of availableStyles(); track style.slug) {
-            <button type="button" (click)="toggleStyle(style.slug)"
-              class="px-4 py-1.5 rounded-full font-label text-sm font-semibold transition-all"
-              [class.bg-primary]="selectedStyles().has(style.slug)"
-              [class.text-on-primary]="selectedStyles().has(style.slug)"
-              [class.shadow-ambient]="selectedStyles().has(style.slug)"
-              [class.bg-surface-container-low]="!selectedStyles().has(style.slug)"
-              [class.text-on-surface-variant]="!selectedStyles().has(style.slug)">
-              {{ style.name }}
-            </button>
-          }
-        </div>
-      }
-
-      <!-- Loading skeleton -->
-      @if (loading()) {
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          @for (_ of [1, 2, 3, 4]; track $index) {
-            <div class="h-48 bg-surface-container-low rounded-card animate-pulse"></div>
-          }
-        </div>
-      }
-
-      <!-- Error -->
-      @else if (error()) {
-        <div class="flex flex-col items-center justify-center py-16 text-center bg-surface-container-lowest rounded-card shadow-ambient">
-          <span class="material-symbols-outlined text-5xl text-error/40 mb-3">cloud_off</span>
-          <p class="text-error font-label mb-4 text-sm">{{ error()! | translate }}</p>
+  @if (templates().length > 0) {
+    <div class="mx-auto max-w-7xl lg:px-10">
+      <div role="group" [attr.aria-label]="'EXPLORE.MOOD.LABEL' | translate" class="moods mt-3.5 flex gap-2 overflow-x-auto px-6 py-1.5 lg:-mx-1 lg:px-1">
+        <button
+          type="button"
+          data-mood=""
+          (click)="setMood(null)"
+          [attr.aria-pressed]="mood() === null"
+          class="mood press px-5">
+          {{ 'EXPLORE.MOOD.ALL' | translate }}
+        </button>
+        @for (style of moods(); track style.slug) {
           <button
             type="button"
-            (click)="retry()"
-            class="px-6 py-2.5 bg-primary text-on-primary rounded-lg font-label text-sm font-semibold hover:bg-primary-dim transition-colors">
-            {{ 'EXPLORE.RETRY' | translate }}
+            [attr.data-mood]="style.slug"
+            (click)="setMood(style.slug)"
+            [attr.aria-pressed]="mood() === style.slug"
+            class="mood press gap-3 pl-2.5 pr-5">
+            <span aria-hidden="true" class="fan">
+              @for (template of style.examples; track template.id) {
+                <app-trip-photo [trip]="template" class="fan-photo" />
+              }
+            </span>
+            {{ moodName(style) }}
           </button>
-        </div>
-      }
-
-      <!-- Empty: no templates at all -->
-      @else if (templates().length === 0) {
-        <div class="flex flex-col items-center justify-center py-16 text-center">
-          <div class="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-            <span class="material-symbols-outlined text-4xl text-primary">explore</span>
-          </div>
-          <p class="text-on-surface-variant font-body">{{ 'EXPLORE.EMPTY' | translate }}</p>
-        </div>
-      }
-
-      <!-- Empty search: templates exist but none match the term -->
-      @else if (filteredTemplates().length === 0) {
-        <div class="flex flex-col items-center justify-center py-16 text-center">
-          <span class="material-symbols-outlined text-5xl text-on-surface-variant/40 mb-3">search_off</span>
-          <p class="text-on-surface-variant font-body">{{ 'EXPLORE.RESULTS.TEMPLATES_EMPTY_SEARCH' | translate }}</p>
-        </div>
-      }
-
-      <!-- Templates grid (2 per row on desktop, 1 on mobile) -->
-      @else {
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          @for (template of filteredTemplates(); track template.id) {
-            <app-template-card [template]="template" (cardClick)="onTemplateClick($event)" />
-          }
-        </div>
-      }
-    </section>
-  }
-
-  <!-- ============ COMMUNITY TAB ============ -->
-  @if (activeTab() === 'COMMUNITY') {
-    <section class="mb-12" #communityTop>
-      <h2 class="text-2xl font-bold font-headline text-on-surface mb-1">
-        {{ 'EXPLORE.COMMUNITY.HEADING' | translate }}
-      </h2>
-      <p class="text-sm text-on-surface-variant font-body mb-6">
-        {{ 'EXPLORE.COMMUNITY.SUBTITLE' | translate }}
-      </p>
-
-      <!-- Loading skeleton -->
-      @if (communityLoading()) {
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          @for (_ of [1, 2, 3, 4]; track $index) {
-            <div class="h-48 bg-surface-container-low rounded-card animate-pulse"></div>
-          }
-        </div>
-      }
-
-      <!-- Error -->
-      @else if (communityError()) {
-        <div class="flex flex-col items-center justify-center py-16 text-center bg-surface-container-lowest rounded-card shadow-ambient">
-          <span class="material-symbols-outlined text-5xl text-error/40 mb-3">cloud_off</span>
-          <p class="text-error font-label mb-4 text-sm">{{ communityError()! | translate }}</p>
-          <button
-            type="button"
-            (click)="retryCommunity()"
-            class="px-6 py-2.5 bg-primary text-on-primary rounded-lg font-label text-sm font-semibold hover:bg-primary-dim transition-colors">
-            {{ 'EXPLORE.RETRY' | translate }}
-          </button>
-        </div>
-      }
-
-      <!-- Empty (search vs bare) -->
-      @else if (communityTrips().length === 0) {
-        @if (hasCommunitySearch()) {
-          <div class="flex flex-col items-center justify-center py-16 text-center">
-            <span class="material-symbols-outlined text-5xl text-on-surface-variant/40 mb-3">search_off</span>
-            <p class="text-on-surface-variant font-body">{{ 'EXPLORE.COMMUNITY.EMPTY_SEARCH' | translate }}</p>
-          </div>
-        } @else {
-          <div class="flex flex-col items-center justify-center py-16 text-center">
-            <div class="w-20 h-20 rounded-full bg-secondary/10 flex items-center justify-center mb-4">
-              <span class="material-symbols-outlined text-4xl text-secondary">groups</span>
-            </div>
-            <p class="text-on-surface-variant font-body">{{ 'EXPLORE.COMMUNITY.EMPTY' | translate }}</p>
-          </div>
         }
-      }
-
-      <!-- Community grid + paginator -->
-      @else {
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          @for (trip of communityTrips(); track trip.id) {
-            <app-public-trip-card [trip]="trip" (cardClick)="onCommunityCardClick($event)" />
-          }
-        </div>
-        <app-paginator
-          [page]="communityPage()"
-          [totalPages]="communityTotalPages()"
-          (pageChange)="onPageChange($event)" />
-      }
-    </section>
+      </div>
+    </div>
   }
-</div>
 
-<!-- Dialog flow: template preview -> apply -->
-<app-template-preview-dialog (applyClicked)="onApplyClicked($event)" />
-<app-apply-template-dialog (tripCreated)="onTripCreated($event)" />
+  <!-- Trip ideas -->
+  @if (error(); as message) {
+    <div class="mx-auto max-w-7xl px-6 py-16 text-center lg:px-10">
+      <p class="mb-4 font-label text-sm text-error">{{ message | translate }}</p>
+      <button type="button" data-retry-templates (click)="retry()" class="dialog-button dialog-button-primary">
+        {{ 'EXPLORE.RETRY' | translate }}
+      </button>
+    </div>
+  } @else if (loading()) {
+    <div aria-hidden="true" class="mt-3.5 animate-pulse">
+      <!-- The same size as a slide of the carousel, so that nothing jumps when it arrives -->
+      <div class="mx-auto mt-5 h-[clamp(380px,58svh,520px)] w-[min(1160px,100%-48px)] rounded-hero bg-surface-container sm:h-[clamp(340px,54vh,540px)]"></div>
+      <div class="mx-auto mt-8 flex max-w-7xl gap-3 overflow-hidden px-6 lg:px-10">
+        @for (_ of [1, 2, 3, 4, 5, 6]; track $index) {
+          <div class="aspect-[16/10] w-32 shrink-0 rounded-xl bg-surface-container sm:w-40"></div>
+        }
+      </div>
+    </div>
+  } @else if (templates().length === 0) {
+    <p class="px-6 py-16 text-center font-body text-on-surface-variant">{{ 'EXPLORE.EMPTY' | translate }}</p>
+  } @else {
+    @if (visibleTemplates().length === 0) {
+      <div role="status" class="px-6 py-16 text-center">
+        <p class="mb-3 font-body text-on-surface-variant">{{ 'EXPLORE.HERO.NO_RESULTS' | translate }}</p>
+        <button
+          type="button"
+          data-show-all-trips
+          (click)="clearFilters(); searchInput.focus()"
+          class="press h-12 rounded-xl px-5 font-label font-bold text-primary hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          {{ 'EXPLORE.HERO.SHOW_ALL_TRIPS' | translate }}
+        </button>
+      </div>
+    }
+    <app-trip-carousel
+      class="mt-3.5"
+      [templates]="visibleTemplates()"
+      [interests]="interests()"
+      (activeChange)="active.set($event)"
+      (opened)="openTemplate($event.trip, $event.source)" />
+  }
+</section>
 
-<!-- Dialog flow: community preview -> clone -->
-<app-community-preview-dialog (cloneClicked)="onCloneClicked($event)" />
-<app-clone-trip-dialog (tripCreated)="onCloneSuccess($event)" />
+<!-- Trips of other travelers -->
+<section #community aria-labelledby="community-title" class="mx-auto max-w-7xl scroll-mt-16 px-6 pb-14 pt-9 lg:px-10">
+  <div class="mb-4 flex min-h-12 items-center justify-between gap-4">
+    <h2 id="community-title" class="font-headline text-2xl font-extrabold leading-tight tracking-tight text-on-surface sm:text-3xl">
+      {{ 'EXPLORE.COMMUNITY.TITLE' | translate }}
+    </h2>
+    @if (canToggleCommunity()) {
+      <button
+        type="button"
+        data-show-all
+        (click)="toggleCommunity()"
+        [attr.aria-expanded]="showAllCommunity()"
+        class="press h-12 shrink-0 rounded-xl px-5 font-label font-bold text-primary hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        {{ (showAllCommunity() ? 'EXPLORE.COMMUNITY.SHOW_LESS' : 'EXPLORE.COMMUNITY.SHOW_ALL') | translate }}
+      </button>
+    }
+  </div>
+
+  @if (communityError(); as message) {
+    <div class="py-10 text-center">
+      <p class="mb-4 font-label text-sm text-error">{{ message | translate }}</p>
+      <button type="button" data-retry-community (click)="retryCommunity()" class="dialog-button dialog-button-primary">
+        {{ 'EXPLORE.RETRY' | translate }}
+      </button>
+    </div>
+  } @else if (communityLoading()) {
+    <div aria-hidden="true" class="cards animate-pulse">
+      @for (_ of [1, 2, 3]; track $index) {
+        <div class="aspect-[16/11] rounded-card bg-surface-container-low"></div>
+      }
+    </div>
+  } @else {
+    <div class="cards">
+      @for (trip of visibleCommunityTrips(); track trip.id) {
+        <button
+          type="button"
+          data-community-trip
+          (click)="openCommunityTrip(trip, photo)"
+          class="card press rounded-card text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-surface">
+          <div #photo data-photo class="aspect-[16/11] overflow-hidden rounded-card bg-surface-container">
+            <app-trip-photo [trip]="trip" class="card-photo size-full text-5xl" [showLabel]="true" />
+          </div>
+          <h3 class="mt-3 break-words font-headline text-lg font-bold leading-snug text-on-surface">{{ trip.name }}</h3>
+          <p class="font-body text-[15px] text-on-surface-variant">
+            {{ trip.durationDays | plural:'EXPLORE.COUNT.DAYS' }} · {{ trip.memberCount | plural:'EXPLORE.COUNT.TRAVELERS' }} · {{ trip.ownerDisplayName }}
+          </p>
+        </button>
+      } @empty {
+        <p class="col-span-full py-10 text-center font-body text-on-surface-variant">
+          {{ (searching() ? 'EXPLORE.COMMUNITY.EMPTY_SEARCH' : 'EXPLORE.COMMUNITY.EMPTY') | translate }}
+        </p>
+      }
+    </div>
+    @if (showAllCommunity() || searching()) {
+      <app-paginator
+        [page]="communityPage()"
+        [totalPages]="communityTotalPages()"
+        (pageChange)="onPageChange($event)" />
+    }
+  }
+</section>
+
+<!-- Last and on its own: it is position: fixed, and moves in the coordinates of the screen -->
+<app-trip-panel />
