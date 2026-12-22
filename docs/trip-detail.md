@@ -89,7 +89,7 @@ The map fills everything below the navbar on every screen size, and the plan flo
 | No budget, some costs | Only the spent amount |
 | No budget, no costs | Nothing |
 
-No currency sign, because the app does not store a currency. The component has no margins and its host is inline, so the parent sets `class="block"` and the spacing.
+Amounts are in euros (`90 € / 800 €`). The sign is fixed in the template, because the app does not store a currency. The component has no margins and its host is inline, so the parent sets `class="block"` and the spacing.
 
 ## Activity list
 

@@ -32,7 +32,7 @@ describe('TripBudgetComponent', () => {
     render(trip(200, [30, null], [20]));
 
     expect(bar()?.getAttribute('aria-valuenow')).toBe('25');
-    expect(host.textContent).toContain('50 / 200');
+    expect(host.textContent).toContain('50\u00a0€ / 200\u00a0€');
     expect(host.textContent).toContain('25%');
     expect(host.textContent).toContain('TRIPS.DETAIL.SPENT_LABEL');
   });
@@ -50,7 +50,7 @@ describe('TripBudgetComponent', () => {
 
     expect(bar()).toBeNull();
     expect(host.textContent).toContain('TRIPS.DETAIL.SPENT_LABEL');
-    expect(host.textContent).toContain('40');
+    expect(host.textContent).toContain('40\u00a0€');
   });
 
   it('renders nothing without a budget and costs', () => {

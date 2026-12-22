@@ -21,7 +21,7 @@
           <span class="material-symbols-outlined text-[16px]">warning</span>
         }
         {{ (overBudget() ? 'TRIPS.DETAIL.OVER_BUDGET' : 'TRIPS.DETAIL.SPENT_LABEL') | translate }}
-        <span class="font-semibold tabular-nums">{{ totalSpent() | number:'1.0-2' }}<span class="font-normal"> / {{ trip().budget | number:'1.0-2' }}</span></span>
+        <span class="font-semibold tabular-nums">{{ totalSpent() | number:'1.0-2' }}&nbsp;€<span class="font-normal"> / {{ trip().budget | number:'1.0-2' }}&nbsp;€</span></span>
       </span>
       <span
         class="font-semibold tabular-nums"
@@ -32,6 +32,6 @@
   <div class="flex items-center gap-1.5 text-sm font-label text-on-surface-variant">
     <span class="material-symbols-outlined text-[16px] text-on-surface-variant/70">savings</span>
     <span>{{ 'TRIPS.DETAIL.SPENT_LABEL' | translate }}</span>
-    <span class="text-on-surface font-semibold tabular-nums">{{ totalSpent() | number:'1.0-2' }}</span>
+    <span class="text-on-surface font-semibold tabular-nums">{{ totalSpent() | number:'1.0-2' }}&nbsp;€</span>
   </div>
 }
