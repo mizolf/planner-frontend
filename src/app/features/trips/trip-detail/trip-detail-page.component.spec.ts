@@ -6,7 +6,9 @@ import {
 } from "@angular/common/http/testing";
 import { provideRouter } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
+import { TranslateModule } from "@ngx-translate/core";
 import { environment } from "../../../../environments/environment";
+import { TripDetailHeaderComponent } from "./trip-detail-header.component";
 import { TripDetailPageComponent } from "./trip-detail-page.component";
 
 const detail = (id: number, dayIds: number[]) => ({
@@ -78,5 +80,28 @@ describe("TripDetailPageComponent selected day", () => {
     await open(1, "?day=12", [11, 12, 13]);
     const page = await open(2, "?day=22", [21, 22]);
     expect(page.selectedDayId()).toBe(22);
+  });
+});
+
+describe("TripDetailHeaderComponent", () => {
+  it("leads back to my trips, the active item of the navigation", () => {
+    TestBed.configureTestingModule({
+      imports: [TripDetailHeaderComponent, TranslateModule.forRoot()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+    const fixture = TestBed.createComponent(TripDetailHeaderComponent);
+    fixture.componentRef.setInput("trip", {
+      ...detail(1, []),
+      name: "Oslo",
+      startDate: "2027-02-11",
+      endDate: "2027-02-18",
+      status: "PLANNED",
+    });
+    fixture.detectChanges();
+    const links: HTMLAnchorElement[] = Array.from(
+      fixture.nativeElement.querySelectorAll("a"),
+    );
+    const back = links.find((link) => link.textContent!.includes("TRIPS.DETAIL.BACK"))!;
+    expect(back.getAttribute("href")).toBe("/my-trips");
   });
 });

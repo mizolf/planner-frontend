@@ -72,6 +72,7 @@
     }
   },
   "NAV": {
+    "MAIN_ARIA": "Glavna navigacija",
     "DASHBOARD": "Početna",
     "MY_TRIPS": "Moja putovanja",
     "EXPLORE": "Istraži",
@@ -81,6 +82,7 @@
     "LANGUAGE": "Jezik"
   },
   "NAVBAR": {
+    "USER_MENU_ARIA": "Korisnički izbornik",
     "NOTIFICATIONS_ARIA": "Obavijesti, poziva na čekanju: {{count}}",
     "NOTIFICATIONS_ARIA_NEW": "Obavijesti, poziva na čekanju: {{count}}, ima novih aktivnosti"
   },
@@ -277,7 +279,7 @@
       "OTHER": "Ostalo"
     },
     "DETAIL": {
-      "BACK": "Početna",
+      "BACK": "Moja putovanja",
       "DESTINATION_KICKER": "Odredište",
       "OVERVIEW_TITLE": "Pregled puta",
       "DATE_SEPARATOR": "–",

@@ -38,7 +38,7 @@ Limits: every device has its own dot, and only the last 20 events are checked. O
 
 ## Behavior
 
-- **From `sm` up** it is a small window under the bell. **Below `sm`** it fills the screen under the navbar, and the page behind does not scroll.
+- **From `sm` up** it is a small window under the bell. **Below `sm`** it fills the screen under the navbar, and the page behind does not scroll. It also covers the tabs at the bottom.
 - It closes with Escape, the close button, a click anywhere else, and when the page changes.
 - The focus moves into the window and returns to the bell. When an answered invite disappears with the focused button, the focus goes to the window.
 - Escape belongs to the question about declining while that is open.
@@ -53,9 +53,9 @@ Limits: every device has its own dot, and only the last 20 events are checked. O
 
 The parts are independent, so an error in one does not hide the other. If a refresh fails, the older list and the dot stay.
 
-## Why it is outside `<nav>`
+## Why it is outside `<header>`
 
-The window and the dialog inside it are `position: fixed`. A `filter`, `backdrop-filter` or `transform` on the bar would trap them in it, so the window comes after `<nav>` in `navbar.component.html`. The window itself must not have a lasting `transform` or a filter either.
+The window and the dialog inside it are `position: fixed`. A `filter`, `backdrop-filter` or `transform` on the bar would trap them in it, so the window comes after `<header>` in `navbar.component.html`. The window itself must not have a lasting `transform` or a filter either.
 
 Do not give `<app-navbar>` `display: block`. The bar inside would then stop being sticky.
 

@@ -72,6 +72,7 @@
     }
   },
   "NAV": {
+    "MAIN_ARIA": "Main navigation",
     "DASHBOARD": "Dashboard",
     "MY_TRIPS": "My Trips",
     "EXPLORE": "Explore",
@@ -81,6 +82,7 @@
     "LANGUAGE": "Language"
   },
   "NAVBAR": {
+    "USER_MENU_ARIA": "User menu",
     "NOTIFICATIONS_ARIA": "Notifications, pending invites: {{count}}",
     "NOTIFICATIONS_ARIA_NEW": "Notifications, pending invites: {{count}}, new activity"
   },
@@ -277,7 +279,7 @@
       "OTHER": "Other"
     },
     "DETAIL": {
-      "BACK": "Dashboard",
+      "BACK": "My Trips",
       "DESTINATION_KICKER": "Destination",
       "OVERVIEW_TITLE": "Trip overview",
       "DATE_SEPARATOR": "–",

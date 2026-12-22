@@ -1,5 +1,5 @@
 <app-toast />
-<app-navbar />
+<app-navbar [hideTabs]="fullScreenPage()" />
 
 <main class="min-h-[calc(100dvh-4rem)] bg-surface">
   @if (userService.loading()) {
