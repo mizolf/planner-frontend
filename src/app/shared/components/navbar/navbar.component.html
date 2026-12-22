@@ -17,9 +17,9 @@
       </a>
 
       <!-- Center: Nav links (desktop) -->
-      <app-nav-links [section]="section()" class="hidden lg:block" />
+      <app-nav-links [section]="section()" class="hidden md:block" />
 
-      <!-- Right: Bell + Avatar + Hamburger. The column is given, because the links can be hidden. -->
+      <!-- Right: Bell + Avatar. The column is given, because the links can be hidden. -->
       <div class="col-start-3 flex items-center gap-1 justify-self-end">
         <!-- Notification bell -->
         <button
@@ -48,121 +48,23 @@
         </button>
 
         <app-profile-menu [accountPage]="accountPage()" (opened)="notificationsOpen.set(false)" />
-
-        <!-- Hamburger (mobile) -->
-        <button
-          type="button"
-          (click)="toggleMobile()"
-          class="lg:hidden inline-flex items-center justify-center p-2 rounded-lg text-on-surface hover:text-primary hover:bg-primary/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          aria-label="Open menu"
-        >
-          <span class="material-symbols-outlined text-[24px] leading-none">menu</span>
-        </button>
       </div>
 
     </div>
   </div>
 </header>
 
+<!-- The same links on a small screen. On a full-screen page they slide out of the way. -->
+<div
+  data-tabs
+  [attr.inert]="hideTabs() ? '' : null"
+  [style.transform]="hideTabs() ? 'translateY(110px)' : null"
+  class="glass-bar fixed inset-x-4 bottom-4 z-40 rounded-[34px] p-1.5 transition-transform duration-[380ms] ease-[cubic-bezier(.2,.9,.3,1)] [--glass-shadow:0_0_0_1px_rgba(32,48,68,.06),0_10px_32px_rgba(32,48,68,.12)] motion-reduce:transition-none md:hidden">
+  <app-nav-links [section]="section()" [tabs]="true" />
+</div>
+
 <!-- Outside <header> on purpose: a filter or backdrop-filter on the bar would trap the
      window and its dialogs, because they are position: fixed. -->
 @if (notificationsOpen()) {
   <app-notifications-window (closed)="closeNotifications()" />
-}
-
-<!-- Mobile full-screen menu -->
-@if (mobileOpen()) {
-  <aside class="fixed inset-0 bg-surface-container-lowest z-[60] lg:hidden flex flex-col animate-slide-down">
-    <!-- Header -->
-    <div class="flex items-center justify-between p-6">
-      <span class="text-primary font-headline text-2xl font-bold tracking-tighter">plannr.</span>
-      <button
-        type="button"
-        (click)="closeMobile()"
-        class="inline-flex items-center justify-center p-1 rounded-lg text-on-surface hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        aria-label="Close menu"
-      >
-        <span class="material-symbols-outlined text-[22px] leading-none">close</span>
-      </button>
-    </div>
-
-    <!-- Nav links -->
-    <nav class="px-4 flex flex-col gap-1">
-      <a routerLink="/home"
-         routerLinkActive="bg-primary/10 text-primary"
-         [routerLinkActiveOptions]="{ exact: true }"
-         (click)="closeMobile()"
-         class="flex items-center gap-3 px-4 py-3 rounded-lg font-label text-sm text-on-surface hover:bg-primary/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-        <span class="material-symbols-outlined text-[20px]">dashboard</span>
-        {{ 'NAV.DASHBOARD' | translate }}
-      </a>
-      <a routerLink="/my-trips"
-         routerLinkActive="bg-primary/10 text-primary"
-         (click)="closeMobile()"
-         class="flex items-center gap-3 px-4 py-3 rounded-lg font-label text-sm text-on-surface hover:bg-primary/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-        <span class="material-symbols-outlined text-[20px]">luggage</span>
-        {{ 'NAV.MY_TRIPS' | translate }}
-      </a>
-      <a routerLink="/explore"
-        routerLinkActive="bg-primary/10 text-primary"
-         (click)="closeMobile()"
-         class="flex items-center gap-3 px-4 py-3 rounded-lg font-label text-sm text-on-surface hover:bg-primary/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-        <span class="material-symbols-outlined text-[20px]">explore</span>
-        {{ 'NAV.EXPLORE' | translate }}
-      </a>
-      <a routerLink="/profile"
-         routerLinkActive="bg-primary/10 text-primary"
-         (click)="closeMobile()"
-         class="flex items-center gap-3 px-4 py-3 rounded-lg font-label text-sm text-on-surface hover:bg-primary/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-        <span class="material-symbols-outlined text-[20px]">person</span>
-        {{ 'NAV.MY_PROFILE' | translate }}
-      </a>
-      <a routerLink="/settings"
-         routerLinkActive="bg-primary/10 text-primary"
-         (click)="closeMobile()"
-         class="flex items-center gap-3 px-4 py-3 rounded-lg font-label text-sm text-on-surface hover:bg-primary/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-        <span class="material-symbols-outlined text-[20px]">settings</span>
-        {{ 'NAV.SETTINGS' | translate }}
-      </a>
-    </nav>
-
-    <!-- Language + logout -->
-    <div class="px-4 mt-auto pb-6 flex flex-col gap-1">
-      <div class="my-1 border-t border-outline-variant/15"></div>
-
-      <!-- Language toggle -->
-      <div class="flex items-center justify-between gap-3 px-4 py-3">
-        <span class="flex items-center gap-3 font-label text-sm text-on-surface">
-          <span class="material-symbols-outlined text-[20px] text-on-surface-variant">language</span>
-          {{ 'NAV.LANGUAGE' | translate }}
-        </span>
-        <span class="flex items-center gap-1">
-          <button
-            type="button"
-            (click)="setLang('en')"
-            class="text-[11px] font-label uppercase tracking-widest hover:text-primary transition-colors"
-            [class]="currentLang() === 'en' ? 'font-bold text-primary' : 'text-on-surface-variant/40'"
-          >EN</button>
-          <span class="text-on-surface-variant/20 text-[11px]">|</span>
-          <button
-            type="button"
-            (click)="setLang('hr')"
-            class="text-[11px] font-label uppercase tracking-widest hover:text-primary transition-colors"
-            [class]="currentLang() === 'hr' ? 'font-bold text-primary' : 'text-on-surface-variant/40'"
-          >HR</button>
-        </span>
-      </div>
-
-      <div class="my-1 border-t border-outline-variant/15"></div>
-
-      <!-- Logout -->
-      <button
-        type="button"
-        (click)="onLogout()"
-        class="flex items-center gap-3 w-full text-left px-4 py-3 rounded-lg font-label text-sm text-error hover:bg-error/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-        <span class="material-symbols-outlined text-[20px]">logout</span>
-        {{ 'NAV.LOGOUT' | translate }}
-      </button>
-    </div>
-  </aside>
 }

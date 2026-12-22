@@ -11,7 +11,7 @@ import { DashboardLayoutComponent } from './dashboard-layout.component';
 class EmptyPageComponent {}
 
 describe('DashboardLayoutComponent', () => {
-  it('has no footer on full-screen pages', async () => {
+  beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslateModule.forRoot()],
       providers: [
@@ -29,6 +29,9 @@ describe('DashboardLayoutComponent', () => {
         ]),
       ],
     });
+  });
+
+  it('has no footer on full-screen pages', async () => {
     const harness = await RouterTestingHarness.create('/home');
     const layout = harness.routeDebugElement!.componentInstance as DashboardLayoutComponent;
     expect(layout.fullScreenPage()).toBeFalse();
@@ -40,5 +43,34 @@ describe('DashboardLayoutComponent', () => {
 
     await harness.navigateByUrl('/home');
     expect(layout.fullScreenPage()).toBeFalse();
+  });
+
+  describe('tabs at the bottom', () => {
+    const inert = (harness: RouterTestingHarness) =>
+      harness.routeNativeElement!.querySelector('[data-tabs]')!.hasAttribute('inert');
+
+    it('are out of reach on full-screen pages', async () => {
+      const harness = await RouterTestingHarness.create('/home');
+      expect(inert(harness)).toBeFalse();
+
+      await harness.navigateByUrl('/trips/1');
+      harness.detectChanges();
+      expect(inert(harness)).toBeTrue();
+
+      await harness.navigateByUrl('/home');
+      harness.detectChanges();
+      expect(inert(harness)).toBeFalse();
+    });
+
+    it('are out of reach from the start when a trip is opened directly', async () => {
+      const harness = await RouterTestingHarness.create('/trips/1');
+      expect(inert(harness)).toBeTrue();
+    });
+
+    it('replace the hamburger', async () => {
+      const harness = await RouterTestingHarness.create('/home');
+      expect(harness.routeNativeElement!.querySelector('[data-tabs] a[href="/explore"]')).not.toBeNull();
+      expect(harness.routeNativeElement!.querySelector('[aria-label="Open menu"]')).toBeNull();
+    });
   });
 });
