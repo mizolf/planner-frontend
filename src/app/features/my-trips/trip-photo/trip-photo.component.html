@@ -1,0 +1,9 @@
+@if (trip().imageUrl; as image) {
+  <img [src]="image" alt="" class="absolute inset-0 w-full h-full object-cover" />
+} @else {
+  <div aria-hidden="true" class="absolute inset-0 ph-image" [ngClass]="'ph-image-' + tone()">
+    @if (showLabel()) {
+      <span class="font-headline font-bold leading-none tracking-wider text-white/90">{{ label() }}</span>
+    }
+  </div>
+}

@@ -208,28 +208,21 @@
     "TITLE": "Moja putovanja",
     "SUBTITLE": "Sva vaša putovanja na jednom mjestu.",
     "DAY_OF": "Dan {{day}} od {{total}}",
-    "TABS": {
-      "ALL": "Sva",
-      "UPCOMING": "Nadolazeća",
-      "IN_PROGRESS": "U tijeku",
-      "COMPLETED": "Završena"
+    "NOW": "Sada",
+    "NEXT": "Sljedeće",
+    "UPCOMING": "Nadolazeća",
+    "AFTER_THAT": "Poslije toga",
+    "COMPLETED": "Završena",
+    "NO_MORE_PLANS": "Nema drugih planova.",
+    "SUMMARY": {
+      "RETURN": "Vraćaš se {{when}}.",
+      "DEPARTURE": "Sljedeći polazak: {{when}}."
     },
-    "EMPTY_UPCOMING": "Nema nadolazećih putovanja.",
-    "EMPTY_IN_PROGRESS": "Nema putovanja u tijeku.",
-    "EMPTY_COMPLETED": "Još nema završenih putovanja.",
-    "SEARCH_PLACEHOLDER": "Pretraži po nazivu ili odredištu…",
-    "DATE_FROM": "Od",
-    "DATE_TO": "Do",
-    "SORT": {
-      "LABEL": "Sortiraj putovanja",
-      "DEFAULT": "Zadano",
-      "START_ASC": "Datum početka — najskoriji",
-      "START_DESC": "Datum početka — najkasniji",
-      "NAME_ASC": "Naziv (A–Ž)",
-      "RECENT": "Nedavno dodano"
-    },
-    "NO_RESULTS": "Nijedno putovanje ne odgovara filterima.",
-    "CLEAR_FILTERS": "Očisti filtere"
+    "SEARCH_PLACEHOLDER": "Naziv, mjesto ili mjesec",
+    "SEARCH_LABEL": "Pretraži putovanja",
+    "RESULTS": "Pronađeno: {{count}}",
+    "NO_RESULTS": "Nema rezultata. Pokušaj s mjestom, nazivom ili mjesecom.",
+    "CLEAR_SEARCH": "Očisti pretragu"
   },
   "TRIPS": {
     "CREATE": {

@@ -16,3 +16,7 @@ Backlog of larger items to tackle after the current feature work.
 ## UI
 
 - [ ] **UI rework** — overall visual and UX polish pass across the app.
+
+## My trips
+
+- [ ] **Calendar with taken days** — the create-trip dialog shows which days already belong to another trip and does not let them be chosen. Needs a plan of its own.

@@ -1,0 +1,19 @@
+<a
+  [routerLink]="['/trips', trip().id]"
+  class="flex items-center gap-4 p-2.5 pr-5 rounded-card bg-surface-container-lowest shadow-ambient transition duration-200 hover:shadow-floating motion-safe:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+  <app-trip-photo class="shrink-0 size-[76px] rounded-xl" [trip]="trip()" />
+
+  <!-- The timing moves to a line of its own below sm, and in a column too narrow for both -->
+  <div class="flex flex-wrap items-center gap-x-4 gap-y-1 flex-1 min-w-0">
+    <div class="grow basis-full sm:basis-48 min-w-0">
+      <h3 class="truncate font-headline font-bold text-on-surface">{{ trip().name }}</h3>
+      <p class="truncate font-body text-sm text-on-surface-variant">{{ trip().destination }}</p>
+      <p class="mt-1 font-mono text-xs text-on-surface-variant">
+        {{ trip().startDate | localizedDateRange:trip().endDate }}
+      </p>
+    </div>
+    <p class="shrink-0 font-label font-bold text-sm first-letter:uppercase" [ngClass]="timingColor()">
+      {{ trip() | tripTiming }}
+    </p>
+  </div>
+</a>

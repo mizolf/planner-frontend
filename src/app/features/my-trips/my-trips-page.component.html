@@ -1,28 +1,60 @@
+<!-- No transform, filter or z-index on any wrapper here: the dialog is position: fixed and
+     must cover the whole page. -->
 <div class="px-6 lg:px-10 py-8 max-w-7xl mx-auto">
 
-  <!-- Header (always visible) -->
-  <div class="flex items-start justify-between mb-10">
-    <div>
-      <h1 class="text-4xl sm:text-5xl font-extrabold font-headline tracking-tighter text-on-surface">
+  <!-- Title, search and new trip. Below lg the search is in a row of its own.
+       Without trips there is nothing to search and the empty state has its own button. -->
+  <div class="grid grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_18rem_auto] items-center gap-x-4 gap-y-5 min-h-12 mb-8">
+    <div class="min-w-0">
+      <h1 class="break-words text-3xl sm:text-5xl font-extrabold font-headline tracking-tighter text-on-surface">
         {{ 'MY_TRIPS.TITLE' | translate }}
       </h1>
-      <p class="text-lg text-on-surface-variant font-body mt-2">
-        {{ 'MY_TRIPS.SUBTITLE' | translate }}
+      <p class="mt-2 sm:text-lg font-body text-on-surface-variant">
+        @if (!tripsError() && (returnTime() || departureTime())) {
+          @if (returnTime(); as when) {
+            {{ 'MY_TRIPS.SUMMARY.RETURN' | translate:{ when } }}
+          }
+          @if (departureTime(); as when) {
+            {{ 'MY_TRIPS.SUMMARY.DEPARTURE' | translate:{ when } }}
+          }
+        } @else {
+          {{ 'MY_TRIPS.SUBTITLE' | translate }}
+        }
       </p>
     </div>
-    <button type="button" (click)="openCreateTripDialog()"
-       class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-on-primary rounded-xl font-label font-semibold text-sm shadow-ambient hover:bg-primary-dim hover:shadow-floating transition-all shrink-0">
-      <span class="material-symbols-outlined text-[20px]">add_circle</span>
-      {{ 'HOME.CREATE_NEW_TRIP' | translate }}
-    </button>
+    @if (hasTrips() && !tripsError()) {
+      <div class="relative order-last col-span-full lg:order-none lg:col-span-1">
+        <span aria-hidden="true" class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px] pointer-events-none">search</span>
+        <input
+          #searchInput
+          type="search"
+          autocomplete="off"
+          [value]="searchTerm()"
+          (input)="searchTerm.set(searchInput.value)"
+          [placeholder]="'MY_TRIPS.SEARCH_PLACEHOLDER' | translate"
+          [attr.aria-label]="'MY_TRIPS.SEARCH_LABEL' | translate"
+          class="w-full h-12 pl-11 pr-4 bg-surface-container-lowest rounded-xl shadow-sm font-body text-base text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary-container transition" />
+      </div>
+      <button
+        type="button"
+        (click)="openCreateTripDialog()"
+        [attr.aria-label]="'HOME.CREATE_NEW_TRIP' | translate"
+        class="inline-flex items-center justify-center gap-2 shrink-0 size-12 sm:size-auto sm:px-6 sm:py-3 bg-primary text-on-primary rounded-full sm:rounded-lg font-label font-semibold hover:bg-primary-dim transition-colors">
+        <span aria-hidden="true" class="material-symbols-outlined text-[20px]">add</span>
+        <span class="hidden sm:inline">{{ 'HOME.CREATE_NEW_TRIP' | translate }}</span>
+      </button>
+    }
   </div>
 
-  <!-- Loading -->
+  <!-- Loading: the shape of the large card and the list next to it -->
   @if (tripsLoading()) {
-    <div class="animate-pulse grid grid-cols-1 lg:grid-cols-2 gap-5">
-      @for (_ of [1, 2, 3, 4]; track $index) {
-        <div class="h-48 bg-surface-container-low rounded-card"></div>
-      }
+    <div class="animate-pulse grid gap-8 lg:grid-cols-[7fr_5fr]">
+      <div class="h-96 rounded-hero bg-surface-container-low"></div>
+      <div class="space-y-3">
+        @for (_ of [1, 2, 3]; track $index) {
+          <div class="h-24 rounded-card bg-surface-container-low"></div>
+        }
+      </div>
     </div>
   }
 
@@ -40,7 +72,7 @@
     </div>
   }
 
-  <!-- Full empty state (no trips at all) -->
+  <!-- Empty state -->
   @else if (!hasTrips()) {
     <div class="flex flex-col items-center justify-center py-24 text-center">
       <div class="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center mb-6">
@@ -60,119 +92,95 @@
     </div>
   }
 
-  <!-- Has trips: tab bar + grid (or per-tab empty) -->
+  <!-- Trips -->
   @else {
-    <!-- Tab bar (tonal pill group) -->
-    <div class="inline-flex flex-wrap items-center gap-1 bg-surface-container-low rounded-full p-1 mb-6">
-      <button type="button" (click)="setTab('ALL')"
-        class="px-4 py-2 rounded-full font-label text-sm font-semibold transition-colors"
-        [ngClass]="tabClasses('ALL')">
-        {{ 'MY_TRIPS.TABS.ALL' | translate }} ({{ totalTrips() }})
-      </button>
-      <button type="button" (click)="setTab('UPCOMING')"
-        class="px-4 py-2 rounded-full font-label text-sm font-semibold transition-colors"
-        [ngClass]="tabClasses('UPCOMING')">
-        {{ 'MY_TRIPS.TABS.UPCOMING' | translate }} ({{ upcomingCount() }})
-      </button>
-      <button type="button" (click)="setTab('IN_PROGRESS')"
-        class="px-4 py-2 rounded-full font-label text-sm font-semibold transition-colors"
-        [ngClass]="tabClasses('IN_PROGRESS')">
-        {{ 'MY_TRIPS.TABS.IN_PROGRESS' | translate }} ({{ inProgressCount() }})
-      </button>
-      <button type="button" (click)="setTab('COMPLETED')"
-        class="px-4 py-2 rounded-full font-label text-sm font-semibold transition-colors"
-        [ngClass]="tabClasses('COMPLETED')">
-        {{ 'MY_TRIPS.TABS.COMPLETED' | translate }} ({{ completedCount() }})
-      </button>
+    <!-- Always in the page: screen readers announce only changes inside an existing status -->
+    <div role="status">
+      @if (isSearching()) {
+        @if (searchResults().length > 0) {
+          <h2 class="mb-4 text-xl font-bold font-headline tracking-tight text-on-surface">
+            {{ 'MY_TRIPS.RESULTS' | translate:{ count: searchResults().length } }}
+          </h2>
+        } @else {
+          <p class="pt-16 text-center font-body text-on-surface-variant">{{ 'MY_TRIPS.NO_RESULTS' | translate }}</p>
+        }
+      }
     </div>
 
-    <!-- Controls: search + date range + sort -->
-    @if (showControls()) {
-      <div class="flex flex-col sm:flex-row sm:items-center gap-3 mb-6">
-        <!-- Search -->
-        <div class="relative sm:flex-1">
-          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant/60 text-[20px] pointer-events-none">search</span>
-          <input
-            #searchInput
-            type="text"
-            [value]="searchTerm()"
-            (input)="searchTerm.set(searchInput.value)"
-            [placeholder]="'MY_TRIPS.SEARCH_PLACEHOLDER' | translate"
-            class="w-full pl-11 pr-4 py-2.5 bg-surface-container-lowest rounded-md shadow-sm font-body text-sm text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary-container transition" />
-        </div>
-
-        <!-- Date range -->
-        <div class="flex items-center gap-2">
-          <label class="flex items-center gap-1.5 text-sm font-label text-on-surface-variant/70">
-            {{ 'MY_TRIPS.DATE_FROM' | translate }}
-            <input
-              #dateFromInput
-              type="date"
-              [value]="dateFrom()"
-              (change)="dateFrom.set(dateFromInput.value)"
-              class="bg-surface-container-lowest rounded-md shadow-sm px-3 py-2.5 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container transition" />
-          </label>
-          <label class="flex items-center gap-1.5 text-sm font-label text-on-surface-variant/70">
-            {{ 'MY_TRIPS.DATE_TO' | translate }}
-            <input
-              #dateToInput
-              type="date"
-              [value]="dateTo()"
-              (change)="dateTo.set(dateToInput.value)"
-              class="bg-surface-container-lowest rounded-md shadow-sm px-3 py-2.5 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container transition" />
-          </label>
-        </div>
-
-        <!-- Sort -->
-        <div class="relative shrink-0">
-          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant/40 text-[20px] pointer-events-none">sort</span>
-          <select
-            #sortSelect
-            [value]="sortBy()"
-            (change)="sortBy.set($any(sortSelect.value))"
-            [attr.aria-label]="'MY_TRIPS.SORT.LABEL' | translate"
-            class="pl-11 pr-10 py-2.5 bg-surface-container-lowest rounded-md shadow-sm font-body text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container transition appearance-none cursor-pointer">
-            <option value="DEFAULT">{{ 'MY_TRIPS.SORT.DEFAULT' | translate }}</option>
-            <option value="START_ASC">{{ 'MY_TRIPS.SORT.START_ASC' | translate }}</option>
-            <option value="START_DESC">{{ 'MY_TRIPS.SORT.START_DESC' | translate }}</option>
-            <option value="NAME_ASC">{{ 'MY_TRIPS.SORT.NAME_ASC' | translate }}</option>
-            <option value="RECENT">{{ 'MY_TRIPS.SORT.RECENT' | translate }}</option>
-          </select>
-          <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant/40 text-[20px] pointer-events-none">expand_more</span>
-        </div>
-      </div>
-    }
-
-    <!-- Empty: no filter results vs per-tab empty -->
-    @if (filteredTrips().length === 0) {
-      @if (hasActiveFilters()) {
-        <div class="flex flex-col items-center justify-center py-20 text-center">
-          <span class="material-symbols-outlined text-5xl text-on-surface-variant/40 mb-3">search_off</span>
-          <p class="text-on-surface-variant font-body mb-4">{{ 'MY_TRIPS.NO_RESULTS' | translate }}</p>
-          <button type="button" (click)="clearFilters()"
-            class="px-5 py-2 rounded-lg font-label text-sm font-semibold text-primary hover:bg-primary/10 transition-colors">
-            {{ 'MY_TRIPS.CLEAR_FILTERS' | translate }}
+    @if (isSearching()) {
+      @if (searchResults().length > 0) {
+        <ul class="space-y-3">
+          @for (trip of searchResults(); track trip.id) {
+            <li><app-trip-row [trip]="trip" /></li>
+          }
+        </ul>
+      } @else {
+        <div class="pt-4 pb-16 text-center">
+          <button
+            type="button"
+            (click)="clearSearch()"
+            class="px-5 py-2.5 rounded-lg font-label text-sm font-semibold text-primary hover:bg-primary/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            {{ 'MY_TRIPS.CLEAR_SEARCH' | translate }}
           </button>
         </div>
-      } @else {
-        <div class="flex flex-col items-center justify-center py-20 text-center">
-          <span class="material-symbols-outlined text-5xl text-on-surface-variant/40 mb-3">luggage</span>
-          <p class="text-on-surface-variant font-body">
-            @switch (activeTab()) {
-              @case ('UPCOMING') { {{ 'MY_TRIPS.EMPTY_UPCOMING' | translate }} }
-              @case ('IN_PROGRESS') { {{ 'MY_TRIPS.EMPTY_IN_PROGRESS' | translate }} }
-              @case ('COMPLETED') { {{ 'MY_TRIPS.EMPTY_COMPLETED' | translate }} }
-            }
-          </p>
-        </div>
       }
-    }
+    } @else {
+      <div class="space-y-12">
+        @if (groups().featured; as trip) {
+          <div class="grid gap-8 lg:grid-cols-[7fr_5fr]">
+            <section class="flex flex-col min-w-0">
+              <h2 class="mb-4 text-xl font-bold font-headline tracking-tight text-on-surface">
+                {{ (isTravelling() ? 'MY_TRIPS.NOW' : 'MY_TRIPS.NEXT') | translate }}
+              </h2>
+              <!-- As tall as the list next to it, but a long list must not stretch the image forever -->
+              <app-featured-trip class="flex grow lg:max-h-[34rem]" [trip]="trip" />
+            </section>
 
-    <!-- Grid -->
-    @else {
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        @for (trip of filteredTrips(); track trip.id) {
-          <app-trip-card [trip]="trip" />
+            <section class="min-w-0">
+              <h2 class="mb-4 text-xl font-bold font-headline tracking-tight text-on-surface">
+                {{ (isTravelling() ? 'MY_TRIPS.UPCOMING' : 'MY_TRIPS.AFTER_THAT') | translate }}
+              </h2>
+              @if (groups().upcoming.length > 0) {
+                <ul class="space-y-3">
+                  @for (trip of groups().upcoming; track trip.id) {
+                    <li><app-trip-row [trip]="trip" /></li>
+                  }
+                </ul>
+              } @else {
+                <p class="font-body text-on-surface-variant">{{ 'MY_TRIPS.NO_MORE_PLANS' | translate }}</p>
+              }
+            </section>
+          </div>
+        } @else {
+          <!-- Every trip is completed -->
+          <section class="flex flex-col items-center justify-center min-h-80 px-6 py-12 text-center rounded-hero bg-surface-container-lowest shadow-ambient">
+            <h2 class="font-headline font-bold text-3xl tracking-tight text-on-surface">
+              {{ 'HOME.ALL_COMPLETED.TITLE' | translate }}
+            </h2>
+            <p class="mt-3 mb-8 max-w-sm font-body text-on-surface-variant">
+              {{ 'HOME.ALL_COMPLETED.DESCRIPTION' | translate }}
+            </p>
+            <button
+              type="button"
+              (click)="openCreateTripDialog()"
+              class="inline-flex items-center gap-2 px-6 py-3 bg-primary text-on-primary rounded-lg font-label font-semibold hover:bg-primary-dim transition-colors">
+              <span aria-hidden="true" class="material-symbols-outlined text-[20px]">add</span>
+              {{ 'HOME.CREATE_NEW_TRIP' | translate }}
+            </button>
+          </section>
+        }
+
+        @if (groups().completed.length > 0) {
+          <section>
+            <h2 class="mb-4 text-xl font-bold font-headline tracking-tight text-on-surface">
+              {{ 'MY_TRIPS.COMPLETED' | translate }}
+            </h2>
+            <ul class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-5 gap-y-8">
+              @for (trip of groups().completed; track trip.id) {
+                <li class="min-w-0"><app-completed-trip [trip]="trip" /></li>
+              }
+            </ul>
+          </section>
         }
       </div>
     }

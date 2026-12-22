@@ -1,0 +1,37 @@
+<a
+  [routerLink]="['/trips', trip().id]"
+  class="flex flex-col w-full min-w-0 overflow-hidden rounded-hero bg-surface-container-lowest shadow-ambient transition duration-200 hover:shadow-floating motion-safe:hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+  <app-trip-photo class="grow basis-52 text-5xl" [trip]="trip()" [showLabel]="true" />
+
+  <div class="shrink-0 p-5 sm:p-6">
+    <div class="flex items-end justify-between gap-5">
+      <div class="min-w-0">
+        <p
+          class="font-label font-bold first-letter:uppercase"
+          [ngClass]="isRunning() ? 'text-tertiary' : 'text-primary'">
+          {{ trip() | tripTiming }}
+        </p>
+        <h3 class="mt-1 font-headline font-extrabold text-2xl sm:text-3xl leading-tight tracking-tight text-on-surface line-clamp-2 break-words">
+          {{ trip().name }}
+        </h3>
+        <p class="mt-1.5 truncate font-body text-on-surface-variant">{{ trip().destination }}</p>
+        <p class="mt-1.5 font-mono text-xs text-on-surface-variant">
+          {{ trip().startDate | localizedDateRange:trip().endDate }}
+        </p>
+      </div>
+      <span aria-hidden="true" class="flex items-center justify-center shrink-0 size-12 rounded-full bg-primary text-on-primary">
+        <span class="material-symbols-outlined text-[22px]">arrow_forward</span>
+      </span>
+    </div>
+
+    @if (dayMarks().length > 0) {
+      <div aria-hidden="true" class="flex gap-1 mt-5">
+        @for (mark of dayMarks(); track $index) {
+          <span
+            [attr.data-day]="mark"
+            class="flex-1 h-2 rounded-full bg-surface-container data-[day=past]:bg-tertiary-fixed-dim data-[day=today]:bg-tertiary"></span>
+        }
+      </div>
+    }
+  </div>
+</a>
