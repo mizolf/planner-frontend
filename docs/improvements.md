@@ -97,7 +97,6 @@ Comprehensive audit of frontend (Angular 18) and backend (Spring Boot) — April
 ### 15. Mobile responsiveness gaps
 **Frontend** — multiple components
 - **Stats cards**: jumps from 1→3 columns at `sm:` (640px), no `md:` breakpoint
-- **Navbar**: collapses to hamburger at `lg:` — could show links on tablets
 - **Upcoming trip cards**: `w-44` image placeholder too wide on small mobile
 - **Form inputs**: `pl-12` left padding tight on 320px screens
 - **Fix**: Add `md:` breakpoints, test on 375px/768px
@@ -106,13 +105,12 @@ Comprehensive audit of frontend (Angular 18) and backend (Spring Boot) — April
 **Frontend** — multiple components
 - Password toggle button: no `aria-label`
 - Form inputs: no `aria-invalid` or `aria-describedby` for errors
-- Mobile nav backdrop: no semantic `role="dialog"`
 - Footer links: `text-on-surface-variant/40` likely fails WCAG AA contrast
 - **Fix**: Add ARIA attributes, test with axe DevTools
 
 ### 17. Logout has no loading state
-**Frontend** — `navbar.component.ts`
-- `onLogout()` calls `authService.logout().subscribe()` — button stays clickable
+**Frontend** — `profile-menu.component.ts`
+- `onLogout()` calls `authService.logout().subscribe()` — the menu closes, but it can be opened and clicked again
 - If backend is slow, user can spam-click
 - **Fix**: Add loading signal, disable button during request
 

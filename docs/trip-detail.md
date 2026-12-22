@@ -431,7 +431,7 @@ All under `TRIPS.DETAIL.*`. Phase 1 keys (shipped):
 
 | Key | Purpose |
 |-----|---------|
-| `BACK` | Back link label |
+| `BACK` | Label of the link back to `/my-trips`, the item that is active in the navigation on a trip |
 | `DESTINATION_KICKER` | Header kicker label ("Destination") |
 | `DATE_SEPARATOR` | "–" between start/end |
 | `BUDGET_LABEL` | "Budget" |
