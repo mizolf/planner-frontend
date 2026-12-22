@@ -30,7 +30,8 @@ import { Spring, VelocityTracker, project } from '../../../shared/utils/spring';
 import { dateNotInPast } from '../../../shared/validators/trip.validators';
 import { TripPhotoComponent } from '../../my-trips/trip-photo/trip-photo.component';
 import { ExploreItem } from '../explore-item';
-import { addDays, startDateOptions, toIsoDate } from '../start-date';
+import { addDays, toIsoDate } from '../../../shared/utils/iso-date';
+import { startDateOptions } from '../start-date';
 
 /** Movement in pixels before a press on the photo counts as a pull. */
 const DRAG_THRESHOLD = 6;

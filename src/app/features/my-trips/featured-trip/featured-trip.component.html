@@ -1,28 +1,26 @@
+<!-- The image is above the text, and from lg up next to it -->
 <a
   [routerLink]="['/trips', trip().id]"
-  class="flex flex-col w-full min-w-0 overflow-hidden rounded-hero bg-surface-container-lowest shadow-ambient transition duration-200 hover:shadow-floating motion-safe:hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-  <app-trip-photo class="grow basis-52 text-5xl" [trip]="trip()" [showLabel]="true" />
+  class="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] overflow-hidden rounded-hero bg-surface-container-lowest shadow-ambient transition duration-200 hover:shadow-floating motion-safe:hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+  <app-trip-photo class="min-h-52 lg:min-h-[20rem] text-5xl" [trip]="trip()" [showLabel]="true" />
 
-  <div class="shrink-0 p-5 sm:p-6">
-    <div class="flex items-end justify-between gap-5">
-      <div class="min-w-0">
-        <p
-          class="font-label font-bold first-letter:uppercase"
-          [ngClass]="isRunning() ? 'text-tertiary' : 'text-primary'">
-          {{ trip() | tripTiming }}
-        </p>
-        <h3 class="mt-1 font-headline font-extrabold text-2xl sm:text-3xl leading-tight tracking-tight text-on-surface line-clamp-2 break-words">
-          {{ trip().name }}
-        </h3>
-        <p class="mt-1.5 truncate font-body text-on-surface-variant">{{ trip().destination }}</p>
-        <p class="mt-1.5 font-mono text-xs text-on-surface-variant">
-          {{ trip().startDate | localizedDateRange:trip().endDate }}
-        </p>
-      </div>
-      <span aria-hidden="true" class="flex items-center justify-center shrink-0 size-12 rounded-full bg-primary text-on-primary">
-        <span class="material-symbols-outlined text-[22px]">arrow_forward</span>
-      </span>
-    </div>
+  <div class="flex flex-col justify-center p-5 sm:p-6 lg:p-9">
+    <p
+      class="font-label font-bold first-letter:uppercase"
+      [ngClass]="isRunning() ? 'text-tertiary' : 'text-primary'">
+      {{ trip() | tripTiming }}
+    </p>
+    <h3 class="mt-1 font-headline font-extrabold text-2xl sm:text-3xl leading-tight tracking-tight text-on-surface line-clamp-2 break-words">
+      {{ trip().name }}
+    </h3>
+    <p class="mt-1.5 truncate font-body text-on-surface-variant">{{ trip().destination }}</p>
+    <p class="mt-1.5 font-mono text-xs text-on-surface-variant">
+      {{ trip().startDate | localizedDateRange:trip().endDate }}
+    </p>
+
+    @if (trip().description; as description) {
+      <p data-description class="mt-4 font-body leading-relaxed text-on-surface-variant line-clamp-3 break-words">{{ description }}</p>
+    }
 
     @if (dayMarks().length > 0) {
       <div aria-hidden="true" class="flex gap-1 mt-5">
@@ -33,5 +31,10 @@
         }
       </div>
     }
+
+    <span class="mt-5 inline-flex items-center gap-2 font-label font-semibold text-primary">
+      {{ 'HOME.OPEN_PLAN' | translate }}
+      <span aria-hidden="true" class="material-symbols-outlined text-[20px]">arrow_forward</span>
+    </span>
   </div>
 </a>

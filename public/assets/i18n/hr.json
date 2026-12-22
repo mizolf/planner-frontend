@@ -210,15 +210,27 @@
     "TITLE": "Moja putovanja",
     "SUBTITLE": "Sva vaša putovanja na jednom mjestu.",
     "DAY_OF": "Dan {{day}} od {{total}}",
-    "NOW": "Sada",
-    "NEXT": "Sljedeće",
-    "UPCOMING": "Nadolazeća",
-    "AFTER_THAT": "Poslije toga",
     "COMPLETED": "Završena",
-    "NO_MORE_PLANS": "Nema drugih planova.",
     "SUMMARY": {
       "RETURN": "Vraćaš se {{when}}.",
       "DEPARTURE": "Sljedeći polazak: {{when}}."
+    },
+    "TIMELINE": {
+      "HEADING": "Putovanja i slobodno vrijeme",
+      "TODAY": "Danas",
+      "FREE_DAYS": {
+        "ONE": "{{count}} slobodan dan",
+        "FEW": "{{count}} slobodna dana",
+        "OTHER": "{{count}} slobodnih dana"
+      },
+      "FREE_WEEKS": {
+        "ONE": "{{count}} slobodan tjedan",
+        "FEW": "{{count}} slobodna tjedna",
+        "OTHER": "{{count}} slobodnih tjedana"
+      },
+      "NO_MORE_PLANS": "Dalje nema planova",
+      "FROM": "od {{date}}",
+      "PLAN": "Planiraj"
     },
     "SEARCH_PLACEHOLDER": "Naziv, mjesto ili mjesec",
     "SEARCH_LABEL": "Pretraži putovanja",

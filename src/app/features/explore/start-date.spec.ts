@@ -1,4 +1,4 @@
-import { addDays, startDateOptions } from './start-date';
+import { startDateOptions } from './start-date';
 
 describe('start date', () => {
   const tuesday = new Date(2026, 11, 22, 23, 30);
@@ -28,11 +28,5 @@ describe('start date', () => {
 
   it('does not offer the same day twice', () => {
     expect(dates('SUMMER', new Date(2027, 4, 22))).toEqual(['2027-05-28', '2027-06-21']);
-  });
-
-  it('adds days over a new year and a clock change', () => {
-    expect(addDays('2026-12-30', 3)).toBe('2027-01-02');
-    expect(addDays('2027-03-27', 2)).toBe('2027-03-29');
-    expect(addDays('2027-06-21', 0)).toBe('2027-06-21');
   });
 });
