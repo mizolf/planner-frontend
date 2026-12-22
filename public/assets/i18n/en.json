@@ -207,28 +207,22 @@
   "MY_TRIPS": {
     "TITLE": "My Trips",
     "SUBTITLE": "All your trips in one place.",
-    "TABS": {
-      "ALL": "All",
-      "UPCOMING": "Upcoming",
-      "IN_PROGRESS": "In Progress",
-      "COMPLETED": "Completed"
+    "DAY_OF": "Day {{day}} of {{total}}",
+    "NOW": "Now",
+    "NEXT": "Next",
+    "UPCOMING": "Upcoming",
+    "AFTER_THAT": "After that",
+    "COMPLETED": "Completed",
+    "NO_MORE_PLANS": "Nothing else planned.",
+    "SUMMARY": {
+      "RETURN": "You return {{when}}.",
+      "DEPARTURE": "Next departure: {{when}}."
     },
-    "EMPTY_UPCOMING": "No upcoming trips.",
-    "EMPTY_IN_PROGRESS": "No trips in progress.",
-    "EMPTY_COMPLETED": "No completed trips yet.",
-    "SEARCH_PLACEHOLDER": "Search by name or destination…",
-    "DATE_FROM": "From",
-    "DATE_TO": "To",
-    "SORT": {
-      "LABEL": "Sort trips",
-      "DEFAULT": "Default",
-      "START_ASC": "Start date — soonest",
-      "START_DESC": "Start date — latest",
-      "NAME_ASC": "Name (A–Z)",
-      "RECENT": "Recently added"
-    },
-    "NO_RESULTS": "No trips match your filters.",
-    "CLEAR_FILTERS": "Clear filters"
+    "SEARCH_PLACEHOLDER": "Name, place or month",
+    "SEARCH_LABEL": "Search trips",
+    "RESULTS": "Found: {{count}}",
+    "NO_RESULTS": "Nothing found. Try a place, a trip name or a month.",
+    "CLEAR_SEARCH": "Clear search"
   },
   "TRIPS": {
     "CREATE": {

@@ -2,11 +2,18 @@ import { inject, Pipe, PipeTransform } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { parseLocalDate } from '../utils/parse-local-date';
 
-type LocalizedDateFormat = 'mediumDate' | 'fullDate' | 'shortTime' | 'weekdayShort' | 'dayOfMonth';
+type LocalizedDateFormat =
+  | 'mediumDate'
+  | 'fullDate'
+  | 'monthYear'
+  | 'shortTime'
+  | 'weekdayShort'
+  | 'dayOfMonth';
 
 const FORMATS: Record<LocalizedDateFormat, Intl.DateTimeFormatOptions> = {
   mediumDate: { year: 'numeric', month: 'short', day: 'numeric' },
   fullDate: { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' },
+  monthYear: { year: 'numeric', month: 'long' },
   shortTime: { hour: 'numeric', minute: '2-digit' },
   weekdayShort: { weekday: 'short' },
   dayOfMonth: { day: 'numeric' },
@@ -14,7 +21,7 @@ const FORMATS: Record<LocalizedDateFormat, Intl.DateTimeFormatOptions> = {
 
 const formatterCache = new Map<string, Intl.DateTimeFormat>();
 
-function getFormatter(locale: string, format: LocalizedDateFormat): Intl.DateTimeFormat {
+export function getFormatter(locale: string, format: LocalizedDateFormat): Intl.DateTimeFormat {
   const key = `${locale}|${format}`;
   let formatter = formatterCache.get(key);
   if (!formatter) {

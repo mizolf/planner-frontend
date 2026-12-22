@@ -15,11 +15,13 @@ describe('LocalizedDatePipe', () => {
     setUp('en');
     expect(pipe.transform('2027-02-11', 'weekdayShort')).toBe('Thu');
     expect(pipe.transform('2027-02-11', 'dayOfMonth')).toBe('11');
+    expect(pipe.transform('2026-05-01', 'monthYear')).toBe('May 2026');
   });
 
   it('formats the short parts of a date in Croatian', () => {
     setUp('hr');
     expect(pipe.transform('2027-02-11', 'weekdayShort')).toBe('čet');
     expect(pipe.transform('2027-02-11', 'dayOfMonth')).toBe('11.');
+    expect(pipe.transform('2026-05-01', 'monthYear')).toBe('svibanj 2026.');
   });
 });

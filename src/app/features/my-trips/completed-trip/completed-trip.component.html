@@ -1,0 +1,9 @@
+<a
+  [routerLink]="['/trips', trip().id]"
+  class="block rounded-card transition-transform duration-200 motion-safe:hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-surface">
+  <app-trip-photo class="aspect-[4/3] rounded-card text-3xl" [trip]="trip()" [showLabel]="true" />
+  <h3 class="mt-3 font-headline font-bold leading-snug text-on-surface line-clamp-2 break-words">{{ trip().name }}</h3>
+  <p class="mt-0.5 font-body text-sm text-on-surface-variant break-words">
+    {{ city() }}, {{ trip().startDate | localizedDate:'monthYear' }}
+  </p>
+</a>

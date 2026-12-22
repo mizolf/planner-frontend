@@ -1,262 +1,75 @@
-# Spec: Zasebna "My Trips" stranica s tabovima
+# My Trips Page
 
-**Status:** odobreno za implementaciju
-**Scope:** samo frontend (`/Users/mcesnik/dev/diplomski/planner-frontend`) — bez backend izmjena
-**Feature:** nova `/my-trips` ruta koja prikazuje puni popis korisnikovih tripova, organiziran u tabove **Sve / Nadolazeći / U tijeku / Završeni**. Home (`/home`) se stanji na kratki preview + "Prikaži sve" link.
+## Overview
 
----
+The page `/my-trips` shows every trip of the user. The running or the next trip is the largest, the other active trips are next to it, and the completed ones are below. One search field replaces tabs, filters and sorting: the order always comes from time.
 
-## 1. Kontekst i motivacija
+The backend has no endpoint of its own for this page. It uses `GET /trips`, through the signals of `TripService`.
 
-Trenutno "My Trips" **ne postoji** kao zasebna stranica. U `app.routes.ts` sve tri navbar poveznice — Dashboard, My Trips, Explore — vode na `/home`. Posljedice:
+## Layout
 
-- **Završeni tripovi su nevidljivi.** `HomePageComponent.sortedTrips` (`home-page.component.ts:43-49`) ima `.filter(t => t.status !== 'COMPLETED')`. Kad trip pređe u `COMPLETED`, nestaje s jedinog popisa i korisnik ga nigdje ne može vidjeti. Trip planner bez "prošlih putovanja" je funkcionalno nepotpun.
-- **Nema namjenske stranice za upravljanje popisom.** Popis živi na dashboardu, paginiran na 4 kartice (`displayedTrips`), pomiješan sa statistikama, explore sekcijom i activity feedom.
+| Order | Part | Component |
+|-------|------|-----------|
+| 1 | Title, summary, search and "New trip" button | `MyTripsPageComponent` |
+| 2 | Running or next trip | `FeaturedTripComponent` (`featured-trip/`) |
+| 3 | Other active trips | `TripRowComponent` (`trip-row/`) |
+| 4 | Completed trips | `CompletedTripComponent` (`completed-trip/`) |
 
-Cilj: napraviti pravu stranicu za pregled svih tripova po fazi, čime se rješava i nevidljivost završenih tripova i nedostatak namjenske rute.
+- **From `lg` up** parts 2 and 3 are side by side. The large card is as tall as the list next to it, up to a limit, so that a long list does not stretch the image. Below `lg` they are one under the other, and the search has a row of its own.
+- **Below `sm`** the "New trip" button is a round `+`.
+- `TripPhotoComponent` (`trip-photo/`) is the image of a trip, or a gradient when it has none. The parent sets its size.
+- In a row, the time moves under the dates when both do not fit next to each other.
+- The page also holds the create-trip dialog. No wrapper around it may have `transform`, `filter`, `backdrop-filter` or `z-index`, see `dialogs.md`.
 
-## 2. Zaključene odluke (iz konzultacije)
+`TripCardComponent` is not used here any more. The profile still uses it.
 
-| Odluka | Izbor | Zašto |
-|--------|-------|-------|
-| Odnos home ↔ My Trips | **My Trips preuzima puni popis**; home prikazuje samo preview + link | Jasna podjela uloga: home = dashboard/pregled, My Trips = upravljanje popisom. Manje duplikacije. |
-| Tabovi | **Sve / Nadolazeći / U tijeku / Završeni** (4 taba) | "Sve" daje jedinstveni pregled; tri statusna taba filtriraju po fazi i čine završene tripove vidljivima. |
-| Kartica tripa | Reuse postojeće `TripCardComponent` bez izmjena | Već renderira sve potrebno (status badge, days-to-go, datumi) i navigira u detalj. |
-| Search / filter / sort kontrole | **Dodano naknadno** (vidi §14) | Tabovi su bili dovoljni za prvu iteraciju; kontrole su dodane kasnije za pročišćavanje unutar odabranog taba. |
-| Quick akcije (edit/delete/leave) na kartici | **Izvan opsega** | Te akcije već postoje u detalju tripa. |
-| Deep-link taba (`?tab=`) | **Izvan opsega** | Zasad samo lokalni signal, default `ALL`. |
+## States
 
-## 3. Arhitektura i struktura komponenti
+| State | What is shown |
+|-------|---------------|
+| Trips are loading | Skeleton in the shape of the large card and three rows |
+| `GET /trips` fails | Message and "Try again", without the search and the "New trip" button |
+| No trips | Invitation to create the first trip, without the search |
+| All trips completed | "Where to next?" card in place of parts 2 and 3 |
+| One active trip | "Nothing else planned." in place of the list |
+| No completed trips | Part 4 is hidden |
 
-```
-DashboardLayoutComponent (dohvaća user, renderira navbar + router-outlet)
-├── NavbarComponent              (My Trips link → /my-trips)
-├── HomePageComponent (/home)    (sljedeće putovanje + do 4 ostala, vidi dashboard.md)
-└── MyTripsPageComponent (/my-trips)   ← NOVA
-        ├── Header (naslov + Create gumb)
-        ├── Tab traka (Sve / Nadolazeći / U tijeku / Završeni, s brojačima)
-        ├── Loading state  (skeleton)
-        ├── Error state    (poruka + retry)
-        ├── Empty state     (puni — nema tripova uopće | per-tab — tab prazan)
-        ├── Grid kartica   (app-trip-card)
-        └── app-create-trip-dialog
-```
+## Which trips are shown
 
-Oba ekrana (home i My Trips) čitaju iste signale iz `TripService` (`trips`, `loading`, `error`) i pozivaju `loadTrips()` u `ngOnInit`. `TripService` već radi optimistični update pri `createTrip`, pa se novi trip odmah pojavi na oba mjesta.
+`groupTrips()` in `shared/utils/trip-groups.ts` is a pure function:
 
-## 4. Konvencije koje slijedimo
+- **Featured:** first an `IN_PROGRESS` trip, then the `UPCOMING` trip that starts first. The same rule as on the home page (`dashboard.md`).
+- **Upcoming:** the remaining active trips in the same order. A second running trip is here too, so no trip disappears.
+- **Completed:** from the newest `endDate`, all of them.
 
-- Standalone komponente, moderni signal API: `inject()`, `signal()`, `computed()`, `input()`. (Bez `@Input`/`@Output`/`EventEmitter`/constructor DI.)
-- Tailwind tokeni iz Material 3 teme (`primary`, `secondary`, `tertiary`, `surface-container-*`, `on-surface-variant`).
-- ngx-translate ključevi; svaki novi tekst u `en.json` **i** `hr.json`.
-- Nove tekstove u **lokalnoj** duplikaciji markup obrazaca (loading/error/empty) umjesto diranja radnih shared komponenti.
+The headings are "Now" and "Upcoming" while a trip is running, otherwise "Next" and "After that".
 
-## 5. Nova komponenta `MyTripsPageComponent`
+## Time and dates
 
-**Datoteke:** `src/app/features/trips/my-trips/my-trips-page.component.ts` + `.html`
-(lokacija prati `features/trips/trip-detail/trip-detail-page.component.ts`)
+- **Pipe `tripTiming`:** "Day 2 of 5", "in 24 days", "3 months ago". From 60 days it speaks about months, from 24 months about years (`shared/utils/relative-days.ts`).
+- **Pipe `localizedDateRange`:** "Jan 12 – 14, 2027". Always with a year.
+- The server decides the status, but the browser counts the days. Around midnight or in another time zone the two can be in different days. The number is therefore kept within what the status allows: never "Day 0 of 5", and never "1 day ago" for an upcoming trip.
+- A running trip of at most 21 days also has one mark per day.
 
-### TS
+## Search
 
-```typescript
-type MyTripsTab = 'ALL' | 'UPCOMING' | 'IN_PROGRESS' | 'COMPLETED';
+`searchTrips()` in `shared/utils/trip-search.ts` is a pure function. While there is a search term, one list of rows replaces parts 2–4.
 
-@Component({
-  selector: 'app-my-trips-page',
-  standalone: true,
-  imports: [TranslateModule, TripCardComponent, CreateTripDialogComponent],
-  templateUrl: './my-trips-page.component.html',
-})
-export class MyTripsPageComponent implements OnInit {
-  @ViewChild(CreateTripDialogComponent) dialog!: CreateTripDialogComponent;
+- It looks at the name, destination, every month of the trip, the first and last day with the month, the years and the status.
+- Every word of the query must be the start of some word of the trip: "hrvatska svibanj" finds trips to Croatia in May.
+- A number of one or two digits is a day and must match as a whole. Otherwise "2. svibnja" would find every trip in May 2027, because "2027" starts with "2".
+- Upper case and diacritics do not matter: "cakovec" finds Čakovec.
+- Month names follow the selected language. The words for a status are a constant in the file, because they are never shown.
+- The results follow the list of trips, so a new or accepted trip appears in them at once.
+- The number of results is in a `role="status"` element, so screen readers announce it.
 
-  private tripService = inject(TripService);
+## Translation keys
 
-  readonly trips = this.tripService.trips;
-  readonly tripsLoading = this.tripService.loading;
-  readonly tripsError = this.tripService.error;
+Under `MY_TRIPS`: `TITLE`, `SUBTITLE` (when there is no active trip), `SUMMARY.*`, `DAY_OF`, `NOW`, `NEXT`, `UPCOMING`, `AFTER_THAT`, `COMPLETED`, `NO_MORE_PLANS`, `SEARCH_PLACEHOLDER`, `SEARCH_LABEL`, `RESULTS`, `NO_RESULTS`, `CLEAR_SEARCH`. The states and the button share keys with the home page: `HOME.EMPTY.*`, `HOME.ALL_COMPLETED.*`, `HOME.CREATE_NEW_TRIP`, `HOME.RETRY`.
 
-  readonly activeTab = signal<MyTripsTab>('ALL');
+## Tests
 
-  // brojači za labele tabova
-  readonly totalTrips = computed(() => this.trips().length);
-  readonly upcomingCount = computed(() => this.countBy('UPCOMING'));
-  readonly inProgressCount = computed(() => this.countBy('IN_PROGRESS'));
-  readonly completedCount = computed(() => this.countBy('COMPLETED'));
-
-  // popis za prikaz, ovisno o aktivnom tabu + sortiran
-  readonly filteredTrips = computed(() => { /* vidi logiku sortiranja niže */ });
-
-  readonly hasTrips = computed(() => this.trips().length > 0);
-
-  ngOnInit(): void { this.tripService.loadTrips(); }
-
-  setTab(tab: MyTripsTab): void { this.activeTab.set(tab); }
-  openCreateTripDialog(): void { this.dialog.open(); }
-  retryLoadTrips(): void { this.tripService.loadTrips(); }
-}
-```
-
-### Logika sortiranja (`filteredTrips`)
-
-| Tab | Filter | Sort |
-|-----|--------|------|
-| `ALL` | svi | `IN_PROGRESS` → `UPCOMING` → `COMPLETED`; unutar grupe po `startDate` uzlazno |
-| `UPCOMING` | `status === 'UPCOMING'` | `startDate` uzlazno (najskoriji prvi) |
-| `IN_PROGRESS` | `status === 'IN_PROGRESS'` | `startDate` uzlazno |
-| `COMPLETED` | `status === 'COMPLETED'` | `endDate` **silazno** (najnoviji završeni prvi) |
-
-`ALL` koristi isti `statusOrder` mehanizam kao postojeći `home-page.component.ts:38-49`, ali **bez** filtriranja `COMPLETED` van.
-
-### Template (`.html`)
-
-- **Header:** naslov `MY_TRIPS.TITLE`, podnaslov `MY_TRIPS.SUBTITLE`, Create gumb (reuse stil iz `home-page.component.html:13-18`, ključ `HOME.CREATE_NEW_TRIP`).
-- **Tab traka:** 4 gumba; svaki pokazuje labelu (`MY_TRIPS.TABS.*`) + brojač. Aktivni tab istaknut (`text-primary` + donji `border-primary`); neaktivni `text-on-surface-variant`. `(click)="setTab(...)"`.
-- **Loading:** skeleton grid (reuse obrazac `home-page.component.html:22-35`).
-- **Error:** `cloud_off` ikona + `tripsError()! | translate` + retry gumb (`HOME.RETRY`).
-- **Empty:**
-  - `!hasTrips()` (0 tripova ukupno) → puni empty state s CTA (reuse `HOME.EMPTY.TITLE/DESCRIPTION/CTA`).
-  - `hasTrips()` ali `filteredTrips()` prazan → laganiji per-tab tekst (`MY_TRIPS.EMPTY_UPCOMING` / `EMPTY_IN_PROGRESS` / `EMPTY_COMPLETED`). (Tab "Sve" ne može biti prazan ako ima tripova.)
-- **Grid:** `grid grid-cols-1 lg:grid-cols-2 gap-5`; `@for (trip of filteredTrips(); track trip.id)` → `<app-trip-card [trip]="trip" />`.
-- **Dijalog:** `<app-create-trip-dialog />` na dnu.
-
-## 6. Izmjena home stranice
-
-> Zastarjelo: početna je u međuvremenu nanovo napravljena. Trenutno stanje je u `dashboard.md`.
-
-**Datoteke:** `src/app/home-page/home-page.component.ts` + `.html`
-
-- **Ukloniti** paginaciju: `showAllTrips` signal, `toggleShowAll()`, `hasMoreTrips`, `displayedTrips`.
-- **Dodati** `previewTrips = computed(() => this.sortedTrips().slice(0, 3))`.
-- **`.html`:** u sekciji "Upcoming Trips":
-  - `@for` ide preko `previewTrips()` umjesto `displayedTrips()`.
-  - "View All / Show Less" toggle gumb → zamijeniti običnim linkom `routerLink="/my-trips"` s tekstom `HOME.VIEW_ALL`, vidljivim uvijek kad `hasTrips()`.
-- **Dodati** `RouterLink` u `imports` `HomePageComponent`-a.
-- **Ostaje nepromijenjeno:** stats kartice, explore sekcija, activity feed sidebar, mobile CTA, loading/error/empty stanja.
-
-`sortedTrips` na home-u i dalje filtrira `COMPLETED` van — to je OK jer home prikazuje samo aktivne tripove kao preview; završeni su sad dostupni na My Trips.
-
-## 7. Routing
-
-**Datoteka:** `src/app/app.routes.ts` (child rute pod `DashboardLayoutComponent`)
-
-```typescript
-{ path: 'my-trips', loadComponent: () =>
-    import('./features/trips/my-trips/my-trips-page.component')
-      .then(m => m.MyTripsPageComponent) },
-{ path: 'trips', redirectTo: 'my-trips' },        // bilo: 'home'
-{ path: 'trips/new', redirectTo: 'my-trips' },    // bilo: 'home'
-```
-
-`trips/:id` (detalj) i ostale rute ostaju netaknute. Sve su i dalje zaštićene `authGuard`-om.
-
-## 8. Navbar
-
-**Datoteka:** `src/app/shared/components/navbar/navbar.component.html`
-
-- Desktop "My Trips" link (≈ linija 21): `routerLink="/home"` → `routerLink="/my-trips"`; dodati `routerLinkActive="bg-primary/10 text-primary"`.
-- Mobile drawer "My Trips" link (≈ linija 131): isto.
-- "Dashboard" ostaje `/home`. "Explore" ostaje `/home` (explore sekcija fizički živi na home-u) — izvan opsega.
-
-## 9. i18n
-
-**Datoteke:** `public/assets/i18n/en.json` + `public/assets/i18n/hr.json`
-
-Novi `MY_TRIPS` namespace (umetnut nakon `HOME` bloka):
-
-| Ključ | EN | HR |
-|-------|----|----|
-| `MY_TRIPS.TITLE` | My Trips | Moja putovanja |
-| `MY_TRIPS.SUBTITLE` | All your trips in one place. | Sva vaša putovanja na jednom mjestu. |
-| `MY_TRIPS.TABS.ALL` | All | Sva |
-| `MY_TRIPS.TABS.UPCOMING` | Upcoming | Nadolazeća |
-| `MY_TRIPS.TABS.IN_PROGRESS` | In Progress | U tijeku |
-| `MY_TRIPS.TABS.COMPLETED` | Completed | Završena |
-| `MY_TRIPS.EMPTY_UPCOMING` | No upcoming trips. | Nema nadolazećih putovanja. |
-| `MY_TRIPS.EMPTY_IN_PROGRESS` | No trips in progress. | Nema putovanja u tijeku. |
-| `MY_TRIPS.EMPTY_COMPLETED` | No completed trips yet. | Još nema završenih putovanja. |
-
-**Reuse postojećih** (ne dupliciramo): `HOME.STATUS.*`, `HOME.DAYS_TO_GO`, `HOME.DAYS_TO_GO_ONE`, `HOME.NO_IMAGE` (koristi `TripCardComponent`), `HOME.CREATE_NEW_TRIP`, `HOME.RETRY`, `HOME.VIEW_ALL`, `HOME.EMPTY.*`, `HOME.ERROR_LOADING_TRIPS`.
-
-## 10. Reuse vs novo
-
-| Reuse (ne diramo) | Novo / mijenjamo |
-|-------------------|------------------|
-| `TripCardComponent` | `MyTripsPageComponent` (.ts + .html) |
-| `CreateTripDialogComponent` | `MY_TRIPS` i18n namespace (en + hr) |
-| `TripService` (signali + `loadTrips`) | `app.routes.ts` (nova ruta + 2 redirecta) |
-| `getTripStatusColor` util | `navbar.component.html` (My Trips link ×2) |
-| Loading/error/empty markup obrasci (kopiramo) | `home-page` (preview + link, micanje paginacije) |
-
-## 11. Rubni slučajevi i rizici
-
-- **0 tripova:** My Trips pokazuje puni empty state + CTA (kao home danas). Brojači tabova svi 0.
-- **Prazan pojedini tab** (npr. nema završenih): per-tab poruka, ne globalni empty.
-- **Optimistični create:** novi trip se pojavi u "Nadolazeća" (i "Sva") bez reloada — `TripService` ažurira signal.
-- **Status prijelaz:** kad backend trip prebaci u `COMPLETED`, nakon idućeg `loadTrips()` seli iz "Nadolazeća"/"U tijeku" u "Završena". Frontend ne radi automatsku promjenu statusa.
-- **Performanse:** filtriranje/sort je nad in-memory poljem; bezopasno za očekivani broj tripova (diplomski).
-
-## 12. Verifikacija (end-to-end, ručno)
-
-1. `npm start`, login.
-2. Navbar "My Trips" → `/my-trips`; link aktivno istaknut.
-3. Tab "Sva" prikazuje **sve** tripove uključujući završene; brojači u labelama točni.
-4. Svaki statusni tab filtrira ispravno; redoslijed sortiranja odgovara tablici iz §5.
-5. Prazan tab → per-tab poruka. Korisnik bez ijednog tripa → puni empty state + CTA.
-6. Create gumb na My Trips otvara dijalog; novi trip se odmah pojavi u "Nadolazeća"/"Sva".
-7. Home: max 3 preview kartice + "Prikaži sve" → `/my-trips`; nema više "Show less" toggla.
-8. `/trips` i `/trips/new` redirektaju na `/my-trips`; `/trips/:id` (klik na karticu) i dalje radi.
-9. Prebaci jezik EN/HR — svi novi tekstovi prevedeni.
-10. `npm run build` prolazi bez grešaka.
-
-## 13. Dodirnute datoteke (sažetak)
-
-**Novo:**
-- `src/app/features/trips/my-trips/my-trips-page.component.ts`
-- `src/app/features/trips/my-trips/my-trips-page.component.html`
-
-**Mijenjamo:**
-- `src/app/app.routes.ts` — nova ruta + 2 redirecta
-- `src/app/shared/components/navbar/navbar.component.html` — My Trips link (desktop + mobile)
-- `src/app/home-page/home-page.component.ts` — preview signal, micanje paginacije, `RouterLink` import
-- `src/app/home-page/home-page.component.html` — preview + "Prikaži sve" link
-- `public/assets/i18n/en.json` — `MY_TRIPS` namespace
-- `public/assets/i18n/hr.json` — `MY_TRIPS` namespace
-
-**Izvan opsega (moguće kasnije):** quick akcije na kartici, cover image na kartici, deep-link taba (`?tab=`).
-
-## 14. Search / filter / sort kontrole (naknadno dodano)
-
-Kontrolna traka **ispod tab trake**, iznad grida. Hijerarhija: tab = *faza*, kontrole = *pročišćavanje unutar te faze* (tab odabere skup → search/datum/sort rade nad njim). Na mobitelu (`< sm`) traka se slaže okomito. Sve ostaje u `MyTripsPageComponent` + i18n; bez backend izmjena.
-
-### Odluke
-
-| Odluka | Izbor |
-|--------|-------|
-| Pozicija | Kontrolna traka ispod tab trake |
-| Sort opcije | Default (postojeći per-tab §5) + datum početka (najskoriji/najkasniji) + naziv (A–Ž) + nedavno dodano |
-| Filter datuma | Po datumu početka: trip prolazi ako `startDate` padne unutar `[Od, Do]` (otvoreni rub ako je jedno polje prazno) |
-| Search polja | `name` + `destination` (bez `description`) |
-| Brojači tabova | Ostaju ukupni po fazi — ne mijenjaju se sa search/datum filterom (mijenja se samo grid) |
-| Date input | Native `<input type="date">`, signal-vezan, lokalno stiliziran (ne shared `app-form-field`) |
-
-### Signali i pipeline (`filteredTrips`)
-
-Novi signali: `searchTerm`, `dateFrom`, `dateTo` (`'yyyy-MM-dd'`, `''` = bez granice), `sortBy: SortOption`.
-`filteredTrips` je pipeline: **tab filter → search (naziv/odredište) → filter po datumu početka → sort**. Usporedba datuma na `startDate.slice(0, 10)` (robusno za puni ISO). Sort se grana po `sortBy`; `DEFAULT` poziva izdvojeni `defaultSort` (postojeća §5 logika nad već-filtriranom listom).
-
-Pomoćne computed: `hasActiveFilters`, `currentTabCount`, `showControls` (= tab ima tripova **ili** je filter aktivan). `clearFilters()` resetira search + datume (ne sort).
-
-### Stanja
-
-- Filter isprazni rezultate → `MY_TRIPS.NO_RESULTS` + gumb "Očisti filtere" (`clearFilters`).
-- Prazan tab bez filtera → postojeći per-tab empty; kontrole skrivene (`showControls()` false).
-
-### i18n (`MY_TRIPS`)
-
-Novi ključevi (en + hr): `SEARCH_PLACEHOLDER`, `DATE_FROM`, `DATE_TO`, `SORT.{LABEL,DEFAULT,START_ASC,START_DESC,NAME_ASC,RECENT}`, `NO_RESULTS`, `CLEAR_FILTERS`.
-
-### Reuse obrazaca
-
-- Search input → `explore-page.component.html` (signal `searchTerm`, `[value]` + `(input)`).
-- Sort `<select>` → stil iz `invite-member-dialog` (ikona `sort` lijevo + `expand_more` desno, `appearance-none`).
+- `shared/utils/`: `relative-days`, `trip-groups`, `trip-search`.
+- `shared/pipes/`: `trip-timing`, `localized-date-range`, `localized-date`.
+- `featured-trip.component.spec.ts`: the marks of the days.
+- `my-trips-page.component.spec.ts`: the states above, order of trips, search.
