@@ -491,7 +491,10 @@
       },
       "MAP": {
         "NO_LOCATIONS": "No activities with a location for this day yet.",
-        "HIDDEN_COUNT": "{{count}} without a location"
+        "HIDDEN_COUNT": "{{count}} without a location",
+        "ZOOM_IN": "Zoom in",
+        "ZOOM_OUT": "Zoom out",
+        "RESET_VIEW": "Reset view"
       },
       "EDIT": {
         "TITLE": "Edit trip",

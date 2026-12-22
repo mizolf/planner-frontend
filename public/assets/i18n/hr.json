@@ -491,7 +491,10 @@
       },
       "MAP": {
         "NO_LOCATIONS": "Nijedna aktivnost ovog dana još nema lokaciju.",
-        "HIDDEN_COUNT": "{{count}} bez lokacije"
+        "HIDDEN_COUNT": "{{count}} bez lokacije",
+        "ZOOM_IN": "Približi",
+        "ZOOM_OUT": "Udalji",
+        "RESET_VIEW": "Vrati prikaz"
       },
       "EDIT": {
         "TITLE": "Uredi put",
