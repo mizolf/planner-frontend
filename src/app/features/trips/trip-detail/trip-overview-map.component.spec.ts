@@ -83,6 +83,8 @@ describe("TripOverviewMapComponent", () => {
   /** Drags the map 100 px to the left with the mouse. */
   const drag = () => {
     const at = (x: number) => ({ bubbles: true, button: 0, clientX: x, clientY: 200 });
+    // Inertia starts a frame later, when the test may have removed the map already
+    map().options.inertia = false;
     const el = map().getContainer();
     el.dispatchEvent(new MouseEvent("mousedown", at(700)));
     for (const x of [650, 600]) el.dispatchEvent(new MouseEvent("mousemove", at(x)));
