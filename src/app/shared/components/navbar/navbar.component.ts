@@ -1,5 +1,7 @@
-import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { TranslateModule } from '@ngx-translate/core';
 import { UserService } from '../../../core/services/user.service';
 import { InviteService } from '../../../core/services/invite.service';
@@ -7,11 +9,19 @@ import { LanguageService } from '../../../core/services/language.service';
 import { NotificationsService } from '../../../core/services/notifications.service';
 import { AuthService } from '../../../auth/services/auth.service';
 import { NotificationsWindowComponent } from '../../../features/notifications/notifications-window.component';
+import { NavLinksComponent } from './nav-links.component';
+import { isAccountPage, navSection } from './nav-section';
 
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, TranslateModule, NotificationsWindowComponent],
+  imports: [
+    RouterLink,
+    RouterLinkActive,
+    TranslateModule,
+    NavLinksComponent,
+    NotificationsWindowComponent,
+  ],
   templateUrl: './navbar.component.html',
 })
 export class NavbarComponent {
@@ -19,6 +29,7 @@ export class NavbarComponent {
   private userService = inject(UserService);
   private inviteService = inject(InviteService);
   private languageService = inject(LanguageService);
+  private router = inject(Router);
 
   user = this.userService.currentUser;
   pendingCount = this.inviteService.pendingCount;
@@ -27,6 +38,16 @@ export class NavbarComponent {
   profileOpen = signal(false);
   mobileOpen = signal(false);
   notificationsOpen = signal(false);
+
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+  readonly section = computed(() => navSection(this.url()));
+  readonly accountPage = computed(() => isAccountPage(this.url()));
 
   private readonly bell = viewChild.required<ElementRef<HTMLElement>>('bell');
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;

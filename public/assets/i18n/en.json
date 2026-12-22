@@ -72,6 +72,7 @@
     }
   },
   "NAV": {
+    "MAIN_ARIA": "Main navigation",
     "DASHBOARD": "Dashboard",
     "MY_TRIPS": "My Trips",
     "EXPLORE": "Explore",

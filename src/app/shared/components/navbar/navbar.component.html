@@ -11,24 +11,9 @@
       </a>
 
       <!-- Center: Nav links (desktop) -->
-      <div class="hidden lg:flex items-center gap-1.5 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-        <a routerLink="/home"
-           routerLinkActive="bg-primary/10 text-primary font-semibold"
-           [routerLinkActiveOptions]="{ exact: true }"
-           class="px-4 py-2 rounded-full font-label text-sm text-on-surface hover:text-primary hover:bg-primary/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-          {{ 'NAV.DASHBOARD' | translate }}
-        </a>
-        <a routerLink="/my-trips"
-           routerLinkActive="bg-primary/10 text-primary font-semibold"
-           class="px-4 py-2 rounded-full font-label text-sm text-on-surface hover:text-primary hover:bg-primary/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-          {{ 'NAV.MY_TRIPS' | translate }}
-        </a>
-        <a routerLink="/explore"
-           routerLinkActive="bg-primary/10 text-primary font-semibold"
-           class="px-4 py-2 rounded-full font-label text-sm text-on-surface hover:text-primary hover:bg-primary/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-          {{ 'NAV.EXPLORE' | translate }}
-        </a>
-      </div>
+      <app-nav-links
+        [section]="section()"
+        class="hidden lg:block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />
 
       <!-- Right: Bell + Avatar + Hamburger -->
       <div class="flex items-center gap-2">

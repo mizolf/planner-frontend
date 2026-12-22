@@ -1,15 +1,18 @@
-import { signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { environment } from '../../../../environments/environment';
 import { InviteService } from '../../../core/services/invite.service';
 import { NotificationsService } from '../../../core/services/notifications.service';
 import { NavbarComponent } from './navbar.component';
 
-describe('NavbarComponent notifications', () => {
+@Component({ standalone: true, template: '' })
+class EmptyPageComponent {}
+
+describe('NavbarComponent', () => {
   const hasNewActivity = signal(false);
   let fixture: ComponentFixture<NavbarComponent>;
   let host: HTMLElement;
@@ -21,7 +24,7 @@ describe('NavbarComponent notifications', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideRouter([]),
+        provideRouter([{ path: '**', component: EmptyPageComponent }]),
         { provide: NotificationsService, useValue: { hasNewActivity, markSeen: () => {} } },
       ],
     });
@@ -64,5 +67,16 @@ describe('NavbarComponent notifications', () => {
     fixture.detectChanges();
     expect(openWindow()).toBeNull();
     expect(document.activeElement).toBe(bell());
+  });
+
+  it('follows the address', async () => {
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/trips/1?day=4');
+    expect(fixture.componentInstance.section()).toBe('my-trips');
+    expect(fixture.componentInstance.accountPage()).toBeFalse();
+
+    await router.navigateByUrl('/settings');
+    expect(fixture.componentInstance.section()).toBeNull();
+    expect(fixture.componentInstance.accountPage()).toBeTrue();
   });
 });
