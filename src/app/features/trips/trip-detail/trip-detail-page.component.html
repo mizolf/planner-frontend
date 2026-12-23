@@ -2,7 +2,7 @@
 
   @if (loading()) {
     <!-- The skeleton already has the place and size of the plan panel -->
-    <div class="relative h-[calc(100dvh-4rem)] overflow-hidden">
+    <div class="relative h-[calc(100dvh-var(--navbar-height))] overflow-hidden">
       <div class="absolute inset-x-0 top-1/2 bottom-0 p-5 rounded-t-3xl sm:max-w-xl sm:mx-auto animate-pulse overflow-hidden bg-surface-container-lowest lg:inset-x-auto lg:inset-y-4 lg:left-4 lg:mx-0 lg:p-6 lg:w-[27rem] lg:rounded-card">
         <div class="hidden lg:block h-3 w-24 bg-surface-container-low rounded-full mb-10"></div>
         <div class="h-3 w-32 bg-surface-container-low rounded-full mb-3"></div>
@@ -52,7 +52,7 @@
       @if (trip(); as t) {
         <!-- The map fills the stage and the plan floats over it: in a panel on the left
              (lg and up) or in a sheet that is dragged up from the bottom. -->
-        <div class="relative h-[calc(100dvh-4rem)] overflow-hidden">
+        <div class="relative h-[calc(100dvh-var(--navbar-height))] overflow-hidden">
           <app-trip-map
             class="block absolute inset-0"
             [style.--map-covered]="sheet.coveredHeight() + 'px'"

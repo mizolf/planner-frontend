@@ -8,11 +8,11 @@
     [class]="scrolled() ? 'opacity-100' : 'opacity-0'"></div>
 
   <div class="relative px-6 lg:px-10">
-    <div class="grid h-16 grid-cols-[1fr_auto_1fr] items-center">
+    <div class="grid h-[var(--navbar-height)] grid-cols-[1fr_auto_1fr] items-center">
 
       <a
         routerLink="/home"
-        class="press flex h-11 items-center justify-self-start rounded-lg font-headline text-2xl font-bold tracking-tighter text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        class="press flex h-11 items-center justify-self-start rounded-lg font-headline text-xl font-bold tracking-tighter text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
         plannr.
       </a>
 
@@ -31,7 +31,7 @@
           [attr.aria-label]="(hasNewActivity() ? 'NAVBAR.NOTIFICATIONS_ARIA_NEW' : 'NAVBAR.NOTIFICATIONS_ARIA') | translate:{ count: pendingCount() }"
           class="press relative inline-flex size-11 items-center justify-center rounded-full text-on-surface hover:bg-primary/[.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
-          <span aria-hidden="true" class="material-symbols-outlined text-[23px] leading-none">notifications</span>
+          <span aria-hidden="true" class="material-symbols-outlined text-[22px] leading-none">notifications</span>
           @if (pendingCount() > 0) {
             <span
               role="status"

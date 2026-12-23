@@ -10,7 +10,7 @@
   [attr.aria-label]="'NAVBAR.USER_MENU_ARIA' | translate"
   class="press group flex size-11 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
   <span
-    class="flex size-9 items-center justify-center rounded-full bg-primary font-label text-sm font-bold text-on-primary transition-colors group-hover:bg-primary-dim"
+    class="flex size-8 items-center justify-center rounded-full bg-primary font-label text-[13px] font-bold text-on-primary transition-colors group-hover:bg-primary-dim"
     [class]="accountPage() ? 'ring-2 ring-primary ring-offset-2 ring-offset-surface' : ''">
     {{ initials() }}
   </span>
@@ -22,7 +22,7 @@
   <!-- The bar does not scroll with the page, so on a low screen the menu itself has to -->
   <div
     id="profile-menu"
-    class="thin-scrollbar absolute right-0 top-full z-50 mt-2 max-h-[calc(100dvh-4.5rem)] w-[272px] overflow-y-auto overscroll-contain rounded-card bg-surface-container-lowest p-2 font-label text-[15px] font-medium text-on-surface shadow-[0_0_0_1px_rgba(32,48,68,.05),0_16px_48px_rgba(32,48,68,.16)] origin-top-right animate-popover motion-reduce:animate-none">
+    class="thin-scrollbar absolute right-0 top-full z-50 mt-2 max-h-[calc(100dvh-var(--navbar-height)-0.5rem)] w-[272px] overflow-y-auto overscroll-contain rounded-card bg-surface-container-lowest p-2 font-label text-[15px] font-medium text-on-surface shadow-[0_0_0_1px_rgba(32,48,68,.05),0_16px_48px_rgba(32,48,68,.16)] origin-top-right animate-popover motion-reduce:animate-none">
     @if (user(); as user) {
       <div data-identity class="px-3 pb-3 pt-2">
         <p class="truncate font-bold">{{ user.fullName }}</p>

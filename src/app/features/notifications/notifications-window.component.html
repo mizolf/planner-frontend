@@ -8,7 +8,7 @@
   role="dialog"
   tabindex="-1"
   aria-labelledby="notifications-title"
-  class="fixed z-50 inset-x-0 top-16 bottom-0 sm:inset-x-auto sm:bottom-auto sm:right-6 lg:right-10 sm:w-96 sm:max-h-[calc(100dvh-5.5rem)] sm:mt-2 overflow-y-auto overscroll-contain thin-scrollbar sm:rounded-card bg-surface-container-lowest shadow-floating origin-top-right animate-popover motion-reduce:animate-none focus:outline-none">
+  class="fixed z-50 inset-x-0 top-[var(--navbar-height)] bottom-0 sm:inset-x-auto sm:bottom-auto sm:right-6 lg:right-10 sm:w-96 sm:max-h-[calc(100dvh-var(--navbar-height)-1.5rem)] sm:mt-2 overflow-y-auto overscroll-contain thin-scrollbar sm:rounded-card bg-surface-container-lowest shadow-floating origin-top-right animate-popover motion-reduce:animate-none focus:outline-none">
   <header class="sticky top-0 z-10 flex items-center justify-between gap-4 pl-5 pr-3 py-3 bg-surface-container-lowest">
     <h2 id="notifications-title" class="font-headline font-bold text-xl tracking-tight text-on-surface">
       {{ 'NOTIFICATIONS.TITLE' | translate }}

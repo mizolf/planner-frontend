@@ -33,9 +33,10 @@ The mark slides to the new link in 380 ms. Without an active link it fades out w
 
 ## The bar
 
-- 64 px high on every screen. The trip page, the chat and the notifications window rely on that (`4rem`, `top-16`).
+- 56 px high on every screen. The height is `--navbar-height` in `styles/_tailwind.scss`. The layout, the trip page, the chat, Explore, the profile menu, the notifications window and the scroll margins read it, so do not write the number anywhere else.
+- What is seen is smaller than what can be pressed: the mark and the hover of a link are 36 px, the avatar is 32 px. The link and the buttons stay 44 px.
 - The glass appears when the page has scrolled more than 4 px.
-- The colour behind the transparent bar is that of `<body>` (`index.html`). iOS Safari shows it behind its own bars too. On Explore the coloured background starts 4rem higher, so that its edge does not show under the bar.
+- The colour behind the transparent bar is that of `<body>` (`index.html`). iOS Safari shows it behind its own bars too. On Explore the coloured background starts one bar height higher, so that its edge does not show under the bar.
 
 ## Tabs
 

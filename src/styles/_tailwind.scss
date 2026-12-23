@@ -1,3 +1,8 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+// The bar at the top. Everything that lies below it or fills the rest of the screen reads this.
+:root {
+  --navbar-height: 3.5rem;
+}

@@ -1,7 +1,7 @@
 <ul class="thin-scrollbar p-1.5 min-[900px]:max-h-[360px] min-[900px]:overflow-y-auto">
   @for (place of places(); track place.key) {
     <!-- The bottom margin keeps an opened place above the navigation on a phone -->
-    <li class="scroll-mt-20 scroll-mb-[110px]">
+    <li class="scroll-mt-[calc(var(--navbar-height)+1rem)] scroll-mb-[110px]">
       <button
         type="button"
         (click)="toggled.emit(place.key)"

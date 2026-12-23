@@ -15,6 +15,8 @@ const LINKS: { section: NavSection; path: string; label: string; icon: string }[
  *
  * All links are equally wide. So the mark is always one column wide and moves by whole
  * columns, whatever the language or the font, and nothing has to be measured.
+ *
+ * In the bar the mark and the hover are lower than the link, which stays 44 px to press.
  */
 @Component({
   selector: 'app-nav-links',
@@ -28,7 +30,8 @@ const LINKS: { section: NavSection; path: string; label: string; icon: string }[
       <span
         data-marker
         aria-hidden="true"
-        class="absolute inset-y-0 left-0 rounded-full bg-primary/[.12] transition-[transform,opacity] duration-[380ms,200ms] ease-[cubic-bezier(.2,.9,.3,1)] motion-reduce:transition-opacity"
+        class="absolute left-0 rounded-full bg-primary/[.12] transition-[transform,opacity] duration-[380ms,200ms] ease-[cubic-bezier(.2,.9,.3,1)] motion-reduce:transition-opacity"
+        [class]="tabs() ? 'inset-y-0' : 'inset-y-1'"
         [style.width]="'calc((100% - ' + 2 * gap() + 'px) / 3)'"
         [style.transform]="'translateX(calc(' + column() + ' * (100% + ' + gap() + 'px)))'"
         [style.opacity]="section() ? 1 : 0"></span>
@@ -36,16 +39,20 @@ const LINKS: { section: NavSection; path: string; label: string; icon: string }[
         <a
           [routerLink]="link.path"
           [attr.aria-current]="link.section === section() ? 'page' : null"
-          class="press relative flex items-center justify-center whitespace-nowrap rounded-full font-label focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          class="press group relative flex items-center rounded-full font-label focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           [class]="
-            (tabs() ? 'h-14 flex-col gap-[3px] text-xs font-bold ' : 'h-11 px-[18px] text-[15px] font-semibold hover:bg-primary/[.07] ') +
+            (tabs() ? 'h-14 text-xs font-bold ' : 'h-11 text-sm font-semibold ') +
             (link.section === section() ? 'text-primary-dim' : 'text-on-surface')
           ">
-          @if (tabs()) {
-            <!-- A fixed width: until the font has loaded, the name of the icon is text -->
-            <span aria-hidden="true" class="material-symbols-outlined size-[22px] overflow-hidden text-[22px] leading-none">{{ link.icon }}</span>
-          }
-          {{ link.label | translate }}
+          <span
+            class="flex w-full items-center justify-center whitespace-nowrap rounded-full"
+            [class]="tabs() ? 'flex-col gap-[3px]' : 'h-9 px-3.5 transition-colors duration-200 group-hover:bg-primary/[.07]'">
+            @if (tabs()) {
+              <!-- A fixed width: until the font has loaded, the name of the icon is text -->
+              <span aria-hidden="true" class="material-symbols-outlined size-[22px] overflow-hidden text-[22px] leading-none">{{ link.icon }}</span>
+            }
+            {{ link.label | translate }}
+          </span>
         </a>
       }
     </nav>

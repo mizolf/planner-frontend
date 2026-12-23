@@ -1,13 +1,13 @@
 <app-toast />
 <app-navbar [hideTabs]="fullScreenPage()" />
 
-<main class="min-h-[calc(100dvh-4rem)] bg-surface">
+<main class="min-h-[calc(100dvh-var(--navbar-height))] bg-surface">
   @if (userService.loading()) {
-    <div class="flex items-center justify-center h-[calc(100vh-4rem)]">
+    <div class="flex items-center justify-center h-[calc(100vh-var(--navbar-height))]">
       <p class="text-on-surface-variant font-label">{{ 'HOME.LOADING' | translate }}</p>
     </div>
   } @else if (userService.error()) {
-    <div class="flex items-center justify-center h-[calc(100vh-4rem)]">
+    <div class="flex items-center justify-center h-[calc(100vh-var(--navbar-height))]">
       <p class="text-error font-label">{{ userService.error()! | translate }}</p>
     </div>
   } @else {

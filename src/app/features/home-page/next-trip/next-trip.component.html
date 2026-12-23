@@ -3,7 +3,7 @@
      overflow-hidden keeps the shadow of the card on the map. -->
 <div class="relative overflow-hidden lg:flex lg:min-h-[28rem] lg:p-4">
   <!-- The scroll margin is the height of the navbar plus some space -->
-  <div #mapArea class="relative h-52 scroll-mt-20 lg:absolute lg:inset-0 lg:h-auto">
+  <div #mapArea class="relative h-52 scroll-mt-[calc(var(--navbar-height)+1rem)] lg:absolute lg:inset-0 lg:h-auto">
     <!-- Leaflet and MapLibre are large, so they load after the page itself. -->
     @defer {
       <app-trip-overview-map
