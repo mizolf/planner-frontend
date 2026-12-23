@@ -6,9 +6,10 @@
   container-type: inline-size;
 }
 
+// The page has a skeleton of the same size, see explore-page.component.html.
 .rail {
-  --slide-width: min(1160px, 100cqw - 48px);
-  --slide-height: clamp(380px, 58svh, 520px);
+  --slide-width: min(880px, 100cqw - 48px);
+  --slide-height: clamp(300px, 46svh, 400px);
   position: relative;
   height: calc(var(--slide-height) + 32px);
   overflow-x: clip;
@@ -17,7 +18,7 @@
   touch-action: pan-y; // sideways is ours, up and down scrolls the page
 
   @media (min-width: 640px) {
-    --slide-height: clamp(340px, 54vh, 540px);
+    --slide-height: clamp(280px, 42vh, 400px);
   }
 
   &.is-dragged {
@@ -49,6 +50,10 @@
   background: linear-gradient(rgba(0, 15, 33, 0) 38%, rgba(0, 15, 33, 0.8));
 }
 
+.overview {
+  container-type: inline-size;
+}
+
 .strip {
   scrollbar-width: none;
 
@@ -62,8 +67,17 @@
   max-width: 190px;
 
   @media (min-width: 640px) {
-    flex-basis: 108px;
+    flex: none;
+    width: var(--thumb-width);
   }
+}
+
+// From sm up, where the arrows are: they need the size of a photo to be level with its middle.
+// 128px are the arrows, the gaps beside them and the padding of the strip, 12px is the gap
+// between two thumbnails.
+.thumb,
+.arrow {
+  --thumb-width: clamp(108px, (100cqw - 128px + 12px) / var(--count) - 12px, 190px);
 }
 
 .is-active {
@@ -72,7 +86,9 @@
     0 0 0 5px theme("colors.primary");
 }
 
+// On a phone a finger does the job.
 .arrow {
-  @apply grid size-12 place-items-center rounded-full bg-surface-container-lowest text-on-surface shadow-ambient;
+  @apply hidden size-12 shrink-0 place-items-center rounded-full bg-surface-container-lowest text-on-surface shadow-floating sm:grid;
   @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-default disabled:opacity-40;
+  margin-top: calc(6px + var(--thumb-width) * 10 / 16 / 2 - 24px);
 }

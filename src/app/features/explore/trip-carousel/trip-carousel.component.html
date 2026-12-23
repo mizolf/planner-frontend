@@ -33,7 +33,7 @@
                     }
                   </p>
                 }
-                <h2 class="text-balance break-words font-headline text-3xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
+                <h2 class="text-balance break-words font-headline text-3xl font-extrabold leading-[1.05] tracking-tight sm:text-4xl">
                   {{ frame.template.name }}
                 </h2>
                 <p class="mt-2 font-body font-semibold">
@@ -58,8 +58,18 @@
     </div>
   </div>
 
-  <div class="mx-auto grid max-w-7xl gap-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:px-6 lg:px-10">
-    <div #strip class="strip flex items-start gap-3 overflow-x-auto px-6 py-1.5 sm:px-1.5">
+  <!-- Wider than the page by the two arrows, so that the thumbnails line up with its content -->
+  <div class="overview mx-auto flex max-w-[1396px] items-start gap-2.5 sm:px-6 lg:px-10" [style.--count]="templates().length">
+    <button
+      type="button"
+      data-prev
+      (click)="move(-1)"
+      [disabled]="templates().length < 2"
+      [attr.aria-label]="'EXPLORE.CAROUSEL.PREV' | translate"
+      class="arrow press">
+      <span aria-hidden="true" class="material-symbols-outlined">chevron_left</span>
+    </button>
+    <div #strip class="strip flex min-w-0 flex-1 items-start gap-3 overflow-x-auto px-6 py-1.5 sm:px-1.5">
       @for (template of templates(); track template.id; let i = $index) {
         <button
           #thumb
@@ -83,26 +93,15 @@
         </button>
       }
     </div>
-    <div class="hidden gap-2 sm:flex">
-      <button
-        type="button"
-        data-prev
-        (click)="move(-1)"
-        [disabled]="templates().length < 2"
-        [attr.aria-label]="'EXPLORE.CAROUSEL.PREV' | translate"
-        class="arrow press">
-        <span aria-hidden="true" class="material-symbols-outlined">chevron_left</span>
-      </button>
-      <button
-        type="button"
-        data-next
-        (click)="move(1)"
-        [disabled]="templates().length < 2"
-        [attr.aria-label]="'EXPLORE.CAROUSEL.NEXT' | translate"
-        class="arrow press">
-        <span aria-hidden="true" class="material-symbols-outlined">chevron_right</span>
-      </button>
-    </div>
+    <button
+      type="button"
+      data-next
+      (click)="move(1)"
+      [disabled]="templates().length < 2"
+      [attr.aria-label]="'EXPLORE.CAROUSEL.NEXT' | translate"
+      class="arrow press">
+      <span aria-hidden="true" class="material-symbols-outlined">chevron_right</span>
+    </button>
   </div>
 </div>
 <p class="sr-only" role="status">{{ announcement() }}</p>

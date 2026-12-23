@@ -27,6 +27,11 @@ Rute `/explore` i `/explore/community`. Zašto izgleda ovako piše u
 - Položaj je broj bez kraja. Pet okvira se koristi iznova, vidi komentar u `carousel-physics.ts`.
 - Tijekom kretanja mijenjaju se samo `transform` i `opacity`, izvan Angular zone.
   Angular ponovno crta tek kad drugo putovanje dođe u sredinu.
+- Slika je široka najviše 880 px i visoka najviše 400 px. Iste mjere ima i skeleton u
+  `explore-page.component.html`, pa ih mijenjaj zajedno.
+- Strelice stoje lijevo i desno od reda sličica, od `sm` (640 px) naviše. Na mobitelu se lista prstom.
+  Na širokom ekranu su izvan širine stranice, pa sličice ostaju poravnate s ostatkom sadržaja.
+- Širinu sličice računa CSS iz njihova broja (`--count`). Po njoj strelica stoji na sredini slike.
 - Novi popis vraća slideshow na početak u `ngOnChanges`. **Ne u `effect`:** on se izvrši nakon
   crtanja i poništi „Iznenadi me”, koje istodobno mijenja popis i pokreće vrtnju.
 
