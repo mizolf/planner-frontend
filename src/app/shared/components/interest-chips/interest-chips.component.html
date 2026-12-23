@@ -1,17 +1,22 @@
-<div class="space-y-2">
-  <label class="block text-sm font-semibold text-on-surface-variant ml-1">
+<div class="space-y-2" role="group" [attr.aria-labelledby]="labelId">
+  <p [id]="labelId" class="text-sm font-semibold text-on-surface-variant ml-1">
     {{ label() | translate }}
-  </label>
-  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+  </p>
+  <!-- Four columns only where the longest name fits next to both icons, also in a dialog -->
+  <div class="grid grid-cols-2 min-[720px]:grid-cols-4 gap-2">
     @for (interest of allInterests; track interest) {
       <button
         type="button"
         (click)="toggleInterest(interest)"
+        [attr.aria-pressed]="isSelected(interest)"
         [ngClass]="isSelected(interest)
-          ? 'bg-primary text-on-primary font-semibold'
-          : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high font-medium'"
-        class="px-4 py-2.5 rounded-md font-label text-sm transition-colors">
-        {{ 'TRIPS.INTERESTS.' + interest | translate }}
+          ? 'bg-primary text-on-primary'
+          : 'bg-surface-container-low text-on-surface hover:bg-surface-container-high'"
+        class="press flex items-center gap-1.5 min-h-11 md:min-h-[42px] px-2.5 py-1 rounded-xl font-label text-sm font-semibold text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+        <span aria-hidden="true" class="material-symbols-outlined shrink-0 text-[20px]">{{ icons[interest] }}</span>
+        <span class="min-w-0 flex-1">{{ 'TRIPS.INTERESTS.' + interest | translate }}</span>
+        <!-- Always takes its space, so that a choice never moves the names -->
+        <span aria-hidden="true" [class.invisible]="!isSelected(interest)" class="material-symbols-outlined shrink-0 text-[16px]">check</span>
       </button>
     }
   </div>

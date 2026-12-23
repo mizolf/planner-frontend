@@ -2,12 +2,9 @@ import { Component, input } from '@angular/core';
 import { ReactiveFormsModule, ControlContainer, FormGroupDirective, FormControl } from '@angular/forms';
 import { NgClass } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
-import { Interest } from '../../../core/models/trip.model';
+import { INTERESTS, INTEREST_ICONS, Interest } from '../../../core/models/trip.model';
 
-const ALL_INTERESTS: Interest[] = [
-  'CULTURE', 'FOOD', 'ADVENTURE', 'NATURE',
-  'NIGHTLIFE', 'SHOPPING', 'RELAXATION', 'HISTORY',
-];
+let nextId = 0;
 
 @Component({
   selector: 'app-interest-chips',
@@ -20,7 +17,9 @@ export class InterestChipsComponent {
   label = input.required<string>();
   controlName = input.required<string>();
 
-  readonly allInterests = ALL_INTERESTS;
+  readonly allInterests = INTERESTS;
+  readonly icons = INTEREST_ICONS;
+  readonly labelId = `interest-chips-${nextId++}`;
 
   get control(): FormControl | null {
     if (!this.controlContainer.control) return null;

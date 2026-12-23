@@ -5,6 +5,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { AuthService } from '../../../auth/services/auth.service';
 import { LanguageService } from '../../../core/services/language.service';
 import { UserService } from '../../../core/services/user.service';
+import { initialsOf } from '../../utils/initials';
 
 /**
  * The avatar and the menu under it. The menu is a plain list of links and buttons and
@@ -37,16 +38,7 @@ export class ProfileMenuComponent {
   readonly open = signal(false);
   readonly languages = ['hr', 'en'];
 
-  readonly initials = computed(() => {
-    const name = this.user()?.fullName;
-    if (!name) return '?';
-    return name
-      .split(' ')
-      .map((n) => n[0])
-      .join('')
-      .toUpperCase()
-      .slice(0, 2);
-  });
+  readonly initials = computed(() => initialsOf(this.user()?.fullName));
 
   constructor() {
     inject(Router)

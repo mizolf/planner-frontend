@@ -132,23 +132,56 @@
     }
   },
   "PROFILE": {
-    "STATS": {
-      "TOTAL": "Ukupno putovanja",
-      "DESTINATIONS": "Destinacije",
-      "COMPLETED": "Završena"
+    "EDIT": "Uredi",
+    "SAVE": "Spremi",
+    "CANCEL": "Odustani",
+    "NAME": {
+      "EDIT": "Uredi ime",
+      "LABEL": "Ime i prezime",
+      "REQUIRED": "Upiši ime i prezime.",
+      "TOO_SHORT": "Ime mora imati najmanje 2 znaka.",
+      "TOO_LONG": "Ime može imati najviše 100 znakova.",
+      "SUCCESS": "Ime je spremljeno.",
+      "ERROR": "Spremanje imena nije uspjelo. Pokušaj ponovo."
     },
-    "TRAVEL_STYLE": "Stil putovanja",
-    "TRAVEL_STYLE_EMPTY": "Još nemaš odabrane interese. Dodaj ih u",
-    "RECENT_TRIPS": "Nedavna putovanja",
-    "EMPTY": {
-      "TITLE": "Nema putovanja",
-      "DESCRIPTION": "Kad isplanirate putovanje, ovdje će se pojaviti statistika i nedavna putovanja.",
-      "CTA": "Planiraj putovanje"
+    "INTERESTS": {
+      "TITLE": "Što voliš",
+      "EDIT": "Uredi što voliš",
+      "QUESTION": "Što voliš na putovanju?",
+      "HINT": "Odaberi koliko god želiš.",
+      "WHY": "Prema ovome ti preporučujemo putovanja na početnoj i u Istraži.",
+      "EMPTY": "Još nema odabranih interesa. Odaberi ih i preporuke će ti bolje odgovarati.",
+      "CHOOSE": "Odaberi interese",
+      "SUCCESS": "Interesi su spremljeni.",
+      "ERROR": "Spremanje interesa nije uspjelo. Pokušaj ponovo."
+    },
+    "VISITED": {
+      "TITLE": "Posjećena mjesta",
+      "TRIPS": {
+        "ONE": "putovanje",
+        "FEW": "putovanja",
+        "OTHER": "putovanja"
+      },
+      "PLACES": {
+        "ONE": "mjesto",
+        "FEW": "mjesta",
+        "OTHER": "mjesta"
+      },
+      "DAYS": {
+        "ONE": "dan",
+        "FEW": "dana",
+        "OTHER": "dana"
+      },
+      "NO_POINT": "Putovanje nema točku na karti.",
+      "EMPTY_TITLE": "Karta čeka prvo putovanje",
+      "EMPTY_TEXT": "Kad putovanje završi, mjesto se samo pojavi ovdje.",
+      "EMPTY_CTA": "Planiraj putovanje",
+      "SHOW_ALL": "Prikaži sve"
     }
   },
   "SETTINGS": {
     "TITLE": "Postavke",
-    "SUBTITLE": "Upravljaj lozinkom i putnim preferencijama.",
+    "SUBTITLE": "Lozinka i brisanje računa.",
     "BACK": "Natrag",
     "PASSWORD": {
       "TITLE": "Promjena lozinke",
@@ -168,14 +201,6 @@
       "SUBMIT": "Ažuriraj lozinku",
       "SUCCESS": "Lozinka ažurirana.",
       "ERROR_GENERIC": "Ažuriranje lozinke nije uspjelo. Pokušaj ponovo."
-    },
-    "PREFERENCES": {
-      "TITLE": "Putne preferencije",
-      "SUBTITLE": "Odaberi interese koji opisuju tvoj stil putovanja.",
-      "LABEL": "Interesi",
-      "SAVE": "Spremi preferencije",
-      "SUCCESS": "Preferencije spremljene.",
-      "ERROR_GENERIC": "Spremanje preferencija nije uspjelo. Pokušaj ponovo."
     },
     "DELETE_ACCOUNT": {
       "TITLE": "Brisanje računa",
@@ -848,7 +873,7 @@
     "S3_BODY": "Podaci se spremaju na našem backend serveru. Kako bi ostao prijavljen, autentifikacijski token sprema se u localStorage tvog preglednika i briše se odjavom.",
     "S4_TITLE": "Usluge trećih strana",
     "S4_ITEM1": "Photon (Komoot) — tekst koji upišeš u pretragu odredišta šalje se njihovom API-ju radi prijedloga u autocompleteu.",
-    "S4_ITEM2": "OpenFreeMap — pri prikazu karte putovanja tvoj preglednik dohvaća kartu s OpenFreeMap servera, koji pritom vide tvoju IP adresu. Ako ta karta nije dostupna, dohvaća je s OpenStreetMap servera, koji tada vide tvoju IP adresu.",
+    "S4_ITEM2": "OpenFreeMap — pri prikazu karte putovanja ili karte na profilu tvoj preglednik dohvaća kartu s OpenFreeMap servera, koji pritom vide tvoju IP adresu. Ako ta karta nije dostupna, dohvaća je s OpenStreetMap servera, koji tada vide tvoju IP adresu.",
     "S4_BODY": "Nijedna od ovih usluga ne koristi se za oglašavanje ni praćenje.",
     "S5_TITLE": "Brisanje podataka",
     "S5_BODY": "Račun možeš obrisati u bilo kojem trenutku u Postavkama → Brisanje računa (uz potvrdu lozinkom). Brisanjem računa tvoji se podaci uklanjaju s naših servera.",
