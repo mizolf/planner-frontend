@@ -12,6 +12,30 @@ export type Interest =
   | "RELAXATION"
   | "HISTORY";
 
+/** All interests, in the order in which they are shown everywhere. */
+export const INTERESTS: Interest[] = [
+  "CULTURE",
+  "FOOD",
+  "ADVENTURE",
+  "NATURE",
+  "NIGHTLIFE",
+  "SHOPPING",
+  "RELAXATION",
+  "HISTORY",
+];
+
+/** Material Symbols icon per interest. */
+export const INTEREST_ICONS: Record<Interest, string> = {
+  CULTURE: "theater_comedy",
+  FOOD: "restaurant",
+  ADVENTURE: "hiking",
+  NATURE: "forest",
+  NIGHTLIFE: "nightlife",
+  SHOPPING: "shopping_bag",
+  RELAXATION: "spa",
+  HISTORY: "account_balance",
+};
+
 export type ActivityCategory =
   | "ATTRACTION"
   | "TRANSPORT"

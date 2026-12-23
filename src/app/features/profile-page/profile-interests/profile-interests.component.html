@@ -1,0 +1,55 @@
+<div class="flex items-center justify-between gap-4 min-h-9">
+  <h2 id="profile-interests-title" class="font-headline text-[17px] font-bold leading-tight tracking-[-0.01em] text-on-surface">
+    {{ (editing() ? 'PROFILE.INTERESTS.QUESTION' : 'PROFILE.INTERESTS.TITLE') | translate }}
+  </h2>
+  @if (!editing() && interests().length > 0) {
+    <button
+      #editButton
+      type="button"
+      (click)="edit()"
+      [attr.aria-label]="'PROFILE.INTERESTS.EDIT' | translate"
+      class="press small-button small-button-text">
+      <span aria-hidden="true" class="material-symbols-outlined text-[18px]">edit</span>
+      {{ 'PROFILE.EDIT' | translate }}
+    </button>
+  }
+</div>
+
+@if (editing()) {
+  <form
+    [formGroup]="form"
+    (ngSubmit)="save()"
+    (keydown.escape)="cancel()"
+    class="motion-safe:animate-rise">
+    <app-interest-chips #chips class="block [&_p]:ml-0 [&_p]:text-[15px] [&_p]:font-medium" label="PROFILE.INTERESTS.HINT" controlName="interests" />
+    @if (failed()) {
+      <div role="alert" class="error-banner mt-3">
+        <span aria-hidden="true" class="material-symbols-outlined">error</span>
+        {{ 'PROFILE.INTERESTS.ERROR' | translate }}
+      </div>
+    }
+    <div class="flex flex-wrap gap-2 mt-3">
+      <button type="submit" [disabled]="busy()" class="press small-button small-button-primary max-sm:flex-1">
+        {{ 'PROFILE.SAVE' | translate }}
+      </button>
+      <button type="button" (click)="cancel()" [disabled]="saving()" class="press small-button small-button-quiet max-sm:flex-1">
+        {{ 'PROFILE.CANCEL' | translate }}
+      </button>
+    </div>
+  </form>
+} @else if (interests().length > 0) {
+  <ul class="flex flex-wrap gap-1.5 mt-1.5">
+    @for (interest of interests(); track interest) {
+      <li class="flex items-center gap-1.5 h-8 pl-2.5 pr-3 rounded-full bg-primary/[0.09] font-label text-sm font-bold text-primary">
+        <span aria-hidden="true" class="material-symbols-outlined text-[17px]">{{ icons[interest] }}</span>
+        {{ 'TRIPS.INTERESTS.' + interest | translate }}
+      </li>
+    }
+  </ul>
+  <p class="mt-2.5 font-body text-sm text-on-surface-variant">{{ 'PROFILE.INTERESTS.WHY' | translate }}</p>
+} @else {
+  <p class="max-w-[56ch] font-body text-[15px] text-on-surface-variant">{{ 'PROFILE.INTERESTS.EMPTY' | translate }}</p>
+  <button #editButton type="button" (click)="edit()" class="press small-button small-button-primary mt-3 max-sm:w-full">
+    {{ 'PROFILE.INTERESTS.CHOOSE' | translate }}
+  </button>
+}

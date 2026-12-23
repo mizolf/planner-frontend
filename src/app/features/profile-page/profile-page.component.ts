@@ -1,67 +1,81 @@
-import { Component, computed, inject, OnInit } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
-import { UserService } from '../../core/services/user.service';
 import { TripService } from '../../core/services/trip.service';
-import { TripCardComponent } from '../trips/trip-card/trip-card.component';
-import { ActivityFeedComponent } from '../activity-feed/activity-feed.component';
+import { UserService } from '../../core/services/user.service';
+import { PluralPipe } from '../../shared/pipes/plural.pipe';
+import { initialsOf } from '../../shared/utils/initials';
+import { visitedDays, visitedPlaces } from '../../shared/utils/visited-places';
+import { ProfileInterestsComponent } from './profile-interests/profile-interests.component';
+import { ProfileNameComponent } from './profile-name/profile-name.component';
+import { VisitedListComponent } from './visited-list/visited-list.component';
+import { VisitedMapComponent } from './visited-map/visited-map.component';
 
-const RECENT_TRIPS_LIMIT = 4;
-
+/** The user is always there: the dashboard layout shows the page only once it has loaded. */
 @Component({
   selector: 'app-profile-page',
   standalone: true,
-  imports: [TranslateModule, RouterLink, TripCardComponent, ActivityFeedComponent],
+  imports: [
+    RouterLink,
+    TranslateModule,
+    PluralPipe,
+    ProfileNameComponent,
+    ProfileInterestsComponent,
+    VisitedListComponent,
+    VisitedMapComponent,
+  ],
   templateUrl: './profile-page.component.html',
   styleUrl: './profile-page.component.scss',
 })
 export class ProfilePageComponent implements OnInit {
-  private userService = inject(UserService);
-  private tripService = inject(TripService);
+  private readonly userService = inject(UserService);
+  private readonly tripService = inject(TripService);
 
-  readonly user = this.userService.currentUser;
-  readonly trips = this.tripService.trips;
-  
+  readonly initials = computed(() => initialsOf(this.userService.currentUser()?.fullName));
+
   readonly tripsLoading = this.tripService.loading;
   readonly tripsError = this.tripService.error;
+  readonly hasTrips = computed(() => this.tripService.trips().length > 0);
 
-  readonly totalTrips = computed(() => this.trips().length);
-  readonly uniqueDestinations = computed(
-    () => new Set(this.trips().map((t) => t.destination)).size,
-  );
-  readonly completedCount = computed(
-    () => this.trips().filter((t) => t.status === 'COMPLETED').length,
-  );
+  readonly places = computed(() => visitedPlaces(this.tripService.trips()));
+  readonly stats = computed(() => [
+    {
+      label: 'PROFILE.VISITED.TRIPS',
+      count: this.places().reduce((sum, place) => sum + place.trips.length, 0),
+    },
+    { label: 'PROFILE.VISITED.PLACES', count: this.places().length },
+    { label: 'PROFILE.VISITED.DAYS', count: visitedDays(this.places()) },
+  ]);
 
-  readonly recentTrips = computed(() =>
-    [...this.trips()]
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-      .slice(0, RECENT_TRIPS_LIMIT),
-  );
-  readonly moreTripsCount = computed(
-    () => this.trips().length - this.recentTrips().length,
-  );
+  /** Without any point the list takes the whole width. */
+  readonly hasMap = computed(() => this.places().some((place) => place.position !== null));
 
-  readonly preferredInterests = computed(
-    () => this.user()?.preferredInterests ?? [],
-  );
+  private readonly list = viewChild(VisitedListComponent);
+  private readonly chosenKey = signal<string | null>(null);
+  /** The open place; null also when it is no longer among the visited ones. */
+  readonly selectedKey = computed(() => {
+    const key = this.chosenKey();
+    return this.places().some((place) => place.key === key) ? key : null;
+  });
 
   ngOnInit(): void {
+    this.loadTrips();
+  }
+
+  loadTrips(): void {
     this.tripService.loadTrips();
   }
 
-  retryLoadTrips(): void {
-    this.tripService.loadTrips();
+  toggle(key: string): void {
+    this.chosenKey.set(this.selectedKey() === key ? null : key);
   }
 
-  getInitials(): string {
-    const name = this.user()?.fullName;
-    if (!name) return '?';
-    return name
-      .split(' ')
-      .map((n) => n[0])
-      .join('')
-      .toUpperCase()
-      .slice(0, 2);
+  toggleFromMap(key: string): void {
+    this.toggle(key);
+    if (this.selectedKey() === key) this.list()?.reveal(key);
+  }
+
+  showAll(): void {
+    this.chosenKey.set(null);
   }
 }

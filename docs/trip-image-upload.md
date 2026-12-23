@@ -129,8 +129,8 @@ Import `TripCoverComponent`, add to `imports`, render as the first child of `<he
 
 ### 6. Card display (read-only image)
 Swap the gradient-only cover for the image-or-gradient idiom, keeping existing chips/overlays:
-- `features/trips/trip-card/trip-card.component.html` — my-trips / home "Upcoming" / profile all
-  reuse this card, so they update for free.
+- ~~`features/trips/trip-card/`~~ — the shared trip card no longer exists. My Trips uses
+  `TripPhotoComponent` (`features/my-trips/trip-photo/`), and the profile shows no images.
 - `features/explore/public-trip-card/public-trip-card.component.html` — the community grid
   ("main visual use"); drop the stale "community has no uploads" comment.
 - `features/explore/community-preview-dialog/community-preview-dialog.component.html` — if it
@@ -177,7 +177,6 @@ cover + cards revert to the gradient placeholder → success toast.
 **New:** `shared/utils/image-file.ts`, `features/trips/trip-detail/trip-cover.component.{ts,html}`.
 **Edit:** `core/models/trip.model.ts`, `core/models/community.model.ts`,
 `core/services/trip.service.ts`, `features/trips/trip-detail/trip-detail-header.component.{ts,html}`,
-`features/trips/trip-card/trip-card.component.html`,
 `features/explore/public-trip-card/public-trip-card.component.html`,
 (maybe) `features/explore/community-preview-dialog/community-preview-dialog.component.html`,
 `public/assets/i18n/{en,hr}.json`.

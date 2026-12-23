@@ -16,7 +16,7 @@
     </p>
   </header>
 
-  <div class="space-y-8">
+  <div>
 
     <!-- Change password -->
     <section class="bg-surface-container-lowest rounded-card shadow-ambient p-6">
@@ -92,52 +92,8 @@
       </form>
     </section>
 
-    <!-- Travel preferences -->
-    <section class="bg-surface-container-lowest rounded-card shadow-ambient p-6">
-      <div class="flex items-center gap-3 mb-5">
-        <div class="w-11 h-11 rounded-xl bg-secondary/10 flex items-center justify-center shrink-0">
-          <span class="material-symbols-outlined text-secondary text-[24px]">tune</span>
-        </div>
-        <div>
-          <h2 class="text-lg font-bold font-headline text-on-surface">
-            {{ 'SETTINGS.PREFERENCES.TITLE' | translate }}
-          </h2>
-          <p class="text-sm text-on-surface-variant font-body">
-            {{ 'SETTINGS.PREFERENCES.SUBTITLE' | translate }}
-          </p>
-        </div>
-      </div>
-
-      @if (preferencesError()) {
-        <div class="error-banner mb-4">
-          <span class="material-symbols-outlined">error</span>
-          {{ preferencesError()! | translate }}
-        </div>
-      }
-
-      <form [formGroup]="preferencesForm" (ngSubmit)="onSavePreferences()" class="space-y-5">
-        <app-interest-chips
-          label="SETTINGS.PREFERENCES.LABEL"
-          controlName="interests"
-        />
-
-        <div class="flex justify-end">
-          <button
-            type="submit"
-            [disabled]="preferencesLoading()"
-            class="px-6 py-2.5 bg-primary text-on-primary rounded-lg font-label text-sm font-semibold shadow-ambient hover:bg-primary-dim hover:shadow-floating transition-all disabled:opacity-50 disabled:shadow-none disabled:cursor-not-allowed">
-            @if (preferencesLoading()) {
-              {{ 'AUTH.COMMON.LOADING' | translate }}
-            } @else {
-              {{ 'SETTINGS.PREFERENCES.SAVE' | translate }}
-            }
-          </button>
-        </div>
-      </form>
-    </section>
-
-    <!-- Delete account -->
-    <section class="bg-surface-container-lowest rounded-card shadow-ambient p-6">
+    <!-- Delete account, further away than one card from another -->
+    <section class="mt-[60px] bg-surface-container-lowest rounded-card shadow-ambient p-6">
       <div class="flex items-center gap-3 mb-5">
         <div class="w-11 h-11 rounded-xl bg-error/10 flex items-center justify-center shrink-0">
           <span class="material-symbols-outlined text-error text-[24px]">delete_forever</span>

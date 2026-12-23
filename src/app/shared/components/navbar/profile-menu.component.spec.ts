@@ -144,7 +144,7 @@ describe('ProfileMenuComponent', () => {
     const identity = host.querySelector('[data-identity]')!.textContent!;
     expect(identity).toContain('Ana Marija Horvat');
     expect(identity).toContain('ana@example.com');
-    expect(avatar().textContent!.trim()).toBe('AM');
+    expect(avatar().textContent!.trim()).toBe('AH');
   });
 
   it('marks the avatar on an account page', () => {

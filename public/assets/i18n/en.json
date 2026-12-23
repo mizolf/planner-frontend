@@ -132,23 +132,56 @@
     }
   },
   "PROFILE": {
-    "STATS": {
-      "TOTAL": "Total Trips",
-      "DESTINATIONS": "Destinations",
-      "COMPLETED": "Completed"
+    "EDIT": "Edit",
+    "SAVE": "Save",
+    "CANCEL": "Cancel",
+    "NAME": {
+      "EDIT": "Edit name",
+      "LABEL": "Full name",
+      "REQUIRED": "Enter your full name.",
+      "TOO_SHORT": "The name needs at least 2 characters.",
+      "TOO_LONG": "The name can have at most 100 characters.",
+      "SUCCESS": "Name saved.",
+      "ERROR": "The name could not be saved. Try again."
     },
-    "TRAVEL_STYLE": "Travel style",
-    "TRAVEL_STYLE_EMPTY": "No travel interests yet. Add them in",
-    "RECENT_TRIPS": "Recent Trips",
-    "EMPTY": {
-      "TITLE": "No trips yet",
-      "DESCRIPTION": "Once you plan a trip, your stats and recent trips will show up here.",
-      "CTA": "Plan a trip"
+    "INTERESTS": {
+      "TITLE": "What you like",
+      "EDIT": "Edit what you like",
+      "QUESTION": "What do you like when you travel?",
+      "HINT": "Choose as many as you want.",
+      "WHY": "We use this to recommend trips on the home page and in Explore.",
+      "EMPTY": "No interests chosen yet. Choose some to get better recommendations.",
+      "CHOOSE": "Choose interests",
+      "SUCCESS": "Interests saved.",
+      "ERROR": "The interests could not be saved. Try again."
+    },
+    "VISITED": {
+      "TITLE": "Places visited",
+      "TRIPS": {
+        "ONE": "trip",
+        "FEW": "trips",
+        "OTHER": "trips"
+      },
+      "PLACES": {
+        "ONE": "place",
+        "FEW": "places",
+        "OTHER": "places"
+      },
+      "DAYS": {
+        "ONE": "day",
+        "FEW": "days",
+        "OTHER": "days"
+      },
+      "NO_POINT": "This trip has no point on the map.",
+      "EMPTY_TITLE": "The map is waiting for your first trip",
+      "EMPTY_TEXT": "When a trip ends, the place appears here by itself.",
+      "EMPTY_CTA": "Plan a trip",
+      "SHOW_ALL": "Show all"
     }
   },
   "SETTINGS": {
     "TITLE": "Settings",
-    "SUBTITLE": "Manage your password and travel preferences.",
+    "SUBTITLE": "Password and account deletion.",
     "BACK": "Back",
     "PASSWORD": {
       "TITLE": "Change password",
@@ -168,14 +201,6 @@
       "SUBMIT": "Update password",
       "SUCCESS": "Password updated.",
       "ERROR_GENERIC": "Couldn't update your password. Please try again."
-    },
-    "PREFERENCES": {
-      "TITLE": "Travel preferences",
-      "SUBTITLE": "Pick the interests that describe your travel style.",
-      "LABEL": "Interests",
-      "SAVE": "Save preferences",
-      "SUCCESS": "Preferences saved.",
-      "ERROR_GENERIC": "Couldn't save your preferences. Please try again."
     },
     "DELETE_ACCOUNT": {
       "TITLE": "Delete account",
@@ -848,7 +873,7 @@
     "S3_BODY": "Your data is stored on our backend server. To keep you signed in, an authentication token is saved in your browser's localStorage and removed when you log out.",
     "S4_TITLE": "Third-party services",
     "S4_ITEM1": "Photon (Komoot) — the text you type into the destination search is sent to their API to provide autocomplete suggestions.",
-    "S4_ITEM2": "OpenFreeMap — when a trip map is shown, your browser loads the map from OpenFreeMap servers, which can see your IP address. If that map is unavailable, it loads from OpenStreetMap servers instead, and they can then see your IP address.",
+    "S4_ITEM2": "OpenFreeMap — when a trip map or the map on your profile is shown, your browser loads the map from OpenFreeMap servers, which can see your IP address. If that map is unavailable, it loads from OpenStreetMap servers instead, and they can then see your IP address.",
     "S4_BODY": "None of these services are used for advertising or tracking.",
     "S5_TITLE": "Deleting your data",
     "S5_BODY": "You can delete your account at any time in Settings → Delete account (you'll be asked to confirm with your password). Deleting your account removes your data from our servers.",

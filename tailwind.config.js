@@ -92,6 +92,11 @@ module.exports = {
           '0%': { opacity: '0', transform: 'translateY(0.5rem)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
+        // Ends without a transform as well.
+        'rise': {
+          '0%': { opacity: '0', transform: 'translateY(6px)' },
+          '100%': { opacity: '1', transform: 'none' },
+        },
         // Ends without a transform, so the window can hold position: fixed dialogs.
         'popover': {
           '0%': { opacity: '0', transform: 'scale(0.9)' },
@@ -99,6 +104,7 @@ module.exports = {
         },
       },
       animation: {
+        'rise': 'rise 0.24s cubic-bezier(0.2, 0.9, 0.3, 1)',
         'popover': 'popover 0.22s cubic-bezier(0.2, 0.9, 0.3, 1)',
         'slide-in': 'slide-in 0.25s ease-out',
         'fade-in-up': 'fade-in-up 0.3s ease-out both',

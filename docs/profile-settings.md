@@ -1,5 +1,9 @@
 # Profil – proširenje: promjena lozinke + putne preferencije
 
+> Interesi se od 22. 12. 2026. mijenjaju na profilu, a ne u Postavkama. Postavke imaju samo lozinku i
+> brisanje računa. Izgled i ponašanje profila opisuje [`profile-redesign.md`](profile-redesign.md). Od ovog
+> dokumenta i dalje vrijedi dio o lozinki i API ugovor.
+
 Spec za dovršetak profila: dodavanje **promjene lozinke** i **spremljenih putnih
 preferencija (interesa)** kroz backend i frontend, te zasebne `/settings` stranice.
 

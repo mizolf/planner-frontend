@@ -131,6 +131,8 @@ leftInset = input(0)                     // širina (px) koju lijevo pokriva kar
 
 ## Podloga karte — `trip-map-base-layer.ts`
 Podloga je mirna, siva karta, da pinovi i ruta budu u prvom planu.
+Koriste je `TripMapComponent`, `TripOverviewMapComponent` i `VisitedMapComponent` (posjećena mjesta na
+profilu, vidi `profile-redesign.md`).
 
 - **Glavni izvor:** OpenFreeMap (`https://tiles.openfreemap.org/styles/positron`). Nema ključa ni
   registracije. Servis je „as is” i može se ugasiti bez najave, zato postoji rezerva.

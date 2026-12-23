@@ -1,0 +1,54 @@
+<ul class="thin-scrollbar p-1.5 min-[900px]:max-h-[360px] min-[900px]:overflow-y-auto">
+  @for (place of places(); track place.key) {
+    <!-- The bottom margin keeps an opened place above the navigation on a phone -->
+    <li class="scroll-mt-20 scroll-mb-[110px]">
+      <button
+        type="button"
+        (click)="toggled.emit(place.key)"
+        [attr.aria-expanded]="place.key === selectedKey()"
+        [attr.aria-controls]="place.key === selectedKey() ? 'visited-place-' + $index : null"
+        [class.bg-surface-container-low]="place.key === selectedKey()"
+        class="press flex items-center gap-3 w-full min-h-[50px] px-3 py-[5px] rounded-[11px] text-left hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
+        <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">
+          <span class="block font-body text-[15px] font-bold leading-snug text-on-surface">{{ place.name }}</span>
+          <span class="block font-body text-[13px] leading-snug text-on-surface-variant">
+            @if (place.trips.length > 1) {
+              {{ place.trips.length }} {{ place.trips.length | plural:'PROFILE.VISITED.TRIPS' }}
+            } @else {
+              {{ place.trips[0].startDate | localizedDateRange:place.trips[0].endDate }}
+            }
+          </span>
+        </span>
+        <span
+          aria-hidden="true"
+          [class.rotate-180]="place.key === selectedKey()"
+          class="material-symbols-outlined shrink-0 text-[20px] text-on-surface-variant motion-safe:transition-transform motion-safe:duration-[250ms]">expand_more</span>
+      </button>
+
+      @if (place.key === selectedKey()) {
+        <div [id]="'visited-place-' + $index" class="pt-0.5 pb-1.5 pl-2.5">
+          @if (!place.position && hasMap()) {
+            <p class="flex items-center gap-1.5 px-3 pt-1 pb-2 font-body text-sm text-on-surface-variant">
+              <span aria-hidden="true" class="material-symbols-outlined shrink-0 text-[20px]">location_off</span>
+              {{ 'PROFILE.VISITED.NO_POINT' | translate }}
+            </p>
+          }
+          <ul>
+            @for (trip of place.trips; track trip.id) {
+              <li>
+                <a
+                  [routerLink]="['/trips', trip.id]"
+                  class="press flex flex-col justify-center min-h-11 px-3 py-[5px] rounded-[11px] hover:bg-surface-container-low [overflow-wrap:anywhere] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
+                  <span class="font-body text-[15px] font-bold leading-snug text-primary">{{ trip.name }}</span>
+                  <span class="font-body text-[13px] leading-snug text-on-surface-variant">
+                    {{ trip.startDate | localizedDateRange:trip.endDate }}
+                  </span>
+                </a>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </li>
+  }
+</ul>

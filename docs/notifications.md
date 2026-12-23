@@ -13,7 +13,7 @@ There is no push from the backend. Both lists load when the app starts and each 
 | `NavbarComponent` | The bell, its marks, and whether the window is open |
 | `NotificationsWindowComponent` (`features/notifications/`) | The window. It exists only while it is open. |
 | `MyInvitesComponent` (`features/invites/`) | Invites with Accept and Decline, shared with `/invites`. See `invite-flow.md`. |
-| `ActivityFeedComponent` (`features/activity-feed/`) | Activities, shared with the profile. `[scrolls]="false"`, because the window itself scrolls. |
+| `ActivityFeedComponent` (`features/activity-feed/`) | Activities. Only this window shows them, and it is the window that scrolls. |
 | `NotificationsService` | Whether there is new activity |
 
 ## The bell

@@ -13,6 +13,10 @@ export interface ChangePasswordRequest {
   newPassword: string;
 }
 
+export interface UpdateNameRequest {
+  fullName: string;
+}
+
 export interface UpdatePreferencesRequest {
   interests: Interest[];
 }

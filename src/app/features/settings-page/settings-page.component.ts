@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal, viewChild } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -12,9 +12,7 @@ import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { UserService } from '../../core/services/user.service';
 import { ToastService } from '../../shared/services/toast.service';
-import { Interest } from '../../core/models/trip.model';
 import { PasswordFieldComponent } from '../../shared/components/password-field/password-field.component';
-import { InterestChipsComponent } from '../../shared/components/interest-chips/interest-chips.component';
 import { DeleteAccountDialogComponent } from './delete-account-dialog.component';
 
 @Component({
@@ -24,13 +22,12 @@ import { DeleteAccountDialogComponent } from './delete-account-dialog.component'
     ReactiveFormsModule,
     TranslateModule,
     PasswordFieldComponent,
-    InterestChipsComponent,
     DeleteAccountDialogComponent,
   ],
   templateUrl: './settings-page.component.html',
   styleUrl: './settings-page.component.scss',
 })
-export class SettingsPageComponent implements OnInit {
+export class SettingsPageComponent {
   private fb = inject(FormBuilder);
   private userService = inject(UserService);
   private toastService = inject(ToastService);
@@ -39,9 +36,6 @@ export class SettingsPageComponent implements OnInit {
 
   passwordLoading = signal(false);
   passwordError = signal<string | null>(null);
-
-  preferencesLoading = signal(false);
-  preferencesError = signal<string | null>(null);
 
   private readonly deleteAccountDialog = viewChild(DeleteAccountDialogComponent);
 
@@ -61,24 +55,6 @@ export class SettingsPageComponent implements OnInit {
     },
     { validators: [this.passwordsMatchValidator] },
   );
-
-  preferencesForm = this.fb.nonNullable.group({
-    interests: [[] as Interest[]],
-  });
-
-  ngOnInit(): void {
-    // currentUser is loaded globally by the dashboard layout; on a normal
-    // navigation it's already there, but on a hard refresh of /settings the
-    // layout's HTTP call may still be in flight, so fall back to a fetch.
-    const user = this.userService.currentUser();
-    if (user) {
-      this.preferencesForm.patchValue({ interests: user.preferredInterests ?? [] });
-    } else {
-      this.userService.getCurrentUser().subscribe((u) =>
-        this.preferencesForm.patchValue({ interests: u.preferredInterests ?? [] }),
-      );
-    }
-  }
 
   passwordsMatchValidator(control: AbstractControl): ValidationErrors | null {
     const newPassword = control.get('newPassword')?.value;
@@ -120,23 +96,5 @@ export class SettingsPageComponent implements OnInit {
 
   openDeleteAccountDialog(): void {
     this.deleteAccountDialog()?.open();
-  }
-
-  onSavePreferences(): void {
-    this.preferencesLoading.set(true);
-    this.preferencesError.set(null);
-
-    const { interests } = this.preferencesForm.getRawValue();
-    this.userService.updatePreferences({ interests }).subscribe({
-      next: () => {
-        this.preferencesLoading.set(false);
-        this.preferencesForm.markAsPristine();
-        this.toastService.show({ message: 'SETTINGS.PREFERENCES.SUCCESS', type: 'success' });
-      },
-      error: () => {
-        this.preferencesLoading.set(false);
-        this.preferencesError.set('SETTINGS.PREFERENCES.ERROR_GENERIC');
-      },
-    });
   }
 }

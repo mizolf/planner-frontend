@@ -26,8 +26,6 @@ The backend has no endpoint of its own for this page. It uses `GET /trips`, thro
 - In a row, the time moves under the dates when both do not fit next to each other.
 - The page also holds the create-trip dialog. No wrapper around it may have `transform`, `filter`, `backdrop-filter` or `z-index`, see `dialogs.md`.
 
-`TripCardComponent` is not used here any more. The profile still uses it.
-
 ## States
 
 | State | What is shown |

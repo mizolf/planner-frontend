@@ -50,9 +50,7 @@
 
 <!-- Activity list -->
 @else {
-  <div
-    class="space-y-1"
-    [ngClass]="scrolls() ? 'max-h-[38rem] xl:max-h-none flex-1 min-h-0 overflow-y-auto overflow-x-hidden' : ''">
+  <div class="space-y-1">
     @for (item of visibleActivities(); track item.id) {
       <div class="flex gap-3 p-2 -mx-2 rounded-lg hover:bg-surface-container-low transition-colors animate-fade-in-up"
            [style.animation-delay]="$index * 80 + 'ms'">

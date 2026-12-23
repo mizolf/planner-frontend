@@ -1,0 +1,57 @@
+@if (editing()) {
+  <form
+    [formGroup]="form"
+    (ngSubmit)="save()"
+    (keydown.escape)="cancel()"
+    novalidate
+    class="motion-safe:animate-rise">
+    <label for="profile-name" class="block mb-1.5 font-label text-sm font-bold text-on-surface">
+      {{ 'PROFILE.NAME.LABEL' | translate }}
+    </label>
+    <input
+      #field
+      id="profile-name"
+      type="text"
+      autocomplete="name"
+      formControlName="fullName"
+      [attr.aria-invalid]="fieldError ? true : null"
+      [attr.aria-describedby]="fieldError ? 'profile-name-error' : null"
+      class="w-full max-w-[360px] h-11 md:h-[42px] px-3.5 rounded-xl bg-surface-container-lowest font-body text-base font-semibold text-on-surface ring-[1.5px] ring-inset ring-outline-variant outline-none focus:ring-2 focus:ring-primary aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-error" />
+    @if (fieldError; as key) {
+      <p id="profile-name-error" role="alert" class="field-error mt-1.5">
+        <span aria-hidden="true" class="material-symbols-outlined">error</span>
+        {{ key | translate }}
+      </p>
+    }
+    @if (failed()) {
+      <div role="alert" class="error-banner mt-3">
+        <span aria-hidden="true" class="material-symbols-outlined">error</span>
+        {{ 'PROFILE.NAME.ERROR' | translate }}
+      </div>
+    }
+    <div class="flex flex-wrap gap-2 mt-3">
+      <button type="submit" [disabled]="busy()" class="press small-button small-button-primary max-sm:flex-1">
+        {{ 'PROFILE.SAVE' | translate }}
+      </button>
+      <button type="button" (click)="cancel()" [disabled]="saving()" class="press small-button small-button-quiet max-sm:flex-1">
+        {{ 'PROFILE.CANCEL' | translate }}
+      </button>
+    </div>
+  </form>
+} @else {
+  <div class="flex items-center gap-0.5">
+    <h1 class="min-w-0 font-headline text-[22px] sm:text-[26px] font-extrabold leading-[1.15] tracking-[-0.02em] text-on-surface [overflow-wrap:anywhere]">
+      {{ user()?.fullName }}
+    </h1>
+    <button
+      #editButton
+      type="button"
+      (click)="edit()"
+      [attr.aria-label]="'PROFILE.NAME.EDIT' | translate"
+      [title]="'PROFILE.NAME.EDIT' | translate"
+      class="press grid place-items-center shrink-0 size-11 -my-2 md:size-9 md:-my-1 rounded-full text-primary hover:bg-primary/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      <span aria-hidden="true" class="material-symbols-outlined text-[18px]">edit</span>
+    </button>
+  </div>
+  <p class="font-body text-[15px] text-on-surface-variant [overflow-wrap:anywhere]">{{ user()?.email }}</p>
+}

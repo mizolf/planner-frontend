@@ -1,5 +1,4 @@
-import { NgClass } from '@angular/common';
-import { Component, computed, inject, input, OnInit } from '@angular/core';
+import { Component, computed, inject, OnInit } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ActivityFeedService } from '../../core/services/activity-feed.service';
 import { DashboardActivityItem, EntityType } from '../../core/models/activity.model';
@@ -29,14 +28,11 @@ const AVATAR_COLORS = [
 @Component({
   selector: 'app-activity-feed',
   standalone: true,
-  imports: [NgClass, TranslateModule, RelativeTimePipe],
+  imports: [TranslateModule, RelativeTimePipe],
   templateUrl: './activity-feed.component.html',
   styleUrl: './activity-feed.component.scss',
 })
 export class ActivityFeedComponent implements OnInit {
-  /** False when the place around the feed scrolls, so that there is only one scrollbar. */
-  readonly scrolls = input(true);
-
   private feedService = inject(ActivityFeedService);
   private translate = inject(TranslateService);
 

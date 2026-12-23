@@ -62,6 +62,53 @@
     transform: scale(1.25);
   }
 
+  // Visited place on the map of the profile: a dot with the name below it. The icon is
+  // larger than the dot, so that a finger can hit it.
+  .place-pin > div {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+  }
+  .place-pin-dot {
+    min-width: 22px;
+    height: 22px;
+    border: 2px solid #ffffff;
+    border-radius: 9999px;
+    background: #00628c; // primary
+    color: #ffffff;
+    font: 700 11px/18px "Manrope", sans-serif;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(32, 48, 68, 0.35);
+    transition:
+      transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1),
+      background-color 0.2s;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+  .place-pin:hover .place-pin-dot {
+    transform: scale(1.12);
+  }
+  .place-pin.is-selected .place-pin-dot {
+    background: #203044; // on-surface
+    transform: scale(1.25);
+  }
+  .place-pin-name {
+    position: absolute;
+    top: 34px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #203044; // on-surface
+    font: 700 13px/1.3 "Manrope", sans-serif;
+    white-space: nowrap;
+    text-shadow:
+      0 0 3px #ffffff,
+      0 0 3px #ffffff,
+      0 0 6px #ffffff;
+  }
+
   // Translucent surface that floats over the trip map.
   .glass-panel {
     background: rgba(244, 246, 255, 0.86); // surface
@@ -230,6 +277,20 @@
   .dialog-panel :is(input:not([type="checkbox"]), select, textarea) {
     --tw-shadow: 0 0 #0000;
     @apply rounded-xl bg-surface-container-low placeholder:text-on-surface-variant/70;
+  }
+
+  // Low buttons inside a card. On a phone they are tall enough for a finger.
+  .small-button {
+    @apply inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-[10px] px-3.5 font-label text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:min-h-9;
+  }
+  .small-button-primary {
+    @apply bg-primary text-on-primary hover:bg-primary-dim;
+  }
+  .small-button-quiet {
+    @apply bg-surface-container-low text-on-surface hover:bg-surface-container-high;
+  }
+  .small-button-text {
+    @apply px-2.5 text-primary hover:bg-primary/[0.07];
   }
 
   .thin-scrollbar {

@@ -5,7 +5,8 @@
 New users get a full-screen welcome screen on their **first login** where they pick travel
 interests (`CULTURE`, `FOOD`, `ADVENTURE`, …). This immediately populates `preferredInterests`,
 which already drive the "Recommended for you" section on the home page — so personalization works
-from the first minute. Users can also **Skip**.
+from the first minute. Users can also **Skip**. Later they change the interests on their profile
+(`/profile`), see [`profile-redesign.md`](profile-redesign.md).
 
 Registration does not log the user in. The real flow is
 **register → verify email → login → `/home`**, so "after registration" effectively means
@@ -48,7 +49,7 @@ always read `true` and onboarding would never show.
 - `core/dashboard-layout/dashboard-layout.component.ts` — only `loadCurrentUser()` if the signal
   is still empty (guard has already loaded it).
 - `features/onboarding/onboarding-page.component.{ts,html}` — full-screen page reusing
-  `<app-interest-chips>`. Continue saves preferences then marks onboarding complete; Skip only
+  `<app-interest-chips>`, whose buttons have an icon, and a check mark when chosen. Continue saves preferences then marks onboarding complete; Skip only
   marks complete. Both navigate to `/home`.
 - `public/assets/i18n/{en,hr}.json` — add an `ONBOARDING` block.
 
